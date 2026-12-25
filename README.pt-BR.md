@@ -150,7 +150,7 @@ Para as outras conexões:
 | Transcrever no seu computador | Nada |
 | Transcrever pela internet | Uma chave da Deepgram, ou o endereço e a chave de um serviço compatível com a OpenAI |
 | Google Agenda | [Entrar com o Google](docs/connectors/google.md). Enquanto o Google não termina de analisar o Açaí, ele mostra um aviso e limita quantas pessoas podem entrar. Se a sua cópia não tiver o botão do Google, cole o endereço iCal da agenda |
-| Agenda do Outlook e do Microsoft 365 | O [endereço da sua agenda publicada](docs/connectors/microsoft.md), ou um aplicativo que você registra na Microsoft |
+| Agenda do Outlook e do Microsoft 365 | [Entrar com a Microsoft](docs/connectors/microsoft.md). Uma conta de empresa pode precisar que o administrador libere o Açaí. O endereço da sua agenda publicada também funciona |
 | Google Docs e rascunhos no Gmail ou no Outlook | Um aplicativo que você registra no [Google](docs/connectors/google.md) ou na [Microsoft](docs/connectors/microsoft.md) |
 | Outras ferramentas | Veja a [lista de conexões](docs/connectors/README.md) |
 

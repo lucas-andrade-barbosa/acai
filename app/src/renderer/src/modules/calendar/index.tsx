@@ -312,10 +312,10 @@ export default defineUi({
       'calendar.failed.calendar_write_denied': 'Nada mudou: faltou permitir a criação de eventos. Na página {of}, marque todas as caixas antes de continuar.',
       'calendar.failed.other': 'Não foi possível terminar de entrar com {name}. Nada mudou.',
       'calendar.signedIn': 'Agenda conectada: {name}', 'calendar.signedIn.other': 'Você entrou com {name}. A agenda {wanted} continua esperando você entrar com a conta dela.',
-      'calendar.expired': 'O acesso à agenda {name} venceu, e ela parou de atualizar.', 'calendar.expired.named': 'Acesso vencido: {name}', 'calendar.signInAgain': 'Entrar de novo',
+      'calendar.expired': 'O acesso à agenda {name} venceu, e ela parou de atualizar.', 'calendar.expired.named': 'Acesso vencido: {name}',
       'calendar.next.label': 'Próxima reunião', 'calendar.next': 'Próxima reunião: {title} · {when}', 'calendar.next.none': 'Nada marcado para os próximos dias.',
       'calendar.remind': 'O Açaí avisa {n} min antes de cada reunião.', 'calendar.remind.start': 'O Açaí avisa quando cada reunião começa.', 'calendar.remind.off': 'Os avisos antes das reuniões estão desligados.', 'calendar.remind.turnOn': 'Ligar avisos',
-      'calendar.allow': 'Permitir em {name}',
+      'calendar.continue': 'Continuar com {name}',
       
       
       'calendar.byLink': 'Conectar pelo endereço da agenda', 'calendar.byLink.hint': 'Você copia um endereço na sua agenda e cola aqui. O Açaí só lê, não muda nada nela.',
@@ -412,10 +412,10 @@ export default defineUi({
       'calendar.failed.calendar_write_denied': 'Nothing changed: creating events was not allowed. On the {name} page, tick every box before going on.',
       'calendar.failed.other': 'Signing in with {name} could not be finished. Nothing changed.',
       'calendar.signedIn': 'Calendar connected: {name}', 'calendar.signedIn.other': 'You signed in with {name}. The calendar {wanted} still waits for you to sign in with its account.',
-      'calendar.expired': 'Access to the calendar {name} ended, and it stopped updating.', 'calendar.expired.named': 'Access ended: {name}', 'calendar.signInAgain': 'Sign in again',
+      'calendar.expired': 'Access to the calendar {name} ended, and it stopped updating.', 'calendar.expired.named': 'Access ended: {name}',
       'calendar.next.label': 'Next meeting', 'calendar.next': 'Next meeting: {title} · {when}', 'calendar.next.none': 'Nothing scheduled for the next few days.',
       'calendar.remind': 'Açaí reminds you {n} min before each meeting.', 'calendar.remind.start': 'Açaí tells you when each meeting starts.', 'calendar.remind.off': 'Reminders before meetings are off.', 'calendar.remind.turnOn': 'Turn on reminders',
-      'calendar.allow': 'Allow for {name}',
+      'calendar.continue': 'Continue with {name}',
       
       
       'calendar.byLink': 'Connect by the calendar’s address', 'calendar.byLink.hint': 'You copy an address from your calendar and paste it here. Açaí only reads, and changes nothing in it.',

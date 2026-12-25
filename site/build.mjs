@@ -244,6 +244,14 @@ for (const t of Object.values(TEXT)) {
 }
 // tells Google who the site belongs to. It has to stay for as long as Google shows Açaí's name when people sign in
 write('googleea93d7d88f0a2f94.html', 'google-site-verification: googleea93d7d88f0a2f94.html')
+// tells who finds a security problem where to report it (RFC 9116). The date has to be less than a year ahead, so publish the site again before it passes
+write('.well-known/security.txt', `Contact: ${REPO}/security/advisories/new
+Contact: mailto:${MAIL}
+Expires: ${new Date(Date.now() + 360 * 864e5).toISOString().slice(0, 10)}T00:00:00Z
+Preferred-Languages: pt, en
+Canonical: ${ORIGIN}/.well-known/security.txt
+Policy: ${REPO}/blob/main/SECURITY.md
+`)
 const brand = join(root, 'design/marca')
 for (const [from, to] of [
   [join(here, 'menu.js'), 'menu.js'], [join(here, 'theme.js'), 'theme.js'], [join(here, 'img'), 'img'], [join(brand, 'logos/svg/acai-horizontal-cor.svg'), 'img/logo-light.svg'], [join(brand, 'logos/svg/acai-fruta-grande.svg'), 'img/fruit-large.svg'], [join(brand, 'logos/svg/acai-horizontal-cor-fundo-escuro.svg'), 'img/logo-dark.svg'], [join(brand, 'logos/svg/acai-simbolo-pequeno-cor.svg'), 'img/icon.svg'],

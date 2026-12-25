@@ -87,13 +87,13 @@ test('an access that ended is one click away from working again', async ({ elect
   const ended = page.getByRole('group', { name: 'Acesso vencido: ana@exemplo.com.br' })
   await expect(ended).toContainText('parou de atualizar')
   await shots(electronApp, page, 'ended')
-  await ended.getByRole('button', { name: 'Entrar de novo' }).click()
+  await ended.getByRole('button', { name: 'Entrar com Google' }).click()
   await expect(ended.getByRole('button', { name: 'Abrir a página de novo' })).toBeVisible()
   await ended.getByRole('button', { name: 'Cancelar' }).click()
   // refused for another reason than its age: the way out is the same
   await answer(electronApp, { 'calendar.accounts': accounts.value.map((a) => ({ ...a, name: 'ana@exemplo.com.br', error: 'oauth_failed' })) })
   await page.reload()
-  await expect(ended.getByRole('button', { name: 'Entrar de novo' })).toBeEnabled()
+  await expect(ended.getByRole('button', { name: 'Entrar com Google' })).toBeEnabled()
 })
 
 test('the first steps have the buttons and nothing technical', async ({ electronApp, page }) => {
@@ -118,7 +118,7 @@ test('creating events is asked for the first time it is wanted', async ({ electr
   await dialog.getByLabel('Título').fill('Retorno com o cliente')
   await expect(dialog.getByRole('button', { name: 'Criar evento' })).toHaveCount(0)
   await shots(electronApp, page, 'permission')
-  await dialog.getByRole('button', { name: /^Permitir em / }).click()
+  await dialog.getByRole('button', { name: 'Continuar com Google' }).click()
   // what was typed before is still there
   await expect(dialog.getByRole('button', { name: 'Criar evento' })).toBeEnabled()
   await expect(dialog.getByLabel('Título')).toHaveValue('Retorno com o cliente')

@@ -1,5 +1,5 @@
 /** "Sign in with Google" and "Sign in with Microsoft": the buttons, and in plain words what is happening. */
-import { AlertTriangle, Bell, CalendarCheck, CalendarPlus, ExternalLink, LogIn } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarCheck, ExternalLink } from 'lucide-react'
 import { accessEnded, calendarContract, COMING_DAYS, type CalendarAccount } from '@shared/contracts/calendar'
 import { oauthContract, type SignInStatus } from '@shared/contracts/oauth'
 import { client, useEvent } from '../../core/api'
@@ -7,6 +7,7 @@ import { useT } from '../../core/i18n'
 import { useQuery } from '../../core/query'
 import { useSetting } from '../../core/settings'
 import { Button, Spinner, toastError } from '../../ui'
+import { ServiceButton } from './service-button'
 import { cancelSignIn, isService, NAME, openAgain, SERVICES, signIn, useSignIn, type Attempt, type Service } from './sign-in-state'
 import { dayLabel } from './when'
 
@@ -54,7 +55,7 @@ export function Warning({ status }: { status: SignInStatus }) {
 }
 
 /** The two big buttons. A service that this build cannot sign in to has none; `write` asks also for creating events. */
-export function SignInButtons({ status, write = false, quiet = false }: { status: SignInStatus; write?: boolean; /** there is a calendar already */ quiet?: boolean }) {
+export function SignInButtons({ status, write = false }: { status: SignInStatus; write?: boolean }) {
   const { t } = useT()
   const waiting = useSignIn((s) => s.waiting)
   const ready = SERVICES.filter((s) => status[s].ready)
@@ -63,7 +64,7 @@ export function SignInButtons({ status, write = false, quiet = false }: { status
     <div className="space-y-3">
       {waiting && !waiting.account ? null : (
         <div className="flex flex-wrap gap-2.5">
-          {ready.map((s) => <Button key={s} variant={quiet ? 'soft' : 'primary'} icon={CalendarPlus} className="min-w-52 flex-1" disabled={!!waiting} onClick={() => void signIn(s, { write })}>{t('calendar.signIn', { name: NAME[s] })}</Button>)}
+          {ready.map((s) => <ServiceButton key={s} service={s} className="min-w-52 flex-1" disabled={!!waiting} onClick={() => void signIn(s, { write })}>{t('calendar.signIn', { name: NAME[s] })}</ServiceButton>)}
         </div>
       )}
       <Progress account={null} />
@@ -85,7 +86,7 @@ export function Expired({ account }: { account: CalendarAccount }) {
       {progress ? <Progress account={account.id} /> : (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <p className="min-w-40 flex-1 text-[13px] break-words">{t('calendar.expired', { name: account.name })}</p>
-          <Button size="sm" variant="primary" icon={LogIn} disabled={!!waiting} onClick={() => void signIn(service, { account, write: account.canWrite })}>{t('calendar.signInAgain')}</Button>
+          <ServiceButton service={service} disabled={!!waiting} onClick={() => void signIn(service, { account, write: account.canWrite })}>{t('calendar.signIn', { name: NAME[service] })}</ServiceButton>
         </div>
       )}
     </div>

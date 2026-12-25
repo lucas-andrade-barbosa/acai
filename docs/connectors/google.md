@@ -7,7 +7,7 @@ your account, tick every box and allow Açaí to see your calendar. Açaí never
 
 - **Google says it has not verified this app.** That page appears until Google has reviewed Açaí. To go on, choose *Advanced* and then *Go to Açaí*.
 - **I closed the page.** Click *Open the page again* in Açaí. It waits for 10 minutes.
-- **Access ended.** Google ends an access that was not used for six months, or when you take it away in your Google account. Açaí says so on the home screen; click **Sign in again**.
+- **Access ended.** Google ends an access that was not used for six months, or when you take it away in your Google account. Açaí says so on the home screen; click **Sign in with Google**.
 - **Creating events.** Açaí starts by only reading. The first time you create an event, it asks you to allow that too.
 - **There is no button in my copy.** Copies built without the publisher's registration do not have it. Connect by the calendar's address instead: in
   Google Calendar on a computer, open **Settings**, click your calendar under *Settings for my calendars*, then *Integrate calendar*, copy the

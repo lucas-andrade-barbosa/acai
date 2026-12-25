@@ -7,8 +7,9 @@ import { useT } from '../../core/i18n'
 import { useQuery } from '../../core/query'
 import { useSetting } from '../../core/settings'
 import { Button, Dialog, Field, Input, Select, Spinner, toastError } from '../../ui'
+import { ServiceButton } from './service-button'
 import { Progress, SignInButtons, useSignInStatus, Warning } from './sign-in'
-import { isService, signIn, useSignIn } from './sign-in-state'
+import { isService, NAME, signIn, useSignIn } from './sign-in-state'
 import { closeNewEvent, defaultTarget, guestsIn, openPage, send, settle, targetsOf, useNewEvent, type Proposal, type Target } from './new-event-state'
 import { FreeChoices } from './free-times'
 import { useNotice, useNoticeWordings } from '../privacy/notice'
@@ -44,7 +45,12 @@ function Permission() {
       <p className="text-[13px] text-ink-2">{t(mine.length ? 'calendar.new.noCalendar' : 'calendar.new.connect')}</p>
       {!mine.length ? <SignInButtons status={status.data} write /> : (
         <>
-          {!waiting && <div className="flex flex-col items-start gap-2">{mine.map((a) => <Button key={a.id} variant="primary" className="max-w-full" onClick={() => void signIn(a.kind, { account: a, write: true })}><span className="truncate">{t('calendar.allow', { name: a.name })}</span></Button>)}</div>}
+          {!waiting && <div className="flex flex-col items-start gap-3">{mine.map((a) => (
+            <div key={a.id} role="group" aria-label={a.name} className="max-w-full space-y-1.5">
+              <p className="truncate text-[13px] font-medium">{a.name}</p>
+              <ServiceButton service={a.kind} onClick={() => void signIn(a.kind, { account: a, write: true })}>{t('calendar.continue', { name: NAME[a.kind] })}</ServiceButton>
+            </div>
+          ))}</div>}
           {mine.map((a) => <Progress key={a.id} account={a.id} write />)}
           {!waiting && <p className="text-[12px] text-ink-2">{t('calendar.signin.write')}</p>}
           {mine.some((a) => a.kind === 'google') && <Warning status={status.data} />}

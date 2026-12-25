@@ -2,6 +2,12 @@
 
 What changed in each version of Açaí, newest first. Installers are on the [releases page](https://github.com/lucas-andrade-barbosa/acai/releases).
 
+## 0.2.4
+
+**Calendar**
+- Sign in with Microsoft, for Outlook and Microsoft 365 calendars. A company account may need its administrator to allow Açaí first.
+- The buttons that open the page of Google or Microsoft now look the way each service asks, with its own mark.
+
 ## 0.2.3
 
 **Mac and Linux**

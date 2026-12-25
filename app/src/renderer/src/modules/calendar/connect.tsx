@@ -95,7 +95,7 @@ export function SignInSection({ status, first }: { status: SignInStatus; first: 
   if (!status.google.ready && !status.microsoft.ready) return null
   return (
     <Section title={t(first ? 'calendar.add.first' : 'calendar.add')} description={t('calendar.add.hint')}>
-      <div className="px-4 py-4"><SignInButtons status={status} quiet={!first} /></div>
+      <div className="px-4 py-4"><SignInButtons status={status} /></div>
     </Section>
   )
 }

@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/source-serif-4';
+/* only for the button that Google asks to be written in it */
+@import '@fontsource/google-sans/latin-500.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 

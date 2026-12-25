@@ -10,7 +10,7 @@ export async function connectToCreate(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Novo evento' })
   await expect(dialog.getByText(/precisa da sua permissão/)).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Criar evento' })).toHaveCount(0)
-  await dialog.getByRole('button', { name: /^Permitir em / }).click()
+  await dialog.getByRole('button', { name: 'Continuar com Google' }).click()
   await expect(dialog.getByRole('button', { name: 'Criar evento' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Cancelar' }).click()
   await expect(dialog).toBeHidden()

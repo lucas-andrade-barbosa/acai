@@ -148,7 +148,7 @@ For the other connections:
 | Transcribing on your computer | Nothing |
 | Transcribing online instead | A Deepgram key, or the address and key of a service compatible with OpenAI |
 | Google Calendar | [Sign in with Google](docs/connectors/google.md). Until Google finishes reviewing Açaí, it shows a warning and limits how many people can sign in. If your copy has no Google button, paste the calendar's iCal address |
-| Outlook and Microsoft 365 calendar | The [address of your published calendar](docs/connectors/microsoft.md), or an app you register with Microsoft |
+| Outlook and Microsoft 365 calendar | [Sign in with Microsoft](docs/connectors/microsoft.md). A company account may need its administrator to allow Açaí. The address of your published calendar works too |
 | Google Docs, and drafts in Gmail or Outlook | An app you register with [Google](docs/connectors/google.md) or [Microsoft](docs/connectors/microsoft.md) |
 | Other tools | See the [list of connections](docs/connectors/README.md) |
 

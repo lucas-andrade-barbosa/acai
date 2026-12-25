@@ -7,7 +7,7 @@ your account and allow Açaí to read your calendar. Açaí never sees your pass
 
 - **Microsoft asks for an administrator.** Some organisations only let an administrator allow apps. Ask yours, or connect by the calendar's address.
 - **I closed the page.** Click *Open the page again* in Açaí. It waits for 10 minutes.
-- **Access ended.** Açaí says so on the home screen; click **Sign in again**.
+- **Access ended.** Açaí says so on the home screen; click **Sign in with Microsoft**.
 - **Creating events.** Açaí starts by only reading. The first time you create an event, it asks you to allow that too.
 - **There is no button in my copy.** Copies built without the publisher's registration do not have it. In Outlook on the web open **Settings → Calendar → Shared
   calendars → Publish a calendar**, copy the ICS link and paste it in **Settings → Calendar**. Whoever has that link sees the calendar.
