@@ -4,6 +4,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test'
+import { keyLabel } from '../src/shared/accelerator'
 
 export const newProfile = (): string => mkdtempSync(join(tmpdir(), 'acai-e2e-'))
 export const removeProfile = (profile: string): void => rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
@@ -104,6 +105,19 @@ async function record(app: ElectronApplication, started: { pid: number; exe: str
  */
 export const left = (app: ElectronApplication): Promise<void> => quits.get(app)!
 
+export const mac = process.platform === 'darwin'
+/** A combination written as the app keeps it (`Ctrl+Shift+N`), as this system's screens name it. It is pressed with `ControlOrMeta`. */
+export const keys = (combo: string): string => keyLabel(combo, mac)
+/** What moves the caret in a text: macOS does not move it with Home and End, and uses Cmd and Option with the arrows. */
+export const CARET = mac
+  ? { lineStart: 'Meta+ArrowLeft', lineEnd: 'Meta+ArrowRight', textStart: 'Meta+ArrowUp', textEnd: 'Meta+ArrowDown', selectWordLeft: 'Alt+Shift+ArrowLeft' }
+  : { lineStart: 'Home', lineEnd: 'End', textStart: 'Control+Home', textEnd: 'Control+End', selectWordLeft: 'Control+Shift+ArrowLeft' }
+/** Replace in a note: on a Mac, Cmd+H hides the app. */
+export const REPLACE = mac ? 'Meta+Alt+f' : 'Control+h'
+
+/** Waits for the app to be drawn. Windows and Linux draw their own window buttons; on a Mac the system does, so another one is looked for. */
+export const drawn = (page: Page): Promise<void> => page.getByRole('button', { name: mac ? 'Nova nota' : 'Maximizar' }).first().waitFor({ timeout: 45_000 })
+
 /** Starts the built app in fake mode on an empty profile. */
 export const test = base.extend<{ electronApp: ElectronApplication; page: Page }>({
   electronApp: async ({}, use) => {
@@ -117,7 +131,7 @@ export const test = base.extend<{ electronApp: ElectronApplication; page: Page }
   page: async ({ electronApp }, use) => {
     const page = await electronApp.firstWindow()
     // until the app knows it is not locked, the lock screen covers it, with window buttons of its own
-    await page.getByRole('button', { name: 'Maximizar' }).waitFor({ timeout: 45_000 })
+    await drawn(page)
     await page.getByRole('dialog').waitFor({ state: 'detached' })
     // the pictures some tests take in both themes ask for them as the computer's own
     if (process.env.SHOTS) await page.evaluate(() => window.acai.invoke('app.setSetting', { key: 'app.theme', value: 'system' }))

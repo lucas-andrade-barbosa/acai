@@ -1,4 +1,4 @@
-import { expect, test } from './app'
+import { expect, keys, test } from './app'
 
 test('shows the message before the person’s own mail is opened, and sends nothing itself', async ({ electronApp, page }) => {
   // no browser is opened by the test: what the app would open and copy is kept instead
@@ -54,12 +54,12 @@ test('shows the message before the person’s own mail is opened, and sends noth
 
   // another mail, which is remembered, and a text too long for an address: it is copied, to be pasted there
   await page.getByRole('textbox', { name: 'Minhas notas' }).click()
-  await page.keyboard.press('Control+a')
+  await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.insertText('Ação combinada com o cliente. '.repeat(80))
   await start()
   await dialog.getByRole('combobox', { name: 'Abrir em' }).click()
   await page.getByRole('option', { name: 'Programa de e-mail deste computador' }).click()
-  await expect(dialog.getByText(/longo demais para ir pronto.*cole \(Ctrl\+V\)/)).toBeVisible()
+  await expect(dialog.getByText(new RegExp(`longo demais para ir pronto.*cole \\(${keys('Ctrl+V').replace('+', '\\+')}\\)`))).toBeVisible()
   await shots('mail-long')
   const whole = await shown.innerText()
   await dialog.getByRole('button', { name: 'Copiar o texto e abrir' }).click()

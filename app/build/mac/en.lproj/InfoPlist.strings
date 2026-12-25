@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Açaí";
+"NSMicrophoneUsageDescription" = "Açaí uses the microphone to record your voice in meetings and in dictation.";
+"NSAudioCaptureUsageDescription" = "Açaí records the sound of this Mac to transcribe what the others say in a meeting.";
+"NSAppleEventsUsageDescription" = "Açaí asks System Events to paste the dictated text in the app you are using.";

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
 import { appContract } from '@shared/contracts/app'
+import { captureContract } from '@shared/contracts/capture'
 import { recordingContract, type Levels, type RecordingSnapshot } from '@shared/contracts/recording'
 import type { Segment } from '@shared/types'
 import { transcriptText } from '@shared/transcript'
 import { client, subscribe, useEvent } from '../../core/api'
 import { t } from '../../core/i18n'
+import { isMac } from '../../core/platform'
 import { go } from '../../core/router'
 import { getSetting } from '../../core/settings'
 import { confirm, toast, toastError } from '../../ui'
@@ -19,6 +21,14 @@ export const useRecording = create<RecordingSnapshot & { levels: Levels; /** the
 export function problemText(code: string): string {
   const key = `rec.problem.${code}`, text = t(key)
   return text === key ? t('rec.problem.other') : text
+}
+
+const capture = client(captureContract)
+/** What opens the page of macOS where the person can put a problem right, or null when it is not about a permission. */
+export function settingsFor(code: string): (() => void) | null {
+  if (!isMac()) return null
+  if (code === 'mic_denied') return () => { capture.openPrivacySettings().catch(toastError) }
+  return code === 'system_denied' || code === 'system_silent' ? () => { capture.openSoundSettings().catch(toastError) } : null
 }
 
 /** Nothing is wrong, the words only come later. */
@@ -71,7 +81,11 @@ export function startFailed(e: unknown): void {
   if (code.startsWith('speech_')) toast(t(`error.${code}`), { tone: 'error', action: { label: t('speech.setup'), run: () => go('/settings/speech') } })
   // lead to where it is turned on
   else if (code === 'capture_off') toast(t('error.capture_off'), { tone: 'error', action: { label: t('audio.setup'), run: () => go('/settings/audio') } })
-  else toastError(e)
+  // macOS has to be told, or asked again
+  else if (isMac() && (code === 'mic_denied' || code === 'mic_asking')) {
+    const open = settingsFor(code)
+    toast(problemText(code), { tone: 'error', ms: 30_000, ...(open ? { action: { label: t('audio.mac.open'), run: open } } : {}) })
+  } else toastError(e)
 }
 export const order = (what: 'pause' | 'resume' | 'stop'): void => { recording[what]().catch(toastError) }
 

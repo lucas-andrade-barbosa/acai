@@ -7,6 +7,7 @@ import { client, useEvent } from '../../core/api'
 import { useT } from '../../core/i18n'
 import { useQuery } from '../../core/query'
 import { Button, confirm, Input, Section, Spinner, toast, toastError } from '../../ui'
+import { WeakKeys } from '../privacy/weak-keys'
 import { CalendarGuide } from './guide'
 import { Expired, NextMeeting, SignInButtons, useSignInStatus } from './sign-in'
 import { isService, NAME, SERVICES, type Service } from './sign-in-state'
@@ -82,6 +83,7 @@ export function ByAddress({ status, only, onGuide }: { status: SignInStatus; /**
         }} />
         <Button icon={FileUp} disabled={busy !== null} onClick={() => file.current?.click()}>{t('calendar.chooseFile')}</Button>
       </Line>
+      <WeakKeys className="px-4 py-3" />
     </Section>
   )
 }
@@ -106,6 +108,7 @@ export function Advanced({ status, onSaved }: { status: SignInStatus; onSaved: (
       <summary className="cursor-pointer text-[13px] text-ink-2">{t('calendar.advanced')}</summary>
       <div className="mt-3 space-y-5">
         <p className="text-[12px] text-ink-2">{t('calendar.advanced.hint')}</p>
+        <WeakKeys />
         {SERVICES.map((s) => <ClientForm key={`${s}:${status[s].clientId}`} provider={s} current={status[s]} onSaved={onSaved} />)}
       </div>
     </details>

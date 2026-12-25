@@ -3,6 +3,7 @@ import type { NoteDetail } from '@shared/contracts/notes'
 import { useT } from '../../core/i18n'
 import type { SlashEntry } from '../../core/module'
 import { toast, toastError } from '../../ui'
+import { flushAll } from '../notes/autosave'
 import { enhance, useTemplates, write } from './live'
 
 /** words a person may type after "/" to find a template, besides its name */
@@ -13,6 +14,8 @@ export function pickTemplate(t: (key: string, vars?: Record<string, string>) => 
   const id = note.id
   void (async () => {
     await enhance.choose({ noteId: id, templateId })
+    // what was typed right before is part of what there is to write from
+    await flushAll()
     const { material, phase } = await enhance.state({ noteId: id })
     const canWrite = material && phase === 'idle' && note.status !== 'recording' && note.status !== 'paused'
     toast(templateId ? t('enhance.chosen', { name }) : t('enhance.chosen.auto'), canWrite ? { action: { label: t('enhance.chosen.write'), run: () => write(id, { templateId }) }, ms: 8000 } : {})

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import type { CalendarEvent } from '@shared/types'
@@ -5,8 +7,8 @@ import { desktopContract } from '@shared/contracts/desktop'
 import { fitBounds, parseBounds } from '@main/core/bounds'
 import { defineModule, type MainModule } from '@main/core/module'
 import { desktopModule, type DesktopPorts } from '@main/modules/desktop/desktop'
-import { adoptLoginItem, type AdoptApi } from '@main/modules/desktop/login'
-import { contextMenu, trayMenu, type ContextInfo, type Item, type TrayActions } from '@main/modules/desktop/menus'
+import { adoptLoginItem, startsHidden, writeLoginItem, type AdoptApi } from '@main/modules/desktop/login'
+import { appMenu, contextMenu, trayIcon, trayMenu, type ContextInfo, type Item, type TrayActions } from '@main/modules/desktop/menus'
 import notes from '@main/modules/notes'
 import type { RecordingState } from '@main/services'
 import { testHost } from './helpers'
@@ -107,6 +109,75 @@ describe('context menu', () => {
   })
   it('only copies web and mail links', () => {
     expect(contextMenu('en', { ...info, isEditable: false, linkURL: 'file:///c:/x' }, act)).toEqual([])
+  })
+})
+
+describe('the application menu', () => {
+  const click = () => ({ newNote: vi.fn(), settings: vi.fn(), quit: vi.fn() })
+  const roles = (items: Item[]) => items.map((i) => i.role ?? i.label ?? '-')
+  it('starts with the app\'s own menu on a Mac, which holds Settings and Quit', () => {
+    const a = click()
+    const menu = appMenu('pt-BR', false, a, 'darwin')
+    expect(labels(menu)).toEqual(['Açaí', 'Arquivo', 'Editar', 'Exibir', 'Janela'])
+    const own = menu[0]!.submenu!
+    expect(roles(own)).toEqual(['about', '-', 'Ajustes…', '-', 'services', '-', 'hide', 'hideOthers', 'unhide', '-', 'Sair do Açaí'])
+    expect(own.map((i) => i.accelerator).filter(Boolean)).toEqual(['CmdOrCtrl+,', 'CmdOrCtrl+Q'])
+    // Cmd+Q goes through the app's own way out, which asks while something is recorded
+    own.at(-1)!.click!()
+    expect(a.quit).toHaveBeenCalled()
+    expect(roles(menu[1]!.submenu!)).toEqual(['Nova nota', '-', 'close'])
+    expect(menu[4]!.role).toBe('window')
+    expect(roles(menu[4]!.submenu!)).toEqual(['minimize', 'zoom', '-', 'front'])
+    expect(roles(menu[2]!.submenu!)).toEqual(expect.arrayContaining(['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll']))
+  })
+  it('stays as it was elsewhere', () => {
+    const menu = appMenu('en', false, click(), 'win32')
+    expect(labels(menu)).toEqual(['File', 'Edit', 'View', 'Window'])
+    expect(roles(menu[0]!.submenu!)).toEqual(['New note', 'Settings', '-', 'close', 'Quit Açaí'])
+    expect(roles(menu[3]!.submenu!)).toEqual(['minimize'])
+  })
+})
+
+describe('the picture beside the clock', () => {
+  it('is a template picture on a Mac, another while recording, and each comes with the app', () => {
+    expect([trayIcon('darwin', false), trayIcon('darwin', true)]).toEqual(['trayTemplate.png', 'tray-recTemplate.png'])
+    expect([trayIcon('win32', false), trayIcon('win32', true)]).toEqual(['tray.png', 'tray-rec.png'])
+    for (const platform of ['darwin', 'win32'] as const) for (const recording of [false, true]) {
+      for (const name of [trayIcon(platform, recording), trayIcon(platform, recording).replace('.png', '@2x.png')]) expect(existsSync(join(import.meta.dirname, '../resources/icons', name)), name).toBe(true)
+    }
+  })
+})
+
+describe('starting with the computer', () => {
+  const launch = (over: { argv?: string[]; platform?: NodeJS.Platform; open?: boolean; hidden?: boolean; atLogin?: boolean } = {}) => startsHidden({
+    argv: over.argv ?? ['acai'], platform: over.platform ?? 'darwin', openedAtLogin: () => over.atLogin ?? true,
+    setting: (key) => (key === 'desktop.openAtLogin' ? over.open ?? true : over.hidden ?? true),
+  })
+  it('stays hidden on a Mac only when the system opened the app and the person asked for it', () => {
+    expect(launch()).toBe(true)
+    expect(launch({ atLogin: false })).toBe(false)
+    expect(launch({ open: false })).toBe(false)
+    expect(launch({ hidden: false })).toBe(false)
+  })
+  it('is told by the argument on Windows', () => {
+    expect(launch({ platform: 'win32' })).toBe(false)
+    expect(launch({ platform: 'win32', argv: ['acai.exe', '--hidden'] })).toBe(true)
+  })
+  const write = (platform: NodeJS.Platform, open: boolean, hidden: boolean, changed: 'open' | 'hidden', over: { isPackaged?: boolean; fake?: boolean } = {}) => {
+    const set = vi.fn()
+    writeLoginItem({ isPackaged: over.isPackaged ?? true, get: () => ({}), set }, over.fake ?? false, open, hidden, changed, platform)
+    return set.mock.calls.map(([settings]) => settings)
+  }
+  it('switches the Mac entry on and off, and leaves it alone for the choice of staying hidden', () => {
+    expect(write('darwin', true, true, 'open')).toEqual([{ openAtLogin: true }])
+    expect(write('darwin', false, true, 'open')).toEqual([{ openAtLogin: false }])
+    expect(write('darwin', true, false, 'hidden')).toEqual([])
+    expect(write('darwin', true, true, 'open', { isPackaged: false })).toEqual([])
+    expect(write('darwin', true, true, 'open', { fake: true })).toEqual([])
+  })
+  it('writes the argument into the Windows entry', () => {
+    expect(write('win32', true, true, 'open')).toEqual([{ openAtLogin: true, enabled: true, args: ['--hidden'] }])
+    expect(write('win32', true, false, 'hidden')).toEqual([{ openAtLogin: true, enabled: true, args: [] }])
   })
 })
 

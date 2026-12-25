@@ -12,7 +12,67 @@ win:
   target: [{ target: nsis, arch: [x64] }]
   executableName: Acai
   artifactName: Acai-windows-${arch}-${version}.${ext}
+# signed ad hoc by build/mac/after-pack.mjs, never with a certificate of the keychain. Without the hardened runtime: it only
+# matters for notarization, and ad hoc it would need library validation turned off
+mac:
+  target: [{ target: dmg, arch: [arm64] }]
+  category: public.app-category.productivity
+  # the oldest macOS that Electron 45 runs on
+  minimumSystemVersion: '13.0'
+  executableName: Acai
+  artifactName: Acai-mac-${arch}-${version}.${ext}
+  icon: build/mac/icon.icns
+  identity: null
+  extendInfo:
+    # "Açaí" with the accents apart, as electron-builder writes the names of the helper apps: Electron looks for them by this
+    # name, and with the accents joined it stops at start without a word
+    CFBundleName: "Ac\u0327ai\u0301"
+    # the bundle stays Acai.app, like the folder on Windows: Finder shows the name of InfoPlist.strings, since this one matches the file
+    CFBundleDisplayName: Acai
+    LSHasLocalizedDisplayName: true
+    CFBundleDevelopmentRegion: en
+    NSMicrophoneUsageDescription: Açaí uses the microphone to record your voice in meetings and in dictation.
+    NSAudioCaptureUsageDescription: Açaí records the sound of this Mac to transcribe what the others say in a meeting.
+    NSAppleEventsUsageDescription: Açaí asks System Events to paste the dictated text in the app you are using.
+  extraResources:
+    - { from: build/mac/en.lproj, to: en.lproj }
+    - { from: build/mac/pt_BR.lproj, to: pt_BR.lproj }
+# the background is made by design/launch/render.mjs; the @2x file beside it is picked up by itself
+dmg:
+  title: Açaí ${version}
+  background: build/mac/dmg-background.png
+  window: { width: 540, height: 380 }
+  iconSize: 112
+  contents: [{ x: 140, y: 205 }, { x: 400, y: 205, type: link, path: /Applications }]
+  writeUpdateInfo: false
+afterPack: build/mac/after-pack.mjs
 # never change the guid: it identifies the installed app
 # the pictures are made by design/launch/render.mjs, in the exact size the installer shows: Windows enlarges the whole window on a dense screen
 nsis: { guid: 068ae9d8-25d5-5ba7-bddf-fecfaa1c9308, oneClick: false, installerLanguages: [en_US, pt_BR], allowToChangeInstallationDirectory: true, perMachine: false, deleteAppDataOnUninstall: false, shortcutName: Açaí, installerSidebar: installerSidebar.bmp, uninstallerSidebar: uninstallerSidebar.bmp, installerHeader: installerHeader.bmp }
 protocols: [{ name: Açaí, schemes: [acai] }]
+# Linux. The package script also sets the product name to `Acai`, so that the folder under /opt has no accent; people read `Açaí` in the desktop entry
+linux:
+  target: [{ target: AppImage, arch: [x64] }, { target: deb, arch: [x64] }]
+  executableName: acai
+  category: Office
+  icon: icons
+  synopsis: Meeting notes
+  description: Notes, transcripts and summaries of your meetings
+  maintainer: Açaí contributors <noreply@users.noreply.github.com>
+  # the desktop entry takes the name of `desktopName` in package.json, which is also the app id and window class of the running app
+  syncDesktopName: true
+  desktop: { entry: { Name: Açaí } }
+  publish: null
+  # our own AppRun for the AppImage: the one electron-builder writes turns the sandbox off where it thinks the system refuses it
+  extraFiles: [{ from: build/linux/AppRun, to: AppRun }]
+# the older AppImage tools also put --no-sandbox in the desktop entry, and need libfuse2
+toolsets: { appimage: 1.0.3 }
+appImage:
+  artifactName: Acai-linux-x64-${version}.${ext}
+deb:
+  artifactName: Acai-linux-x64-${version}.${ext}
+  packageName: acai
+  # electron-builder's own list, and what Electron also loads: sound (PulseAudio is opened when the app runs), ALSA and GBM
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, libpulse0, 'libasound2t64 | libasound2', libgbm1]
+  # Vulkan lets the speech engine use the graphics card; without it, it runs on the processor
+  recommends: ['libayatana-appindicator3-1 | libappindicator3-1', libvulkan1]

@@ -8,6 +8,7 @@ import { useAgainEvents } from './again'
 import { againStrings } from './again-strings'
 import { AudioSettings } from './audio-settings'
 import { CapturePage } from './capture'
+import { macStrings } from './mac-strings'
 import { copyLines, order, recording, removeAll, startRecording, useRecording, useRecordingEvents } from './live'
 import { OpenTranscript } from './open-transcript'
 import { TranscriptPanel } from './panel'
@@ -19,7 +20,7 @@ const isRecording = (): boolean => useRecording.getState().noteId !== null
 
 export default defineUi({
   id: 'recording',
-  strings: { 'pt-BR': { ...strings['pt-BR'], ...againStrings['pt-BR'] }, en: { ...strings.en, ...againStrings.en } },
+  strings: { 'pt-BR': { ...strings['pt-BR'], ...againStrings['pt-BR'], ...macStrings['pt-BR'] }, en: { ...strings.en, ...againStrings.en, ...macStrings.en } },
   // the hidden window that hears the microphone and the computer
   routes: [{ path: '/capture', component: CapturePage, bare: true }],
   settings: [{ id: 'audio', label: 'audio.title', icon: Mic, order: 10, group: 'personal', component: AudioSettings, keywords: 'microfone microphone som sound áudio audio' }],

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './app'
+import { expect, keys, mac, test } from './app'
 import { shots } from './shots'
 
 const settings = async (page: Page, name: string) => {
@@ -127,40 +127,40 @@ test('Ctrl+J opens and closes the chat about what is on screen, and can be chang
   await text.click()
   await page.keyboard.type('antes')
   const ask = page.getByRole('textbox', { name: 'Pergunte algo' })
-  await page.keyboard.press('Control+j')
+  await page.keyboard.press('ControlOrMeta+j')
   await expect(ask).toBeFocused()
-  await page.keyboard.press('Control+j')
+  await page.keyboard.press('ControlOrMeta+j')
   await expect(ask).toHaveCount(0)
   await expect(text).toBeFocused()
 
   await settings(page, 'Atalhos')
   const chat = page.getByRole('button', { name: 'Mudar o atalho: Abrir ou fechar a conversa sobre o que está na tela' })
-  await expect(chat).toHaveText('Ctrl+J')
+  await expect(chat).toHaveText(keys('Ctrl+J'))
   await chat.click()
   // the old keys, pressed at the very moment the new ones are shown, do nothing any more
-  await chat.evaluate((button) => {
+  await chat.evaluate((button, { shown, mac }) => {
     new MutationObserver((_all, watch) => {
-      if (button.textContent !== 'Ctrl+Shift+J') return
+      if (button.textContent !== shown) return
       watch.disconnect()
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', code: 'KeyJ', ctrlKey: true, bubbles: true, cancelable: true }))
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', code: 'KeyJ', ctrlKey: !mac, metaKey: mac, bubbles: true, cancelable: true }))
       button.setAttribute('data-tried', '')
     }).observe(button, { childList: true, characterData: true, subtree: true })
-  })
-  await page.keyboard.press('Control+Shift+J')
-  await expect(chat).toHaveText('Ctrl+Shift+J')
+  }, { shown: keys('Ctrl+Shift+J'), mac })
+  await page.keyboard.press('ControlOrMeta+Shift+J')
+  await expect(chat).toHaveText(keys('Ctrl+Shift+J'))
   await expect(chat).toHaveAttribute('data-tried')
-  await page.keyboard.press('Control+j')
+  await page.keyboard.press('ControlOrMeta+j')
   await expect(ask).toHaveCount(0)
-  await page.keyboard.press('Control+Shift+J')
+  await page.keyboard.press('ControlOrMeta+Shift+J')
   await expect(ask).toBeVisible()
-  await page.keyboard.press('Control+Shift+J')
+  await page.keyboard.press('ControlOrMeta+Shift+J')
   await expect(ask).toHaveCount(0)
 
   // with the palette open the keys are not lost: it closes and the chat opens
   const palette = page.getByRole('dialog', { name: 'Buscar e executar comandos' })
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('ControlOrMeta+k')
   await expect(palette).toBeVisible()
-  await page.keyboard.press('Control+Shift+J')
+  await page.keyboard.press('ControlOrMeta+Shift+J')
   await expect(palette).toHaveCount(0)
   await expect(ask).toBeVisible()
 })

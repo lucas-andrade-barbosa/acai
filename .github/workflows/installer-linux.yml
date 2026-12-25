@@ -1,0 +1,109 @@
+name: Linux packages
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  VULKAN: 1.4.341.1
+  VULKAN_SHA256: 3bf0f762afb6c79bc6a9d9fb5998745ccff928800a29619b501ed9de7fd9789b
+  MODEL_SHA256: 422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
+jobs:
+  # the program that transcribes on the person's own computer. Built on the oldest system the packages accept: glibc 2.35
+  speech:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      # before the checkout, which needs git to make a real clone
+      - name: Tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl xz-utils git cmake make g++-12 binutils
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - id: made
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/resources/bin
+            app/native/whisper/sample.wav
+          key: speech-linux-${{ hashFiles('app/scripts/speech-build-linux.mjs', 'app/native/whisper/*.patch') }}
+      - name: Vulkan SDK
+        if: steps.made.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -o vulkan.tar.xz "https://sdk.lunarg.com/sdk/download/$VULKAN/linux/vulkansdk-linux-x86_64-$VULKAN.tar.xz"
+          echo "$VULKAN_SHA256  vulkan.tar.xz" | sha256sum -c -
+          tar -xf vulkan.tar.xz
+          echo "VULKAN_SDK=$PWD/$VULKAN/x86_64" >> "$GITHUB_ENV"
+          echo "$PWD/$VULKAN/x86_64/bin" >> "$GITHUB_PATH"
+      - name: Build
+        if: steps.made.outputs.cache-hit != 'true'
+        env: { CC: gcc-12, CXX: g++-12 }
+        run: |
+          node app/scripts/speech-build-linux.mjs
+          cp app/native/whisper/.build/samples/jfk.wav app/native/whisper/sample.wav
+      - name: Asks for no glibc newer than 2.35
+        run: |
+          cd app/resources/bin
+          for f in whisper-server *.so; do objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sed "s/GLIBC_\(.*\)/\1 $f/"; done | sort -V > "$RUNNER_TEMP/needs.txt"
+          newest=$(tail -1 "$RUNNER_TEMP/needs.txt")
+          echo "newest glibc asked for: $newest"
+          [ -n "$newest" ] && [ "$(printf '%s\n' "${newest%% *}" 2.35 | sort -V | tail -1)" = 2.35 ]
+      - run: npm ci --no-audit --no-fund
+      - name: Model for the check
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/model.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin
+          echo "$MODEL_SHA256  $RUNNER_TEMP/model.bin" | sha256sum -c -
+      - name: The app reads speech with it
+        working-directory: app
+        run: ACAI_TEST_MODEL="$RUNNER_TEMP/model.bin" npx vitest run test/speech-real.test.ts
+      - uses: actions/upload-artifact@v4
+        with: { name: speech-linux, path: app/resources/bin, retention-days: 30, if-no-files-found: error }
+  build:
+    needs: speech
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: { name: speech-linux, path: app/resources/bin }
+      # an artifact does not keep which files can be run
+      - run: chmod 755 app/resources/bin/whisper-server app/resources/bin/*.so
+      - run: npm run package:linux -w app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # what makes the "Sign in with Google" and "Sign in with Microsoft" buttons work: docs/connectors/google.md and microsoft.md
+          # only for main and version tags. Any other branch builds packages without the buttons, as does a fork
+          ACAI_GOOGLE_CLIENT_ID: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.ACAI_GOOGLE_CLIENT_ID || '' }}
+          ACAI_GOOGLE_CLIENT_SECRET: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.ACAI_GOOGLE_CLIENT_SECRET || '' }}
+          ACAI_MICROSOFT_CLIENT_ID: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.ACAI_MICROSOFT_CLIENT_ID || '' }}
+          # set to true once Google has verified the app: until then the app explains Google's warning
+          ACAI_GOOGLE_VERIFIED: ${{ vars.ACAI_GOOGLE_VERIFIED }}
+      - name: The packaged app opens its window and quits by itself
+        run: |
+          command -v xvfb-run || { sudo apt-get update && sudo apt-get install -y xvfb; }
+          xvfb-run -a node app/scripts/smoke-packaged.mjs
+        timeout-minutes: 9
+      - name: So does what is inside the AppImage, started as the person starts it
+        run: |
+          cd "$RUNNER_TEMP"
+          chmod +x "$GITHUB_WORKSPACE"/app/dist/*.AppImage
+          "$GITHUB_WORKSPACE"/app/dist/*.AppImage --appimage-extract > /dev/null
+          [ -x squashfs-root/AppRun ]
+          # ours, not the one electron-builder writes
+          cmp squashfs-root/AppRun "$GITHUB_WORKSPACE/app/build/linux/AppRun"
+          xvfb-run -a node "$GITHUB_WORKSPACE/app/scripts/smoke-packaged.mjs" "$PWD/squashfs-root/AppRun"
+        timeout-minutes: 9
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acai-linux
+          path: |
+            app/dist/*.AppImage
+            app/dist/*.deb
+          retention-days: 14
+          if-no-files-found: error

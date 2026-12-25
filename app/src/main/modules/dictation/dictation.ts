@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { AppError } from '@shared/contract'
 import {
   dictationContract, MAX_DICTATION_MS, MAX_REPLACEMENTS, MAX_TERMS, SAMPLE_RATE,
-  type DictationMessage, type DictationMode, type DictationStatus, type DictationStyle, type DictationTarget, type OverlayView, type Replacement,
+  type DictationMessage, type DictationMode, type DictationStatus, type DictationStyle, type DictationTarget, type MacAccess, type OverlayView, type Replacement,
 } from '@shared/contracts/dictation'
 import { defineModule, type Ctx, type MainModule, type Services } from '../../core/module'
 import type { TranscribeService } from '../../services'
@@ -31,6 +31,13 @@ export interface DictationPorts {
   onBack(fn: () => void): void
   /** takes Esc from every program while a dictation runs; null gives it back */
   escape(run: (() => void) | null): void
+  /** only on macOS, which asks the person about the microphone and about typing into other programs */
+  access?: {
+    state(): Omit<MacAccess, 'automationDenied'>
+    /** shows the question of macOS about the microphone */
+    askMic(): Promise<boolean>
+    allow(what: 'mic' | 'control' | 'automation'): Promise<void>
+  }
   wait(ms: number): Promise<void>
   now(): number
 }
@@ -47,8 +54,11 @@ const REPEAT_MS = 800
 const NEW_PRESS_MS = 1_500
 const DONE_MS = 1_200
 const TOLD_MS = 5_000
+const LONG_MS = 12_000
 
-const PROBLEMS: Record<PasteProblem, DictationMessage> = { elevated: 'copied_elevated', password: 'password_field', keys_held: 'copied_keys_held', moved: 'copied_moved', changed: 'clipboard_changed', no_keys: 'copied', failed: 'copied' }
+const PROBLEMS: Record<PasteProblem, DictationMessage> = { elevated: 'copied_elevated', password: 'password_field', keys_held: 'copied_keys_held', moved: 'copied_moved', changed: 'clipboard_changed', no_keys: 'copied', failed: 'copied', not_allowed: 'copied_not_allowed', no_automation: 'copied_no_automation', asking: 'copied_asking' }
+/** these say what to do, which takes longer to read */
+const LONG: DictationMessage[] = ['copied_not_allowed', 'copied_no_automation', 'copied_asking', 'pasted_unsure', 'microphone_asking']
 
 interface Active {
   id: number
@@ -157,7 +167,7 @@ export function dictationModule(createPorts: (ctx: Ctx) => DictationPorts): Main
         clearTimeout(hiding)
         show({ phase, message, startedAt: null })
         overlay.show()
-        hiding = setTimeout(hide, message === 'pasted' || message === 'tested' ? DONE_MS : TOLD_MS)
+        hiding = setTimeout(hide, message === 'pasted' || message === 'tested' ? DONE_MS : LONG.includes(message) ? LONG_MS : TOLD_MS)
       }
       const cancel = (): void => {
         if (active?.typing) return
@@ -187,6 +197,10 @@ export function dictationModule(createPorts: (ctx: Ctx) => DictationPorts): Main
         const problem: DictationMessage | null = locked() ? 'locked' : meeting() ? 'meeting_recording' : !engine ? 'no_transcription' : !engine.ready() ? 'transcription_not_ready' : null
         // nothing is recorded when it could not be used
         if (problem) return finish('error', problem)
+        const mic = ports.access?.state().mic
+        if (mic === 'denied') return finish('error', 'microphone_denied')
+        // asked before it opens, as what is said meanwhile would be lost
+        if (mic === 'unasked') { ports.access!.askMic().catch((e: unknown) => ctx.log.warn('the microphone was not asked for', { name: (e as Error).name })); return finish('error', 'microphone_asking') }
         active = current
         owed = null
         // whoever starts a dictation is back, whatever the system last said
@@ -278,13 +292,15 @@ export function dictationModule(createPorts: (ctx: Ctx) => DictationPorts): Main
             return { phase: 'done', message: 'copied' }
           }
           const result = await paste(text, target)
-          return { phase: 'done', message: !result.pasted ? PROBLEMS[result.problem] : result.unchecked ? 'pasted_unchecked' : 'pasted' }
+          automationDenied = !result.pasted && result.problem === 'no_automation'
+          return { phase: 'done', message: !result.pasted ? PROBLEMS[result.problem] : result.unsure ? 'pasted_unsure' : result.unchecked ? 'pasted_unchecked' : 'pasted' }
         } catch (e) {
           ctx.log.warn('could not use the clipboard', { name: (e as Error).name })
           return { phase: 'error', message: 'paste_failed' }
         }
       }
 
+      let automationDenied = false
       let pastingLast = false
       const pasteLast = async (): Promise<void> => {
         if (pastingLast || !enabled() || view.phase === 'listening' || view.phase === 'transcribing') return
@@ -414,6 +430,7 @@ export function dictationModule(createPorts: (ctx: Ctx) => DictationPorts): Main
           platform: ports.platform, enabled: enabled(), holdSupported: keyboard.holdSupported, pasting: keyboard.pasting(), keys: keys(),
           transcription: !engine ? 'missing' : engine.ready() ? 'ready' : 'not_ready',
           cleanup: !ai ? 'missing' : ai.ready() ? 'ready' : 'not_ready',
+          ...(ports.access ? { mac: { ...ports.access.state(), automationDenied } } : {}),
         }
       }
 
@@ -436,6 +453,7 @@ export function dictationModule(createPorts: (ctx: Ctx) => DictationPorts): Main
           await write(current, pcm)
         },
         failed: ({ session, reason }) => { if (active?.id === session) finish('error', reason) },
+        allow: async ({ what }) => { await ports.access?.allow(what) },
         history: () => { unlocked(); return history.list() },
         copy: async ({ id }) => {
           unlocked()

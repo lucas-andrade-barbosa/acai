@@ -8,7 +8,16 @@ const APPS: [RegExp, CallApp][] = [
   [/^(g2mlauncher|gotomeeting|goto)\.exe$/, 'GoTo'], [/^ringcentral\.exe$/, 'RingCentral'],
   [/^chrome\.exe$/, 'Chrome'], [/^msedge\.exe$/, 'Edge'], [/^firefox\.exe$|^mozilla\.firefox/, 'Firefox'], [/^brave\.exe$/, 'Brave'], [/^opera(_gx)?\.exe$/, 'Opera'], [/^vivaldi\.exe$/, 'Vivaldi'], [/^arc\.exe$|^thebrowsercompany\.arc_/, 'Arc'],
 ]
-export const nameOf = (app: string): CallApp | null => APPS.find(([re]) => re.test(app))?.[1] ?? null
+/** The same by bundle id, in lower case. Many use the microphone from a second process of theirs, whose id only begins with that of the program. */
+const MAC_APPS: [RegExp, CallApp][] = ([
+  ['us.zoom', 'Zoom'], ['com.microsoft.teams', 'Microsoft Teams'], ['com.microsoft.teams2', 'Microsoft Teams'], ['com.tinyspeck.slackmacgap', 'Slack'], ['com.hnc.discord', 'Discord'], ['com.hnc.discordptb', 'Discord'], ['com.hnc.discordcanary', 'Discord'],
+  ['cisco-systems.spark', 'Webex'], ['com.webex.meetingmanager', 'Webex'], ['com.cisco.webexmeetingsapp', 'Webex'], ['net.whatsapp.whatsapp', 'WhatsApp'], ['ru.keepcoder.telegram', 'Telegram'], ['org.telegram.desktop', 'Telegram'], ['com.tdesktop.telegram', 'Telegram'],
+  ['com.skype.skype', 'Skype'], ['org.whispersystems.signal-desktop', 'Signal'], ['com.logmein.goto', 'GoTo'], ['com.logmein.gotomeeting', 'GoTo'], ['com.ringcentral', 'RingCentral'],
+  ['com.google.chrome', 'Chrome'], ['com.microsoft.edgemac', 'Edge'], ['org.mozilla.firefox', 'Firefox'], ['org.mozilla.plugincontainer', 'Firefox'], ['com.brave.browser', 'Brave'], ['com.operasoftware.opera', 'Opera'], ['com.operasoftware.operagx', 'Opera'], ['com.vivaldi.vivaldi', 'Vivaldi'], ['company.thebrowser.browser', 'Arc'],
+  // the pages of Safari are heard by a process of the system
+  ['com.apple.safari', 'Safari'], ['com.apple.webkit.gpu', 'Safari'], ['com.apple.facetime', 'FaceTime'], ['com.apple.avconferenced', 'FaceTime'],
+] as const).map(([id, app]) => [new RegExp(`^${id.replaceAll('.', '\\.')}(\\.|$)`), app])
+export const nameOf = (app: string): CallApp | null => [...APPS, ...MAC_APPS].find(([re]) => re.test(app))?.[1] ?? null
 
 export interface WatchTimes {
   /** a call uses the microphone for longer than this; a voice message or a test of the microphone lets go of it sooner */

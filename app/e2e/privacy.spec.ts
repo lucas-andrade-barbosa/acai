@@ -90,8 +90,8 @@ test('locks over an open dialog, keeps keys and focus on the lock screen, and un
     expect(await focusOnLockScreen(page)).toBe(true)
   }
   // the app's shortcuts and Escape do nothing behind the screen
-  await page.keyboard.press('Control+[')
-  await page.keyboard.press('Control+s')
+  await page.keyboard.press('ControlOrMeta+[')
+  await page.keyboard.press('ControlOrMeta+s')
   await page.keyboard.press('Escape')
 
   await password.fill('errada')

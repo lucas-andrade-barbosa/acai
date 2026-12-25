@@ -11,6 +11,8 @@ import { CallWatch, type WatchTimes } from './watch'
 
 export interface CallPorts {
   users(): Promise<MicList>
+  /** the system is too old to say who uses the microphone, so it is never asked */
+  never?: boolean
   /** asks outside the window, without a sound if `silent`. `no` is also what closing it means. Returns how to take the question back. */
   ask(q: { title: string; body: string; silent: boolean; actions: { label: string; run(): void }[]; no(): void; open(): void }): () => void
   /** the small window over the other programs; missing where there can be none */
@@ -124,7 +126,7 @@ export function callsModule(createPorts: (ctx: Ctx) => CallPorts): MainModule {
       const silenced = (app: string): boolean => ctx.settings.get<string[]>('calls.silenced').includes(app)
       const off = (): boolean => (ports.off ? ports.off() : !ctx.fake && !ctx.settings.get<boolean>('recording.enabled'))
       // while recording is turned off there is no recording to end, only a question to ask
-      const looks = (): boolean => ctx.settings.get<boolean>('calls.watch') && (off() ? wants('ask') && ctx.settings.get<boolean>('calls.whileOff') : wants('ask') || wants('stop'))
+      const looks = (): boolean => !ports.never && ctx.settings.get<boolean>('calls.watch') && (off() ? wants('ask') && ctx.settings.get<boolean>('calls.whileOff') : wants('ask') || wants('stop'))
       const paused = (): boolean => activePause(ctx.settings.all()['notifications.pausedUntil'], ports.now()) !== null
       const quietHours = (): boolean => {
         const s = ctx.settings.all()
@@ -412,7 +414,7 @@ export function callsModule(createPorts: (ctx: Ctx) => CallPorts): MainModule {
         answer({ kind: 'record', app, yes: true }).catch(failed)
       })
       ctx.handle(contract, {
-        state: () => ({ question: seen(question), blind }), answer, silence: ({ app }) => silence(app), card: cardView,
+        state: () => ({ question: seen(question), blind, ...(ports.never ? { never: true as const } : {}) }), answer, silence: ({ app }) => silence(app), card: cardView,
         cardFits: ({ height }) => { if (card) { ports.card?.fits(height); drawn?.() } },
         cardPressed: ({ button }) => pressed(button),
       })

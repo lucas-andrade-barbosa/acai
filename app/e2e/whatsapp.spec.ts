@@ -43,7 +43,7 @@ test('shows the text before WhatsApp is opened, and sends nothing itself', async
 
   // a text too long for an address: the title goes in the link and the rest is copied, to be pasted under it
   await page.getByRole('textbox', { name: 'Minhas notas' }).click()
-  await page.keyboard.press('Control+a')
+  await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.insertText('Ação combinada com o cliente. '.repeat(80))
   await page.getByRole('button', { name: 'Mais opções' }).click()
   await page.getByRole('menuitem', { name: 'Enviar pelo WhatsApp…' }).click()

@@ -69,6 +69,8 @@ export interface BusEvents {
   'app.quitting': Record<string, never>
   /** the computer is about to shut down or sign out: `asked` while that may still be called off, `ending` when nothing can stop it */
   'app.sessionEnd': { stage: 'asked' | 'ending' }
+  /** the main window of a Mac is being closed to the menu bar: the page may sleep from then on */
+  'app.windowHiding': Record<string, never>
   /** the app lock closed or opened: whatever shows titles outside the main window draws again */
   'privacy.lockChanged': { locked: boolean }
 }

@@ -5,6 +5,7 @@ import { notesContract } from '@shared/contracts/notes'
 import type { Id } from '@shared/types'
 import { useEvent } from '../../core/api'
 import { useT } from '../../core/i18n'
+import { mainKey } from '../../core/platform'
 import { useQuery } from '../../core/query'
 import { go, useRouter } from '../../core/router'
 import { Button, cx, Textarea, toastError } from '../../ui'
@@ -62,7 +63,7 @@ function Change({ c }: { c: NoteChange }) {
       after={c.state !== 'open' && !c.late && <Button ref={first} size="sm" variant="ghost" icon={Undo2} disabled={busy} onClick={() => void reopen()}>{t('chat.undo')}</Button>}>
       {text === null ? compared : <div className="border-y border-line p-2"><Textarea autoFocus aria-label={t('chat.change.text')} value={text} onChange={(e) => setText(e.target.value)} className="min-h-48 text-[13px]/5" onKeyDown={(e) => {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); leave() }
-        if (e.key === 'Enter' && e.ctrlKey && text.trim()) { e.preventDefault(); void accept() }
+        if (e.key === 'Enter' && mainKey(e) && text.trim()) { e.preventDefault(); void accept() }
       }} /></div>}
     </Card>
   )

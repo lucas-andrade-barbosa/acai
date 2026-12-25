@@ -10,6 +10,7 @@ import { Button, confirm, Section, Select, Switch, Textarea, toast, toastError }
 import { Line } from './line'
 import { useSoundKept } from './notice'
 import { formatBytes, privacy } from './shared'
+import { WeakKeys } from './weak-keys'
 
 const app = client(appContract)
 
@@ -75,6 +76,7 @@ export function PrivacyPage() {
     <>
       <Section title={t('privacy.telemetry')}>
         <div className="flex gap-3 p-4 text-[13px]"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-success" aria-hidden /><p>{t('privacy.telemetry.body')}</p></div>
+        <WeakKeys className="p-4" />
         <div className="p-4">
           <p className="text-[13px] font-medium">{t('privacy.leaves')}</p>
           <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[12px] text-ink-2">{(['ai', 'speech', 'calendar', 'integrations', 'whatsapp', 'mail', 'server', 'assistants', 'granola', 'downloads', 'updates'] as const).map((k) => <li key={k}>{t(`privacy.leaves.${k}`)}</li>)}</ul>

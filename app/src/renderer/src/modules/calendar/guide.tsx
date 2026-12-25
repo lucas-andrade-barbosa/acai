@@ -11,6 +11,7 @@ import { calendarContract, type CalendarAccount } from '@shared/contracts/calend
 import { client } from '../../core/api'
 import { useT } from '../../core/i18n'
 import { Button, cx, Dialog, Input, Spinner, toast, toastError } from '../../ui'
+import { WeakKeys } from '../privacy/weak-keys'
 import { dayLabel } from './when'
 import type { Service } from './sign-in-state'
 
@@ -211,6 +212,7 @@ export function CalendarGuide({ service, onClose }: { service: Service; onClose:
             {/^\s*http:\/\//i.test(typed) && <p role="note" className="w-full text-[12px] text-ink-2">{t('calendar.link.plain')}</p>}
           </form>
           <p className="text-[12px] text-ink-2">{t(`calendar.guide.${service}.secret`)}</p>
+          <WeakKeys />
         </div>
       )}
       {(last || (service === 'microsoft' && step === 3)) && end.at === 'waiting' && <Button variant="ghost" size="sm" className="mt-2" onClick={() => setHidden(true)}>{t('calendar.guide.missing')}</Button>}

@@ -186,6 +186,15 @@ describe('a call', () => {
   /** in a call that is being recorded from its question */
   const recorded = async () => { uses('zoom.exe'); await wait(25); await answer('record', true); expect(state).toBe('recording') }
 
+  it('is never looked at where the system cannot say who uses the microphone', async () => {
+    await t.dispose()
+    t = testHost([...stand(), callsModule(() => ({ ...ports(), never: true }))], { fake: false })
+    await t.host.start()
+    looks = 0; uses('zoom.exe')
+    await wait(60)
+    expect([looks, asked.length]).toEqual([0, 0])
+    expect(await t.client(callsContract).state()).toEqual({ question: null, blind: false, never: true })
+  })
   it('is offered, recorded on a yes, and ends the recording once it is over and both sides are silent', async () => {
     uses('zoom.exe'); await wait(25)
     expect(asked.map((q) => q.title)).toEqual(['Você está em uma chamada no Zoom?'])

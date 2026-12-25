@@ -8,6 +8,7 @@ import { useQuery } from '../../core/query'
 import { go } from '../../core/router'
 import { useSetting } from '../../core/settings'
 import { Button, confirm, Input, Menu, Section, Switch, toast, toastError } from '../../ui'
+import { WeakKeys } from '../privacy/weak-keys'
 import { Line, ReadProfile } from './page'
 
 const mcp = client(mcpContract), share = client(shareContract)
@@ -82,6 +83,7 @@ function Programs({ setups }: { setups: McpStatus['setups'] }) {
         <Input aria-label={t('mcp.name')} placeholder={t('mcp.name.hint')} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="min-w-40 flex-1" />
         <Button type="submit" disabled={!name.trim()}>{t('mcp.add')}</Button>
       </form>
+      <WeakKeys className="px-4 py-3" />
       {setups.length > 0 && <details className="px-4 py-3 text-[12px]"><summary className="cursor-pointer text-ink-2">{t('mcp.setup.show')}</summary>
         {setups.map(({ id, text }) => (
           <div key={id} className="mt-3">

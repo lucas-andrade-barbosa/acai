@@ -2,9 +2,12 @@ import { join } from 'node:path'
 import { uptime } from 'node:os'
 import { app, clipboard, Notification, powerMonitor } from 'electron'
 import { quiet } from '../../core/window'
+import { knowsMicUsers, macHelper, macVersion } from '../../lib/mac-access'
 import { callsModule } from './calls'
 import { cardWindow } from './card'
-import { micUsers, type MicUser } from './mic-use'
+import { macMicUsers } from './mac-use'
+import { micUsers, type MicList, type MicUser } from './mic-use'
+import { linuxMicUsers } from './mic-use-linux'
 import { nameOf } from './watch'
 
 /** what the demo and the tests pretend is using the microphone */
@@ -13,8 +16,20 @@ const pretended = (): MicUser[] => (globalThis as { acaiMicUsers?: MicUser[] }).
 /** a test can pretend that recording was never turned on; the invented sound needs no permission otherwise */
 const neverOn = (): boolean => (globalThis as { acaiRecordingOff?: boolean }).acaiRecordingOff === true
 
+const matters = (app: string): boolean => nameOf(app) !== null
+
+/** who uses the microphone, asked of each system in its own way */
+function users(resources: string): () => Promise<MicList> {
+  if (process.platform === 'win32') return () => micUsers(undefined, matters)
+  if (process.platform === 'darwin') return macMicUsers(macHelper(resources), matters)
+  if (process.platform !== 'linux') return async () => ({ users: [], whole: true })
+  const ask = linuxMicUsers()
+  return () => ask(matters)
+}
+
 export default callsModule(({ fake, paths, settings }) => ({
-  users: async () => fake || process.platform !== 'win32' ? { users: fake ? pretended() : [], whole: true } : micUsers(undefined, (app) => nameOf(app) !== null),
+  users: fake ? async () => ({ users: pretended(), whole: true }) : users(paths.resources),
+  never: !fake && process.platform === 'darwin' && !knowsMicUsers(macVersion()),
   ask({ title, body, silent, actions, no, open }) {
     // a test run puts nothing on the person's screen
     if (quiet || !Notification.isSupported()) return () => undefined

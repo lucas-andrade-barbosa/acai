@@ -31,6 +31,8 @@ declare module '../../core/module' { interface Services { desktop: DesktopServic
 export interface DesktopPorts {
   locale(): string
   tray(state: { menu: Item[]; tooltip: string; recording: boolean }): void
+  /** whether the tray icon can be seen now; without this, it always can */
+  trayShown?(): boolean
   /** only after the person changed one of the two settings */
   loginItem(open: boolean, hidden: boolean, changed: 'open' | 'hidden'): void
   appMenu(menu: Item[]): void
@@ -167,13 +169,14 @@ export function desktopModule(createPorts: (ctx: Ctx) => DesktopPorts): MainModu
         ports.appMenu(appMenu(lang(), ports.dev, { newNote: run('new note', newNote), settings: () => show('/settings'), quit: run('quit', quit) }))
         ports.spellLanguages([lang(), lang() === 'pt-BR' ? 'en-US' : 'pt-BR'].map((l) => (l === 'en' ? 'en-US' : l)))
       }
+      const trayShown = (): boolean => attempt('looking for the tray', () => ports.trayShown?.() ?? true, true)
       const applyLogin = (changed: 'open' | 'hidden'): void => ports.loginItem(ctx.settings.get('desktop.openAtLogin'), ctx.settings.get('desktop.startHidden'), changed)
 
-      // with close-to-tray off, closing means quitting, so during a recording it asks instead of hiding the app for good
-      ports.closing(() => (ctx.settings.get<boolean>('desktop.closeToTray') ? 'hide' : busy() || reading() ? 'ask' : 'close'), run('quit', quit))
+      // with close-to-tray off, or no tray to come back from, closing means quitting, so during a recording it asks instead of hiding the app for good
+      ports.closing(() => (ctx.settings.get<boolean>('desktop.closeToTray') && trayShown() ? 'hide' : busy() || reading() ? 'ask' : 'close'), run('quit', quit))
       ports.contextMenu((info, actions) => contextMenu(lang(), info, actions))
       ctx.provide('desktop', { show, newNote, openEvent, record, toggleRecording, recordingState, quit, lang })
-      ctx.handle(desktopContract, { quit })
+      ctx.handle(desktopContract, { quit, tray: () => ({ shown: trayShown() }) })
 
       for (const event of ['recording.started', 'recording.paused', 'recording.stopped', 'calendar.synced', 'note.status'] as const) ctx.bus.on(event, () => refresh())
       ctx.bus.on('privacy.lockChanged', () => refresh())

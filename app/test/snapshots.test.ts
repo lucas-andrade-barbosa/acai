@@ -11,10 +11,12 @@ import { testHost } from './helpers'
 const { desk } = vi.hoisted(() => ({ desk: { windows: [] as Win[], inPicture: [] as string[], fails: false, made: new Set<(e: unknown, w: Win) => void>() } }))
 class Win {
   gone = false
+  dot = false
   constructor(readonly name: string, public opacity = 1, public visible = true) { desk.windows.push(this); for (const tell of desk.made) tell({}, this) }
   isDestroyed() { return this.gone }
   getOpacity() { return this.opacity }
   setOpacity(o: number) { if (this.gone) throw new Error('Object has been destroyed'); this.opacity = o }
+  setShape(rects: unknown[]) { this.dot = rects.length > 0 }
   getMediaSourceId() { return `window:${this.name}` }
   destroy() { this.gone = true; desk.windows = desk.windows.filter((w) => w !== this) }
 }
@@ -86,7 +88,10 @@ describe('pictures of the screen', () => {
   })
 })
 
-describe('the windows of the app while a picture is taken', () => {
+describe.each(['win32', 'linux'] as const)('the windows of the app while a picture is taken, on %s', (system) => {
+  const real = process.platform
+  beforeEach(() => { Object.defineProperty(process, 'platform', { value: system }) })
+  afterEach(() => { Object.defineProperty(process, 'platform', { value: real }) })
   let t: ReturnType<typeof testHost>
   const take = () => t.client(snapshotsContract).take({ id: 'screen:0:0' })
   const now = () => desk.windows.map((w) => [w.name, w.opacity])
@@ -99,6 +104,7 @@ describe('the windows of the app while a picture is taken', () => {
     await take()
     expect(desk.inPicture).toEqual([])
     expect(now()).toEqual([['main', 1], ['bar', 0.6], ['dictation', 1], ['late', 0.9]])
+    expect(desk.windows.some((w) => w.dot)).toBe(false)
     // and leaves later windows alone
     expect([new Win('after').opacity, desk.made.size]).toEqual([1, 0])
   })

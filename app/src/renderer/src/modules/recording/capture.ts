@@ -25,6 +25,10 @@ async function deviceKey(kind: MediaDeviceKind, id: string, name = ''): Promise<
 const WAITS = [500, 1000, 3000, 8000, 15_000, 30_000]
 /** A request cannot be taken back. After this long the whole window is given up, and nothing asks again by itself. */
 const ANSWER_MS = 12_000
+/** macOS holds the first request for the computer's sound for as long as its question is on the screen, up to a minute */
+const QUESTION_MS = 75_000
+/** a request that takes this long is such a question */
+const ASKING_MS = 3000
 /** a device that stays this long is a good one, and its next loss starts counting afresh */
 const STEADY_MS = 10_000
 
@@ -42,10 +46,13 @@ export class Capture {
   private tries: Record<Side, number> = { mic: 0, system: 0 }
   /** the computer's sound was turned on and nobody has opened it yet */
   private owed = false
+  private starting = false
   /** sides that main will not open again in this recording */
   private spent = new Set<Side>()
   /** the system was asked to take out the echo and does not */
   private echoes = false
+  /** macOS did not open the microphone together with taking out what the computer plays */
+  private plain = false
   private steady: Partial<Record<Side, ReturnType<typeof setTimeout>>> = {}
   /** sides being opened right now, and those whose device changed meanwhile */
   private busy = new Map<Side, AudioContext>()
@@ -83,19 +90,23 @@ export class Capture {
       this.tap.port.onmessage = (e: MessageEvent<{ block: [Int16Array | null, Int16Array | null]; atMs: number }>) => { void main.frames({ mic: e.data.block[0], system: e.data.block[1], atMs: e.data.atMs }) }
       await context.resume()
       still()
+      this.starting = true
       const mic = await this.openMic()
       const system = order.system ? await this.openSystem() : null
       still()
+      this.starting = false
       return { mic, system, ...(this.echoes && !mic ? { echoes: true } : {}) }
     } catch (e) { if (this.context === context) await this.close(); throw e }
   }
   async close(): Promise<void> {
     this.order = null
+    this.starting = false
     clearTimeout(this.settle)
     for (const side of ['mic', 'system'] as const) { this.drop(side); clearTimeout(this.retry[side]); delete this.retry[side]; this.tries[side] = 0; this.last[side] = -Infinity }
     this.owed = false
     this.changed.clear()
     this.spent.clear()
+    this.plain = false
     for (const free of this.letGo) free()
     if (this.tap) { this.tap.port.onmessage = null; this.tap.disconnect() }
     const context = this.context
@@ -111,7 +122,7 @@ export class Capture {
     // at once: opening a microphone can take long, and another change may come meanwhile
     if (before.system && !order.system) { this.fresh('system'); this.drop('system'); void main.fault({ side: 'system', fault: null }) }
     if (order.system !== before.system) this.owed = order.system
-    if (order.microphone !== before.microphone || order.echo !== before.echo) { this.fresh('mic'); await this.openMic() }
+    if (order.microphone !== before.microphone || order.echo !== before.echo || (order.echo && order.mac?.sure !== before.mac?.sure)) { this.fresh('mic'); await this.openMic() }
     // the last change opens it, also when an earlier one asked for it
     if (this.order !== order || !this.owed) return
     this.owed = false
@@ -129,26 +140,44 @@ export class Capture {
   openMic(): Promise<CaptureFault | null> {
     return this.connect('mic', async (order, hold) => {
       const { id, key } = await deviceKey('audioinput', order.microphone, order.name)
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id === 'default' ? 'default' : { exact: id }, noiseSuppression: false, autoGainControl: true,
-        // `all`: the call plays in another program, so what must be taken out is everything the computer plays
-        echoCancellation: (order.echo ? 'all' : false) as boolean } })
-      hold(stream)
+      const listen = async (echo: 'all' | boolean): Promise<MediaStream> => {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id === 'default' ? 'default' : { exact: id }, noiseSuppression: false, autoGainControl: true, echoCancellation: echo as boolean } })
+        hold(stream)
+        if (stream.getAudioTracks()[0]!.readyState === 'ended') throw new DOMException('it ended at once', 'NotReadableError')
+        return stream
+      }
+      // `all`: the call plays in another program, so what must be taken out is everything the computer plays. On macOS that
+      // is hearing the computer too, which must not be asked for before the person has said yes to it
+      const all = order.echo && (!order.mac || (order.mac.sure && !this.plain))
+      const stream = await listen(all ? 'all' : order.echo).catch((e: unknown) => { if (!all || !order.mac || faultOf(e) === 'missing') throw e; this.plain = true; return listen(true) })
       const track = stream.getAudioTracks()[0]!
       if (order.echo && !track.getSettings().echoCancellation) await track.applyConstraints({ echoCancellation: true }).catch(() => undefined)
-      this.echoes = order.echo && !track.getSettings().echoCancellation
+      this.echoes = order.echo && (!track.getSettings().echoCancellation || (!!order.mac?.sure && this.plain))
       return { stream, key }
     })
   }
+  /** Answers `asking` while macOS asks the person, so that the rest goes on; what comes of it is told to main. */
   openSystem(): Promise<CaptureFault | null> {
-    return this.connect('system', async (_order, hold) => {
+    const context = this.context
+    let timer: ReturnType<typeof setTimeout> | undefined, asking = (_: CaptureFault): void => {}
+    const question = new Promise<CaptureFault>((done) => { asking = done })
+    const opened = this.connect('system', async (order, hold) => {
       const { key } = await deviceKey('audiooutput', 'default')
-      const both = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      if (order.mac && !order.mac.sure) timer = setTimeout(() => {
+        if (this.context === context && this.wanted('system')) void main.fault({ side: 'system', fault: 'asking' })
+        asking('asking')
+      }, ASKING_MS)
+      const both = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).finally(() => clearTimeout(timer))
       hold(both)
       for (const t of both.getVideoTracks()) t.stop()
       const sound = both.getAudioTracks()
       if (!sound.length) throw new DOMException('no sound', 'NotFoundError')
+      // this is how macOS says no: the request goes through and the sound in it is already over
+      if (order.mac && sound[0]!.readyState === 'ended') throw new DOMException('not allowed', 'NotAllowedError')
       return { stream: new MediaStream(sound), key }
-    })
+    }).finally(() => clearTimeout(timer))
+    opened.catch(() => undefined)
+    return Promise.race([opened, question])
   }
 
   /** One device at a time, whoever asks. */
@@ -159,6 +188,8 @@ export class Capture {
       const order = this.order
       // a recording that ended while this was waiting wants nothing any more
       if (!order || !context || this.context !== context || !this.wanted(side)) return null
+      const refused = order.mac?.[side]
+      if (refused) { this.busy.delete(side); this.refuse(side, refused); return refused }
       // everything that opens on the way is let go of, unless it ends up in use
       const held: MediaStream[] = []
       let wanted = true
@@ -166,14 +197,23 @@ export class Capture {
       this.letGo.add(free)
       this.last[side] = performance.now()
       try {
-        const { stream, key } = await answer(get(order, (s) => { held.push(s); if (!wanted) free() }))
+        const patient = side === 'system' && !!order.mac && !order.mac.sure
+        const { stream, key } = await answer(get(order, (s) => { held.push(s); if (!wanted) free() }), patient ? QUESTION_MS : ANSWER_MS)
         if (this.context !== context || !this.tap || !this.wanted(side)) { free(); return null }
         this.drop(side)
         clearTimeout(this.retry[side])
         const node = context.createMediaStreamSource(stream)
         node.connect(this.tap, 0, side === 'mic' ? 0 : 1)
         this.open_[side] = { stream, node, device: key }
-        stream.getAudioTracks()[0]!.addEventListener('ended', () => { if (this.open_[side]?.stream === stream) this.lost(side, 'lost') })
+        const since = performance.now()
+        stream.getAudioTracks()[0]!.addEventListener('ended', () => {
+          if (this.open_[side]?.stream !== stream) return
+          if (order.mac && performance.now() - since < ASKING_MS) {
+            if (side === 'mic') this.plain = order.mac.sure
+            else if (!order.mac.sure) return this.refuse(side, 'denied')
+          }
+          this.lost(side, 'lost')
+        })
         this.steady[side] = setTimeout(() => { if (!this.retry[side]) this.tries[side] = 0 }, STEADY_MS)
         void main.fault({ side, fault: null })
         return null
@@ -181,6 +221,11 @@ export class Capture {
         free()
         if (e instanceof NoAnswer) {
           // the request is still there; another one on top of it is what must not happen
+          if (side === 'system' && order.mac && !order.mac.sure) {
+            // the microphone was opened before it and goes on
+            if (this.context === context) { this.busy.delete(side); this.refuse(side, 'stopped') }
+            return 'stopped'
+          }
           this.order = null
           await main.stuck().catch(() => undefined)
           throw e
@@ -188,7 +233,8 @@ export class Capture {
         if (this.context !== context) return null
         const fault = faultOf(e)
         this.busy.delete(side)
-        this.lost(side, fault)
+        // asking macOS again changes nothing, and may put its question on the screen once more
+        if (order.mac && side === 'system' && fault === 'denied') this.refuse(side, fault); else this.lost(side, fault)
         return fault
       } finally { this.letGo.delete(free) }
     }).finally(() => {
@@ -211,6 +257,21 @@ export class Capture {
     if (!this.wanted(side)) return
     const more = this.later(side)
     void main.fault({ side, fault: more ? fault : 'stopped' })
+    this.anyone()
+  }
+  /** Tells main why a side is not heard, and does not try again. */
+  private refuse(side: Side, fault: CaptureFault): void {
+    this.drop(side)
+    clearTimeout(this.retry[side])
+    delete this.retry[side]
+    this.spent.add(side)
+    if (!this.wanted(side)) return
+    void main.fault({ side, fault })
+    this.anyone()
+  }
+  private anyone(): void {
+    // the other side has not had its turn, and the answer to `open` tells what came of both
+    if (this.starting) return
     const alive = (s: Side): boolean => !!this.open_[s] || !!this.retry[s] || this.busy.has(s)
     if (!alive('mic') && !alive('system')) void main.gaveUp()
   }
@@ -259,9 +320,9 @@ export class Capture {
   }
 }
 class NoAnswer extends Error {}
-function answer<T>(work: Promise<T>): Promise<T> {
+function answer<T>(work: Promise<T>, ms: number): Promise<T> {
   return new Promise((done, fail) => {
-    const timer = setTimeout(() => fail(new NoAnswer('no answer')), ANSWER_MS)
+    const timer = setTimeout(() => fail(new NoAnswer('no answer')), ms)
     work.then(done, fail).finally(() => clearTimeout(timer))
   })
 }

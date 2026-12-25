@@ -5,6 +5,7 @@ import type { Segment } from '@shared/types'
 import { clock, findAll, parseClock, readable, sameTurns, turns, whyMissing, type Turn } from '@shared/transcript'
 import { isAtEnd, useAtEnd } from '../../core/at-end'
 import { useT } from '../../core/i18n'
+import { keyLabel, mainKey } from '../../core/platform'
 import { queryOf, useRouter } from '../../core/router'
 import { Button, cx, Empty, IconButton, Input, Menu, Spinner } from '../../ui'
 import { openRedaction } from '../privacy/redact'
@@ -169,12 +170,12 @@ export function TranscriptPanel({ note }: { note: NoteDetail }) {
 
   return (
     <div className="flex h-full flex-col" onKeyDown={(e) => {
-      if (e.ctrlKey && e.key === 'f') { e.preventDefault(); open('find') }
+      if (mainKey(e) && e.key === 'f') { e.preventDefault(); open('find') }
       if (e.key === 'Escape' && (bar || picked)) { e.stopPropagation(); open(null); setPicked(null) }
     }}>
       <header className="flex h-11 shrink-0 items-center gap-0.5 border-b border-line pr-2 pl-4">
         <h2 className="flex-1 text-[13px] font-semibold">{t('transcript.title')}</h2>
-        <IconButton icon={Search} label={`${t('transcript.find')} (Ctrl+F)`} active={bar === 'find'} disabled={!ordered.length} onClick={() => open(bar === 'find' ? null : 'find')} />
+        <IconButton icon={Search} label={`${t('transcript.find')} (${keyLabel('Ctrl+F')})`} active={bar === 'find'} disabled={!ordered.length} onClick={() => open(bar === 'find' ? null : 'find')} />
         <IconButton icon={Copy} label={t('transcript.copyAll')} disabled={!ordered.length} onClick={() => void copyLines(ordered)} />
         <Menu align="end" trigger={<button type="button" aria-label={t('common.more')} disabled={!ordered.length && !player.length && !keeping && !again.previous} className="inline-flex size-7 items-center justify-center rounded-lg text-ink-2 hover:bg-fill disabled:opacity-40"><MoreHorizontal size={16} aria-hidden /></button>} items={[
           { label: t('transcript.goto'), icon: Clock, run: () => open('goto') },

@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, Copy, Mic, Square, Trash2, X } from 'lucide-react'
-import { dictationContract, MAX_REPLACEMENTS, MAX_TERMS, type DictationMode, type DictationStatus, type DictationStyle, type OverlayView, type Replacement } from '@shared/contracts/dictation'
+import { dictationContract, MAX_REPLACEMENTS, MAX_TERMS, type DictationMode, type DictationStatus, type DictationStyle, type MacAccess, type OverlayView, type Replacement } from '@shared/contracts/dictation'
 import { shortcutsContract } from '@shared/contracts/shortcuts'
 import { transcribeContract, type SpeechStatus } from '@shared/contracts/transcribe'
 import { client, useEvent } from '../../core/api'
 import { useT } from '../../core/i18n'
+import { keyLabel } from '../../core/platform'
 import { useQuery } from '../../core/query'
 import { go } from '../../core/router'
 import { useSetting } from '../../core/settings'
@@ -55,13 +56,13 @@ function General({ status, voice }: { status: DictationStatus | undefined; voice
   useEvent(shortcutsContract, 'changed', offered.reload)
   const taken = enabled ? offered.data?.find((s) => s.id === 'dictate' && s.state === 'taken') : undefined
   const system = !status ? null : status.platform === 'win32' ? 'dictation.system.windows' : status.platform === 'darwin' ? 'dictation.system.mac'
-    : status.pasting === 'keys' ? 'dictation.system.linux' : 'dictation.system.linuxCopy'
+    : window.acai.wayland ? 'dictation.system.linuxWayland' : status.pasting === 'keys' ? 'dictation.system.linux' : 'dictation.system.linuxCopy'
   return (
     <Section title={t('dictation.general')} description={t('dictation.about')}>
       <Row label={t('dictation.enabled')} hint={t('dictation.enabled.hint')}><Switch label={t('dictation.enabled')} checked={!!enabled} onChange={setEnabled} /></Row>
       {enabled && (
-        <WideRow label={t('dictation.keys')} hint={t('dictation.keys.hint')}>
-          {status?.keys ? <kbd className="rounded-md border border-line bg-fill px-1.5 py-0.5 font-sans text-[12px] whitespace-nowrap text-ink-2">{status.keys}</kbd> : <span className="text-[12px] text-ink-3">{t('dictation.keys.none')}</span>}
+        <WideRow label={t('dictation.keys')} hint={t(window.acai.wayland ? 'dictation.keys.wayland' : 'dictation.keys.hint')}>
+          {status?.keys ? <kbd className="rounded-md border border-line bg-fill px-1.5 py-0.5 font-sans text-[12px] whitespace-nowrap text-ink-2">{keyLabel(status.keys)}</kbd> : <span className="text-[12px] text-ink-3">{t('dictation.keys.none')}</span>}
           <Button size="sm" onClick={() => go('/settings/shortcuts')}>{t('dictation.keys.change')}</Button>
         </WideRow>
       )}
@@ -73,9 +74,29 @@ function General({ status, voice }: { status: DictationStatus | undefined; voice
       </WideRow>
       <Row label={t('dictation.voice')} hint={engine === 'local' ? t('dictation.voice.local') : t('dictation.voice.sent', { service })} />
       {system && <Row label={t('dictation.system')} hint={t(system)} />}
+      {enabled && status?.mac && <MacPermissions mac={status.mac} />}
       {status?.transcription === 'missing' && <Note>{t('dictation.say.no_transcription')}</Note>}
       {status?.transcription === 'not_ready' && voice && <Needs status={voice} />}
     </Section>
+  )
+}
+
+/** What macOS has to allow, and the way to each page of its settings. */
+function MacPermissions({ mac }: { mac: MacAccess }) {
+  const { t } = useT()
+  const row = (what: 'mic' | 'control' | 'automation', hint: string, state: 'yes' | 'no' | 'asks') => (
+    <WideRow key={what} label={t(`dictation.mac.${what}`)} hint={hint}>
+      {state === 'no' ? <Button size="sm" onClick={() => { dictation.allow({ what }).catch(toastError) }}>{t('dictation.mac.allow')}</Button> : <span className="text-[12px] text-ink-2">{t(state === 'yes' ? 'dictation.mac.allowed' : 'dictation.mac.asks')}</span>}
+    </WideRow>
+  )
+  // allowed for some programs only is as good as this page can tell, so the way there stays open
+  const some = mac.control && mac.controlPage === 'override'
+  return (
+    <>
+      {row('mic', t('dictation.mac.mic.hint'), mac.mic === 'granted' ? 'yes' : mac.mic === 'denied' ? 'no' : 'asks')}
+      {row('control', `${t(`dictation.mac.control.${mac.controlPage}`)} ${t('dictation.mac.copies')}`, mac.control && !some ? 'yes' : 'no')}
+      {mac.automationDenied && row('automation', t('dictation.mac.automation.hint'), 'no')}
+    </>
   )
 }
 
@@ -242,6 +263,8 @@ export function DictationSettings() {
   const reload = status.reload
   useEffect(() => { reload() }, [enabled, reload])
   useEvent(shortcutsContract, 'changed', reload)
+  // the person comes back from the settings of the system
+  useEffect(() => { window.addEventListener('focus', reload); return () => window.removeEventListener('focus', reload) }, [reload])
   const voice = useQuery('dictation.voice', () => speech.status())
   useEvent(transcribeContract, 'changed', () => { voice.reload(); reload() })
   return (

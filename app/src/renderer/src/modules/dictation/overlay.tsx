@@ -4,6 +4,7 @@ import { Check, Square, TriangleAlert, X } from 'lucide-react'
 import { dictationContract, type OverlayView } from '@shared/contracts/dictation'
 import { client, useEvent } from '../../core/api'
 import { useT } from '../../core/i18n'
+import { keyLabel } from '../../core/platform'
 import { IconButton, Spinner } from '../../ui'
 import { failureOf, record, type Recording } from './audio'
 
@@ -55,7 +56,7 @@ export function Overlay() {
   const title = phase === 'listening' ? t('dictation.listening') : phase === 'transcribing' ? t('dictation.transcribing') : null
   const hint = phase === 'transcribing' ? t('dictation.hint.cancel')
     : view.mode === 'hold' ? t('dictation.hint.hold')
-      : view.target === 'paste' && view.keys ? t('dictation.hint.toggle', { keys: view.keys }) : t('dictation.hint.button')
+      : view.target === 'paste' && view.keys ? t('dictation.hint.toggle', { keys: keyLabel(view.keys) }) : t('dictation.hint.button')
   return (
     <div className="flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-line-strong bg-elevated pr-2 pl-4">
       <span aria-hidden className="flex w-4 shrink-0 justify-center">

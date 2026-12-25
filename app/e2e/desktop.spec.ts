@@ -1,11 +1,15 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, launch, left, newProfile, removeProfile, test } from './app'
+import { expect, keys, launch, left, mac, newProfile, removeProfile, test } from './app'
 
 const visible = () => ({ BrowserWindow }: typeof import('electron')) => BrowserWindow.getAllWindows()[0]!.isVisible()
 /** The window's own button: at the start the lock screen, which has the same ones, covers the app until it knows there is no lock. */
 const windowButton = (page: Page, name: string) => page.locator('#root').getByRole('button', { name })
+/** A real press of the page's close button. On a Mac the button belongs to the system, out of the page's reach. */
+const closeWindow = (app: ElectronApplication, page: Page): Promise<unknown> => mac
+  ? app.evaluate(({ BrowserWindow }) => { setTimeout(() => BrowserWindow.getAllWindows()[0]!.close(), 0) })
+  : windowButton(page, 'Fechar').click()
 type TrayItem = { label?: string; click?: () => void }
 /** A test run draws no real tray icon; the menu it would have is kept for the test to use. */
 const clickTray = (app: ElectronApplication, label: string) => app.evaluate((_electron, label) => {
@@ -18,7 +22,7 @@ test('closing the window keeps the app running in the tray', async ({ page, elec
   await expect.poll(() => electronApp.evaluate(visible()), { timeout: 30_000 }).toBe(true)
   // a real press of the mouse. A hidden page now and then sleeps until it is seen again, and the click waits for the page: nothing
   // is asked of either before the window is back
-  const pressed = windowButton(page, 'Fechar').click()
+  const pressed = closeWindow(electronApp, page)
   pressed.catch(() => {})
   await expect.poll(() => electronApp.evaluate(visible())).toBe(false)
   // the app is still there, and the tray brings it back with the same page
@@ -38,7 +42,7 @@ test('quitting from the tray really ends the app', async ({ page, electronApp })
 test('with close-to-tray off, closing the window quits', async ({ page, electronApp }) => {
   await page.evaluate(() => window.acai.invoke('app.setSetting', { key: 'desktop.closeToTray', value: false }))
   const closed = left(electronApp)
-  await windowButton(page, 'Fechar').click().catch(() => {})
+  await closeWindow(electronApp, page).catch(() => {})
   await closed
 })
 
@@ -67,10 +71,10 @@ test('a sidebar made wide still leaves room in a narrow window', async ({ page, 
   const handle = page.getByRole('separator', { name: 'Largura da barra lateral' })
   // there is no room beside the page: it waits closed until it is asked for
   await expect(handle).toHaveCount(0)
-  await page.getByRole('button', { name: 'Barra lateral (Ctrl+S)' }).click()
+  await page.getByRole('button', { name: `Barra lateral (${keys('Ctrl+S')})` }).click()
   await expect.poll(async () => (await handle.boundingBox())!.x).toBeLessThan(185)
   const inner = await page.evaluate(() => window.innerWidth)
-  for (const name of ['Minimizar', 'Fechar']) {
+  for (const name of mac ? [] : ['Minimizar', 'Fechar']) {
     const box = (await windowButton(page, name).boundingBox())!
     expect(box.x).toBeGreaterThan(180)
     expect(box.x + box.width).toBeLessThanOrEqual(inner)
@@ -117,8 +121,9 @@ test('the sidebar is resized from the keyboard and stays that way', async ({ pag
 test('window and startup settings, and the application menu', async ({ page, electronApp }) => {
   await page.getByRole('button', { name: 'Configurações' }).click()
   await page.getByRole('button', { name: 'Sistema' }).click()
-  await expect(page.getByRole('switch', { name: 'Continuar na bandeja ao fechar a janela' })).toBeChecked()
-  const hidden = page.getByRole('switch', { name: 'Começar escondido na bandeja' })
+  const keepOpen = mac ? 'Continuar na barra de menus ao fechar a janela' : 'Continuar na bandeja ao fechar a janela'
+  await expect(page.getByRole('switch', { name: keepOpen })).toBeChecked()
+  const hidden = page.getByRole('switch', { name: mac ? 'Começar sem abrir a janela' : 'Começar escondido na bandeja' })
   await expect(hidden).toHaveCount(0)
   await page.getByRole('switch', { name: 'Abrir o Açaí junto com o sistema' }).click()
   await expect(hidden).toBeChecked()
@@ -128,10 +133,10 @@ test('window and startup settings, and the application menu', async ({ page, ele
     return [k.top - t.top, t.bottom - k.bottom, k.left - t.left, t.right - k.right].map(Math.round)
   })
   await expect.poll(() => knob('Abrir o Açaí junto com o sistema')).toEqual([2, 2, 18, 2])
-  await page.getByRole('switch', { name: 'Continuar na bandeja ao fechar a janela' }).click()
-  await expect.poll(() => knob('Continuar na bandeja ao fechar a janela')).toEqual([2, 2, 2, 18])
+  await page.getByRole('switch', { name: keepOpen }).click()
+  await expect.poll(() => knob(keepOpen)).toEqual([2, 2, 2, 18])
   const menu = await electronApp.evaluate(({ Menu }) => Menu.getApplicationMenu()!.items.map((i) => i.label))
-  expect(menu).toEqual(['Arquivo', 'Editar', 'Exibir', 'Janela'])
+  expect(menu).toEqual([...(mac ? ['Açaí'] : []), 'Arquivo', 'Editar', 'Exibir', 'Janela'])
 })
 
 test('a new window size is remembered', async ({ electronApp, page }) => {

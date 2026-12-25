@@ -113,6 +113,16 @@ A recording in progress goes on: the error is most often somewhere else, and sto
 
 `calls` reads the list Windows keeps of which programs use the microphone, and nothing else: no sound, no window title, no page. It asks in the app's window and, over the other programs, in a small window of its own (`calls/card.ts`, page `/call-card`) that never takes the keyboard, is left out of screen sharing and moves aside for the app's other small windows (`core/floating.ts`). When that window cannot be drawn, a Windows notification takes its place; with a screen reader in use both come. The title of a calendar event is shown in neither while the app is locked, and never goes into a notification. How long a program must hold the microphone before it counts as a call depends on what else people do with it (`times` in `calls/index.ts`).
 
+On a Mac the app's own small program answers instead (`app/native/mac/acai-mac.m`, run by `calls/mac-use.ts`): macOS tells anyone who asks, with no permission, from version 14.2 on. On an older one the setting is off and says why. `app/scripts/mac-helper-build.mjs` makes the program into `app/resources/mac`, which is not in the repository.
+
+## What macOS asks the person
+
+`lib/mac-access.ts` knows which version can do what, and the page of System Settings for each permission.
+
+- **Microphone**: asked with the first recording, test or dictation, before anything is opened (`SoundAccess` in `recording/capture.ts`). A microphone that is not allowed may open and be silent.
+- **The computer's sound**: Chromium hears it through a CoreAudio tap, from macOS 14.2 on. Nobody can ask whether that is allowed. The first request waits for as long as the question is on the screen, so the recording goes on with the microphone meanwhile (`asking`), and a no is a sound track that is over as it comes. Taking out the echo of other programs is hearing the computer too, so it waits for the same yes. Until the computer was heard once, twenty seconds of silence are pointed out.
+- **Typing into other programs**: dictation looks first (`front` of the small program) and then sends the keys through System Events. What is refused stays on the clipboard, and the small window says so.
+
 ## Asking to stop
 
 `stoplink` lets someone in the conversation ask, through a page on the Açaí server, to stop transcribing. The app asks the server while the recording runs, pauses on a request and leaves the decision to the person. Nothing said to the server is in the recording's way, and the app confirms a request only once it has paused.

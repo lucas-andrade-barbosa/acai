@@ -129,6 +129,8 @@ export function updatesModule(createPorts: (ctx: Ctx) => UpdatePorts): MainModul
           // a release with a pre-release number is a beta, however it was marked when published
           if (compareVersions(latest, current) <= 0 || (!beta && latest.pre.length)) return nothing(waits ? 'waiting' : 'current')
           const version = formatVersion(latest)
+          // the Mac disk image may come later than the Windows installer, or not at all: until then there is nothing to get
+          if (ports.platform === 'darwin' && !body.assets.some((a) => a.name === `Acai-mac-${process.arch}-${version}.dmg`)) return nothing(waits ? 'waiting' : 'current')
           release = { version, tag: body.tag_name, ...pickInstaller(body.assets, version, ourRelease) }
           state = { ...state, checkedAt: ports.now() }
           return offered()

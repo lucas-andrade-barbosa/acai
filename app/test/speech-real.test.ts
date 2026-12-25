@@ -7,7 +7,8 @@ import { ChunkedRecogniser } from '@main/modules/transcribe/live'
 import { WhisperReader } from '@main/modules/transcribe/whisper'
 import type { Heard } from '@main/modules/recording/ports'
 
-/** The real program with a real model. Run by .github/workflows/speech.yml, which builds one and fetches the other. */
+/** The real program with a real model. Run by .github/workflows/speech.yml, which builds one and fetches the other,
+ * and by hand on macOS after scripts/speech-build-mac.mjs. */
 const model = process.env.ACAI_TEST_MODEL
 describe.skipIf(!model)('the real speech engine', () => {
   const app = join(import.meta.dirname, '..'), said: unknown[] = []
@@ -20,7 +21,7 @@ describe.skipIf(!model)('the real speech engine', () => {
     cpSync(model!, join(dir, 'model.bin'))
     const file = readFileSync(join(app, 'native/whisper/sample.wav')), at = file.indexOf('data') + 8
     speech = new Int16Array(file.buffer.slice(file.byteOffset + at, file.byteOffset + at + Math.floor((file.length - at) / 2) * 2))
-    engine = new WhisperReader({ program: join(dir, 'bin/whisper-server.exe'), vad: join(dir, 'bin/speech-activity.bin'), model: () => join(dir, 'model.bin'), gpu: () => true, pidFile: join(dir, 'pid'), log })
+    engine = new WhisperReader({ program: join(dir, 'bin', process.platform === 'win32' ? 'whisper-server.exe' : 'whisper-server'), vad: join(dir, 'bin/speech-activity.bin'), model: () => join(dir, 'model.bin'), gpu: () => true, pidFile: join(dir, 'pid'), log })
     expect(existsSync(join(dir, 'bin/speech-activity.bin'))).toBe(true)
   })
   afterAll(async () => { engine.stop(); await new Promise((done) => setTimeout(done, 1000)); rmSync(join(dir, '..'), { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }) })

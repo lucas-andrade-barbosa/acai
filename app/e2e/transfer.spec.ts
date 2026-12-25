@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, test } from './app'
+import { CARET, expect, test } from './app'
 
 let dir: string
 test.beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'acai-e2e-files-')) })
@@ -197,7 +197,7 @@ test('text typed while a backup is restored goes into a note of its own, which i
   await page.evaluate(() => window.acai.invoke('transfer.backup', { audio: false }))
   await choose(electronApp, [zip])
   await text.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(CARET.lineEnd)
   await page.evaluate(async () => {
     const { value } = await window.acai.invoke('transfer.pickBackup', undefined) as { value: { token: string } }
     // the restore has begun when this is typed

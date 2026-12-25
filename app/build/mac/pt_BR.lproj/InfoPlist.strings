@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Açaí";
+"NSMicrophoneUsageDescription" = "O Açaí usa o microfone para gravar a sua voz nas reuniões e no ditado.";
+"NSAudioCaptureUsageDescription" = "O Açaí grava o som deste Mac para transcrever o que as outras pessoas dizem na reunião.";
+"NSAppleEventsUsageDescription" = "O Açaí pede ao System Events para colar o texto ditado no aplicativo que você está usando.";

@@ -52,7 +52,11 @@ describe('the model for a computer', () => {
     ['graphics inside the processor', { gpuDevice: [{ vendorId: 0x8086, deviceId: 0x9a49 }] }, false],
     ['a Radeon, which may be inside the processor', { gpuDevice: [{ vendorId: 0x1002, deviceId: 0x73df }] }, false],
     ['nothing known', null, false], ['something else', { gpuDevice: 'x' }, false],
-  ])('a fast card: %s', (_what, info, fast) => { expect(fastCard(info)).toBe(fast) })
+  ])('a fast card: %s', (_what, info, fast) => { expect(fastCard(info, 'win32', 'x64')).toBe(fast) })
+  it('counts on the graphics of every Mac with Apple Silicon, and of no Intel one', () => {
+    expect(fastCard(null, 'darwin', 'arm64')).toBe(true)
+    expect(fastCard({ gpuDevice: [{ vendorId: 0x10de, deviceId: 0x2484 }] }, 'darwin', 'x64')).toBe(false)
+  })
 })
 
 describe('whether a model keeps up', () => {

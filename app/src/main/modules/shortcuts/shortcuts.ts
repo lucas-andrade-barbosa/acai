@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { blocksAltCodes, normalize, RESERVED } from '@shared/accelerator'
+import { blocksAltCodes, isReserved, normalize } from '@shared/accelerator'
 import { shortcutsContract, type SetResult, type ShortcutInfo } from '@shared/contracts/shortcuts'
 import { defineModule, type Ctx, type MainModule } from '../../core/module'
 
@@ -14,20 +14,27 @@ export interface Shortcut {
 }
 /** what the window and the app's menu already do with these */
 const WINDOW_KEYS = new Set(['Ctrl+[', 'Ctrl+]', 'Ctrl+,', 'Ctrl+=', 'Ctrl+-', 'Ctrl+0', 'Ctrl+Shift+N', 'Ctrl+K', 'Ctrl+Shift+F'])
+/** defaults that macOS keeps for itself, and what a Mac has instead */
+const MAC_DEFAULTS: Record<string, string> = { 'Ctrl+Alt+Space': 'Ctrl+Shift+Space' }
 export interface ShortcutsService {
   /** offers a global shortcut; call from `start` */
   add(shortcut: Shortcut): void
   /** takes a shortcut back, for a feature the person switched off; what they chose for it is remembered */
   remove(id: string): void
-  /** what the person chose, null when switched off */
+  /** what the person chose, null when switched off; on a Mac `Ctrl` in it is Cmd, as `@shared/accelerator` says */
   keys(id: string): string | null
 }
 declare module '../../core/module' { interface Services { shortcuts: ShortcutsService } }
 
 export interface ShortcutPorts {
+  mac?: boolean
   /** false when the system refuses, usually because another program holds the combination */
   register(keys: string, run: () => void): boolean
   unregister(keys: string): void
+  /** first choices that take the place of the usual ones on this system, by id */
+  defaults?: Record<string, string>
+  /** combinations the system answers itself, whoever asks for them */
+  reserved?(keys: string): boolean
 }
 
 export function shortcutsModule(createPorts: (ctx: Ctx) => ShortcutPorts): MainModule {
@@ -40,6 +47,7 @@ export function shortcutsModule(createPorts: (ctx: Ctx) => ShortcutPorts): MainM
     settings: { 'shortcuts.keys': z.record(z.string(), z.string().nullable()).default({}) },
     setup(ctx) {
       const system = createPorts(ctx)
+      const mac = !!system.mac
       ports = system
       const all = new Map<string, Shortcut>()
       const refused = new Set<string>()
@@ -47,6 +55,8 @@ export function shortcutsModule(createPorts: (ctx: Ctx) => ShortcutPorts): MainM
 
       const chosen = (): Record<string, string | null> => ctx.settings.get('shortcuts.keys')
       const keysOf = (s: Shortcut): string | null => (s.id in chosen() ? chosen()[s.id]! : s.keys)
+      /** chosen on another system, where it was free, and brought to a Mac */
+      const unfit = (keys: string): boolean => mac && (isReserved(keys, mac) || blocksAltCodes(keys, mac))
       const apply = () => {
         release()
         refused.clear()
@@ -54,6 +64,7 @@ export function shortcutsModule(createPorts: (ctx: Ctx) => ShortcutPorts): MainM
           for (const s of all.values()) {
             const keys = keysOf(s)
             if (!keys || s.local) continue
+            if (unfit(keys)) { refused.add(s.id); continue }
             const run = () => { try { s.run() } catch (e) { ctx.log.error(`shortcut ${s.id} failed`, e) } }
             // a second shortcut on the same keys (two defaults colliding) stays off
             if (!registered.has(keys) && system.register(keys, run)) registered.add(keys)
@@ -64,7 +75,7 @@ export function shortcutsModule(createPorts: (ctx: Ctx) => ShortcutPorts): MainM
           for (const s of all.values()) {
             const keys = keysOf(s)
             if (!keys || !s.local) continue
-            if (held.has(keys)) refused.add(s.id)
+            if (held.has(keys) || unfit(keys)) refused.add(s.id)
             else held.add(keys)
           }
         }
@@ -84,8 +95,8 @@ export function shortcutsModule(createPorts: (ctx: Ctx) => ShortcutPorts): MainM
         if (keys !== null) {
           next = normalize(keys)
           if (!next) return { ok: false, reason: 'invalid' }
-          if (RESERVED.has(next)) return { ok: false, reason: 'reserved' }
-          if (blocksAltCodes(next)) return { ok: false, reason: 'altcode' }
+          if (isReserved(next, mac) || system.reserved?.(next)) return { ok: false, reason: 'reserved' }
+          if (blocksAltCodes(next, mac)) return { ok: false, reason: 'altcode' }
           const other = [...all.values()].find((s) => s.id !== id && keysOf(s) === next)
           if (other) return { ok: false, reason: 'used', by: other.label }
           // asked of the system before anything is let go: a combination another program holds must not take the
@@ -103,7 +114,7 @@ export function shortcutsModule(createPorts: (ctx: Ctx) => ShortcutPorts): MainM
       }
 
       ctx.provide('shortcuts', {
-        add: (shortcut) => { all.set(shortcut.id, shortcut); apply() },
+        add: (shortcut) => { all.set(shortcut.id, { ...shortcut, keys: system.defaults?.[shortcut.id] ?? (mac && shortcut.keys ? MAC_DEFAULTS[shortcut.keys] : undefined) ?? shortcut.keys }); apply() },
         remove: (id) => { if (all.delete(id)) apply() },
         keys: (id) => { const s = all.get(id); return s ? keysOf(s) : null },
       })

@@ -3,6 +3,7 @@ import type { Ctx } from '../../core/module'
 import { mainWindow, quiet } from '../../core/window'
 import { linksModule, type LinkPorts } from './links'
 import { linkArgs } from './parse'
+import { registerLinks, xdgMime } from './register-linux'
 
 /**
  * Listened to as soon as this file loads: macOS sends `open-url` before the app is ready, and whatever arrives
@@ -13,7 +14,7 @@ let deliver = (raw: string): void => { if (early.length < 5) early.push(raw) }
 app.on('open-url', (e, url) => { e.preventDefault(); deliver(url) })
 app.on('second-instance', (_e, argv) => { linkArgs(argv).slice(0, 1).forEach(deliver) })
 
-function electronPorts(_ctx: Ctx): LinkPorts {
+function electronPorts(ctx: Ctx): LinkPorts {
   return {
     argv: process.argv,
     onLink(fn) {
@@ -28,7 +29,12 @@ function electronPorts(_ctx: Ctx): LinkPorts {
       const window = mainWindow()
       return (await (window ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options))).response === 0
     },
-    register: () => { app.setAsDefaultProtocolClient('acai') },
+    register() {
+      // on Linux Electron would name an entry that may not exist, at every start, over what the person chose
+      if (process.platform !== 'linux') { app.setAsDefaultProtocolClient('acai'); return }
+      // the error has the person's folders in it
+      registerLinks({ env: process.env, exe: process.execPath, setDefault: xdgMime }).catch((e: NodeJS.ErrnoException) => ctx.log.warn('acai:// could not be registered', { code: e.code }))
+    },
     packaged: app.isPackaged,
     now: () => Date.now(),
   }

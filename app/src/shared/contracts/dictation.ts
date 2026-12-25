@@ -18,6 +18,8 @@ export interface Replacement { from: string; to: string }
 export type DictationMessage =
   | 'pasted' | 'copied' | 'copied_elevated' | 'copied_keys_held' | 'copied_moved' | 'clipboard_changed' | 'password_field' | 'pasted_unchecked' | 'locked_history' | 'locked_last' | 'meeting_recording' | 'getting_ready' | 'tested'
   | 'locked' | 'no_transcription' | 'transcription_not_ready' | 'no_microphone' | 'microphone_denied'
+  // macOS
+  | 'copied_not_allowed' | 'copied_no_automation' | 'copied_asking' | 'pasted_unsure' | 'microphone_asking'
   | 'recorder_failed' | 'nothing_heard' | 'transcription_failed' | 'paste_failed' | 'nothing_to_paste'
 
 export interface OverlayView {
@@ -35,6 +37,17 @@ export interface OverlayView {
   fake: boolean
 }
 
+/** What macOS lets the app do for dictation. */
+export interface MacAccess {
+  mic: 'granted' | 'denied' | 'unasked'
+  /** typing into other programs: all of them, or on newer systems at least one */
+  control: boolean
+  /** the page of System Settings for that has another name with almost every version */
+  controlPage: 'accessibility' | 'other' | 'override'
+  /** sending keys through System Events, which macOS asks about at the first paste: known only once it was refused */
+  automationDenied: boolean
+}
+
 export interface DictationStatus {
   platform: string
   enabled: boolean
@@ -45,6 +58,7 @@ export interface DictationStatus {
   cleanup: 'ready' | 'not_ready' | 'missing'
   /** what the person chose on the shortcuts page; null when off or dictation is disabled */
   keys: string | null
+  mac?: MacAccess
 }
 
 export interface DictationEntry { id: Id; createdAt: number; text: string; durationMs: number }
@@ -60,6 +74,8 @@ export const dictationContract = defineContract('dictation', {
   submit: method(z.object({ session: z.number().int(), pcm: z.custom<Int16Array>((v) => v instanceof Int16Array) })).returns<void>(),
   /** the small window could not record */
   failed: method(z.object({ session: z.number().int(), reason: z.enum(['no_microphone', 'microphone_denied', 'recorder_failed']) })).returns<void>(),
+  /** leads to where macOS lets the app do it, asking first where it can be asked */
+  allow: method(z.object({ what: z.enum(['mic', 'control', 'automation']) })).returns<void>(),
   history: method(noInput).returns<DictationEntry[]>(),
   copy: method(z.object({ id: z.string() })).returns<void>(),
   remove: method(z.object({ id: z.string() })).returns<void>(),

@@ -9,6 +9,7 @@ export interface Item {
   id?: string
   label?: string; type?: 'separator'; enabled?: boolean; visible?: boolean; accelerator?: string
   role?: 'undo' | 'redo' | 'cut' | 'copy' | 'paste' | 'pasteAndMatchStyle' | 'selectAll' | 'close' | 'minimize' | 'zoomIn' | 'zoomOut' | 'resetZoom' | 'togglefullscreen' | 'reload' | 'toggleDevTools'
+    | 'about' | 'services' | 'hide' | 'hideOthers' | 'unhide' | 'window' | 'zoom' | 'front'
   submenu?: Item[]; click?: () => void
 }
 const sep: Item = { type: 'separator' }
@@ -89,13 +90,26 @@ export function trayMenu(input: TrayInput, actions: TrayActions): Item[] {
   ]
 }
 
-export function appMenu(lang: MainLang, dev: boolean, actions: { newNote(): void; settings(): void; quit(): void }): Item[] {
+/** The picture beside the clock. macOS takes a "Template" one, black on nothing, and paints it for a light or dark bar. */
+export const trayIcon = (platform: NodeJS.Platform, recording: boolean): string =>
+  `tray${recording ? '-rec' : ''}${platform === 'darwin' ? 'Template' : ''}.png`
+
+export function appMenu(lang: MainLang, dev: boolean, actions: { newNote(): void; settings(): void; quit(): void }, platform: NodeJS.Platform = process.platform): Item[] {
   const s = strings(lang)
+  const mac = platform === 'darwin'
+  const newNote: Item = { label: s.newNote, accelerator: 'CmdOrCtrl+Shift+N', click: actions.newNote }
+  const settings: Item = { label: mac ? s.macSettings : s.settings, accelerator: 'CmdOrCtrl+,', click: actions.settings }
+  const close: Item = { label: s.close, role: 'close' }
+  // never the `quit` role: ours asks first while something is being recorded
+  const quit: Item = { label: s.quit, accelerator: 'CmdOrCtrl+Q', click: actions.quit }
+  // on macOS the first menu is the app's own, and it is where Settings and Quit live
+  const own: Item = { label: 'Açaí', submenu: [
+    { label: s.about, role: 'about' }, sep, settings, sep, { label: s.services, role: 'services' }, sep,
+    { label: s.hide, role: 'hide' }, { label: s.hideOthers, role: 'hideOthers' }, { label: s.unhide, role: 'unhide' }, sep, quit,
+  ] }
   return [
-    { label: s.file, submenu: [
-      { label: s.newNote, accelerator: 'CmdOrCtrl+Shift+N', click: actions.newNote }, { label: s.settings, accelerator: 'CmdOrCtrl+,', click: actions.settings }, sep,
-      { label: s.close, role: 'close' }, { label: s.quit, accelerator: 'CmdOrCtrl+Q', click: actions.quit },
-    ] },
+    ...(mac ? [own] : []),
+    { label: s.file, submenu: mac ? [newNote, sep, close] : [newNote, settings, sep, close, quit] },
     { label: s.edit, submenu: [
       { label: s.undo, role: 'undo' }, { label: s.redo, role: 'redo' }, sep, { label: s.cut, role: 'cut' }, { label: s.copy, role: 'copy' },
       { label: s.paste, role: 'paste' }, { label: s.pastePlain, role: 'pasteAndMatchStyle' }, { label: s.selectAll, role: 'selectAll' },
@@ -106,7 +120,9 @@ export function appMenu(lang: MainLang, dev: boolean, actions: { newNote(): void
       { label: s.zoomOut, role: 'zoomOut' }, { label: s.zoomReset, role: 'resetZoom' }, sep, { label: s.fullScreen, role: 'togglefullscreen' },
       ...(dev ? [sep, { role: 'reload' }, { role: 'toggleDevTools' }] satisfies Item[] : []),
     ] },
-    { label: s.window, submenu: [{ label: s.minimize, role: 'minimize' }] },
+    mac
+      ? { label: s.window, role: 'window', submenu: [{ label: s.minimize, role: 'minimize' }, { label: s.zoomWindow, role: 'zoom' }, sep, { label: s.front, role: 'front' }] }
+      : { label: s.window, submenu: [{ label: s.minimize, role: 'minimize' }] },
   ]
 }
 

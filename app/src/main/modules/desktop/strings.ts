@@ -11,6 +11,7 @@ const pt = {
   undo: 'Desfazer', redo: 'Refazer', cut: 'Recortar', copy: 'Copiar', paste: 'Colar', pastePlain: 'Colar sem formatação', selectAll: 'Selecionar tudo',
   zoomIn: 'Aumentar zoom', zoomOut: 'Diminuir zoom', zoomReset: 'Tamanho original', fullScreen: 'Tela cheia',
   addWord: 'Adicionar ao dicionário', noSuggestions: 'Sem sugestões', copyLink: 'Copiar endereço do link',
+  about: 'Sobre o Açaí', macSettings: 'Ajustes…', services: 'Serviços', hide: 'Ocultar o Açaí', hideOthers: 'Ocultar Outros', unhide: 'Mostrar Tudo', zoomWindow: 'Zoom', front: 'Trazer Tudo para a Frente',
 }
 const en: typeof pt = {
   open: 'Open Açaí', newNote: 'New note', record: 'Start recording', pause: 'Pause recording', resume: 'Resume recording', stop: 'Stop recording',
@@ -23,6 +24,7 @@ const en: typeof pt = {
   undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', pastePlain: 'Paste without formatting', selectAll: 'Select all',
   zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Actual size', fullScreen: 'Full screen',
   addWord: 'Add to dictionary', noSuggestions: 'No suggestions', copyLink: 'Copy link address',
+  about: 'About Açaí', macSettings: 'Settings…', services: 'Services', hide: 'Hide Açaí', hideOthers: 'Hide Others', unhide: 'Show All', zoomWindow: 'Zoom', front: 'Bring All to Front',
 }
 export type Strings = typeof pt
 export const strings = (lang: MainLang): Strings => (lang === 'en' ? en : pt)

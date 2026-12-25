@@ -10,9 +10,9 @@ Esta página diz o que o Açaí faz com os seus dados, e com os dados que recebe
 
 ## O que o Açaí guarda no seu computador
 
-- Notas, transcrições, pessoas, conversas, anexos e configurações, em `%APPDATA%\Acai`. Esses arquivos não são criptografados.
+- Notas, transcrições, pessoas, conversas, anexos e configurações, em `%APPDATA%\Acai` no Windows, `~/Library/Application Support/Acai` no Mac e `~/.config/Acai` no Linux. Esses arquivos não são criptografados.
 - Os eventos das agendas que você conecta, no mesmo lugar.
-- As chaves e os acessos dos serviços que você conecta, criptografados pelo Windows.
+- As chaves e os acessos dos serviços que você conecta, criptografados pelo Windows, pelas Chaves no Mac, e pelo GNOME Keyring ou KWallet no Linux. Sem nenhum desses dois, o Linux guarda com uma proteção fraca, e o aplicativo avisa.
 - O som de uma reunião só até virar texto, a não ser que você escolha guardar. Se uma parte não puder ser transcrita, o som dela fica na nota até você apagar.
 
 O Açaí não envia dados de uso nem relatórios de erro, e não mostra anúncios.

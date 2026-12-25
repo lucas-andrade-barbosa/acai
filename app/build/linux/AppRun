@@ -1,0 +1,37 @@
+#!/bin/sh
+# Starts the app from inside the AppImage. It never turns Chromium's sandbox off: where the system does not let an
+# AppImage make one (Ubuntu 24.04 and newer, by default), the .deb is the package to use, as it brings its AppArmor profile.
+here="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+# Ubuntu 24.04 and newer give a sandbox only to programs that have an AppArmor profile, which an AppImage cannot bring:
+# the app would die without a word. Each line is a reason it could open all the same; any doubt and it is started.
+refused() {
+  [ -z "${ELECTRON_RUN_AS_NODE:-}" ] || return 1
+  [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ] || return 1
+  # a profile of any name was given to it by someone
+  [ "$(cat /proc/self/attr/current 2>/dev/null)" = unconfined ] || return 1
+  # unpacked by hand, with the helper set up to make the sandbox
+  ! { [ -u "$here/chrome-sandbox" ] && [ "$(stat -c %u "$here/chrome-sandbox")" = 0 ]; } || return 1
+  # what the person typed themselves is their choice
+  for arg in "$@"; do [ "$arg" != --no-sandbox ] || return 1; done
+  command -v unshare >/dev/null 2>&1 || return 1
+  ! unshare -Ur true >/dev/null 2>&1
+}
+
+if refused "$@"; then
+  case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+    pt*) text='Este sistema não deixa um AppImage se proteger, por isso o Açaí não foi aberto. Use o pacote .deb, que é o indicado para este sistema.' ;;
+    *) text='This system does not let an AppImage protect itself, so Açaí was not opened. Use the .deb package, which is the one for this system.' ;;
+  esac
+  echo "$text" >&2
+  if command -v zenity >/dev/null 2>&1; then zenity --error --no-markup --width=420 --title=Açaí --text="$text" 2>/dev/null
+  elif command -v kdialog >/dev/null 2>&1; then kdialog --title Açaí --error "$text" 2>/dev/null
+  elif command -v notify-send >/dev/null 2>&1; then notify-send Açaí "$text" 2>/dev/null
+  fi
+  exit 1
+fi
+
+export PATH="$here:$here/usr/sbin${PATH:+:$PATH}"
+export XDG_DATA_DIRS="$here/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}:/usr/share/gnome:/usr/local/share:/usr/share"
+export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export GSETTINGS_SCHEMA_DIR="$here/usr/share/glib-2.0/schemas${GSETTINGS_SCHEMA_DIR:+:$GSETTINGS_SCHEMA_DIR}"
+exec "$here/acai" "$@"

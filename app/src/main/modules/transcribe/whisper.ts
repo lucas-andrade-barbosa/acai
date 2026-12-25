@@ -2,7 +2,7 @@ import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { fitWords, WORD_TOKENS } from '@shared/words'
 import { once } from 'node:events'
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { availableParallelism } from 'node:os'
 import { basename, dirname, join } from 'node:path'
@@ -74,6 +74,24 @@ async function crashed(child: ChildProcess): Promise<boolean> {
   return over() && !child.killed
 }
 
+/**
+ * Ends an engine at once. Outside Windows its server takes a polite request to end as one to finish what it is reading first,
+ * which one that hangs never does. It keeps nothing that would be lost.
+ */
+const end = (child: ChildProcess | null): void => { child?.kill('SIGKILL') }
+
+/** Whether the process with this number is that program. */
+async function runs(pid: number, program: string): Promise<boolean> {
+  if (process.platform === 'win32') {
+    const { stdout } = await run('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], { windowsHide: true })
+    return stdout.toLowerCase().includes(`"${program.toLowerCase()}"`)
+  }
+  if (process.platform === 'linux') return basename(readlinkSync(`/proc/${pid}/exe`)) === program
+  if (process.platform !== 'darwin') return false
+  const { stdout } = await run('/bin/ps', ['-p', String(pid), '-o', 'comm='])
+  return basename(stdout.trim()) === program
+}
+
 /** Speech to text on this computer: whisper.cpp's server on a private local port, started when needed and ended soon after. */
 export class WhisperReader implements Reader {
   readonly drafts = true
@@ -127,7 +145,7 @@ export class WhisperReader implements Reader {
     clearTimeout(this.idle)
     if (!this.users) this.idle = setTimeout(() => this.stop(), REST_MS).unref()
   }
-  stop(): void { this.epoch++; clearTimeout(this.idle); this.child?.kill(); this.child = null; this.up = null }
+  stop(): void { this.epoch++; clearTimeout(this.idle); end(this.child); this.child = null; this.up = null }
 
   /** Ends the engine if this is the model it was started with. */
   drop(model: string): void { if (this.running.startsWith(`${model}|`)) this.stop() }
@@ -213,8 +231,13 @@ export class WhisperReader implements Reader {
     if (this.noGpu || !gpu) args.push('-ng')
     const [program, first] = this.o.command ?? [this.o.program, []]
     const child = this.child = spawn(program, [...first, ...args], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true })
-    let said = ''
-    child.stderr!.on('data', (d: Buffer) => { said = (said + d.toString()).slice(-1500) })
+    let said = '', card: string | null = null
+    child.stderr!.on('data', (d: Buffer) => {
+      const all = said + d.toString()
+      // said once, early, and much can follow; the processor's own helpers are backends too, and say so elsewhere
+      card ??= /whisper_backend_init_gpu: using (\w+) backend/.exec(all)?.[1] ?? null
+      said = all.slice(-1500)
+    })
     const gone = new Promise<never>((_, fail) => {
       child.once('error', (e) => fail(new Error(`speech engine did not start: ${e.message}`, { cause: e })))
       child.once('exit', (code) => fail(Object.assign(new Error(`speech engine ended (${code}): ${said.slice(-300)}`), { code })))
@@ -232,14 +255,14 @@ export class WhisperReader implements Reader {
         try { if ((await fetch(`${url}/`, { signal: AbortSignal.timeout(2000) })).ok) return url } catch { /* still loading */ }
         await new Promise((done) => setTimeout(done, 120))
       }
-      child.kill()
+      end(child)
       throw new TooSlow('speech engine did not get ready')
     }
     const started = Date.now()
     await Promise.race([ready(), gone])
-    this.backend = this.noGpu || !gpu ? null : /using (\w+) backend/i.exec(said)?.[1] ?? null
+    this.backend = this.noGpu || !gpu ? null : card
     const readyMs = Date.now() - started
-    if (this.backend) try { await Promise.race([this.first(url), gone]) } catch (e) { child.kill(); throw e }
+    if (this.backend) try { await Promise.race([this.first(url), gone]) } catch (e) { end(child); throw e }
     this.o.log.info('speech engine ready', { ms: readyMs, firstMs: Date.now() - started - readyMs, model: basename(model), backend: this.backend })
     return url
   }
@@ -261,10 +284,7 @@ export class WhisperReader implements Reader {
     let pid = 0
     try { pid = Number(readFileSync(this.o.pidFile, 'utf8')) } catch { return }
     rmSync(this.o.pidFile, { force: true })
-    if (!Number.isInteger(pid) || pid <= 4 || process.platform !== 'win32') return
-    try {
-      const { stdout } = await run('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], { windowsHide: true })
-      if (stdout.toLowerCase().includes(`"${basename(this.o.program).toLowerCase()}"`)) process.kill(pid)
-    } catch { /* gone meanwhile */ }
+    if (!Number.isInteger(pid) || pid <= 4) return
+    try { if (await runs(pid, basename(this.o.program))) process.kill(pid, 'SIGKILL') } catch { /* gone meanwhile */ }
   }
 }

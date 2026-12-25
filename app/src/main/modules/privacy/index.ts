@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, powerMonitor, session, shell } from 'electron'
+import { again } from '../../core/linux'
 import type { Ctx } from '../../core/module'
 import { mainWindow } from '../../core/window'
 import { privacyModule, type PrivacyPorts } from './privacy'
@@ -27,7 +28,7 @@ export function electronPorts(ctx: Ctx): PrivacyPorts {
       // demo and test runs must not leave a second process behind: reloading the pages is enough there
       if (ctx.fake) { setImmediate(() => { for (const w of BrowserWindow.getAllWindows()) w.webContents.reload() }); return }
       // nor the link this run was started with, which would be followed again
-      app.relaunch({ args: process.argv.slice(1).filter((a) => a !== '--hidden' && !/^acai:/i.test(a)) })
+      app.relaunch(again(process.argv.slice(1).filter((a) => a !== '--hidden' && !/^acai:/i.test(a))))
       app.exit(0)
     },
     idleSeconds: () => (ctx.fake ? Number(process.env.ACAI_PRIVACY_IDLE_SECONDS ?? 0) : powerMonitor.getSystemIdleTime()),

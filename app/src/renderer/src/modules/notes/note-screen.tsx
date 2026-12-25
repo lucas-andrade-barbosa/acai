@@ -4,12 +4,14 @@ import { ArrowLeft, FileText, MoreHorizontal, RotateCcw } from 'lucide-react'
 import { notesContract, type NoteDetail } from '@shared/contracts/notes'
 import { client, useEvent } from '../../core/api'
 import { t as translate, useT } from '../../core/i18n'
+import { replaceKeys } from '../../core/platform'
 import { noteActions, notePanels, slots } from '../../core/registry'
 import { useQuery } from '../../core/query'
 import { go, queryOf, useRouter } from '../../core/router'
 import { Boundary, Button, cx, Empty, IconButton, Menu, Page, Spinner, toast, toastError } from '../../ui'
 import { Tabs } from '../../ui/tabs'
 import { autosaveFor, flushAll } from './autosave'
+import { pressed } from '../library/shortcuts'
 import { knowTitle, recovery, saveTitle } from './recovery'
 import { focusText } from './editor/focus'
 import { goWith } from './go-with'
@@ -61,7 +63,10 @@ function NoteView({ note }: { note: NoteDetail }) {
   const trashed = note.trashedAt !== null
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (!e.defaultPrevented && e.ctrlKey && !e.shiftKey && !e.altKey && /^[fh]$/i.test(e.key)) { e.preventDefault(); setFinding((f) => ({ n: (f?.n ?? 0) + 1, replace: e.key.toLowerCase() === 'h' })) } }
+    const onKey = (e: KeyboardEvent) => {
+      const replace = pressed(replaceKeys(), e)
+      if (!e.defaultPrevented && (replace || pressed('Ctrl+F', e))) { e.preventDefault(); setFinding((f) => ({ n: (f?.n ?? 0) + 1, replace })) }
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])

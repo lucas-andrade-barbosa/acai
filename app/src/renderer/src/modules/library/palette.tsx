@@ -11,6 +11,7 @@ import { useT } from '../../core/i18n'
 import { commands, navItems, settingsPages } from '../../core/registry'
 import { useQuery } from '../../core/query'
 import type { Command } from '../../core/module'
+import { keyLabel } from '../../core/platform'
 import { go, useRouter } from '../../core/router'
 import { dialogOpen, toastError } from '../../ui'
 import { Picker, type PickerItem } from '../../ui/picker'
@@ -83,7 +84,7 @@ function Palette({ commands }: { commands: Command[] }) {
       label: <>{n.title || t('common.untitled')}{snippet && <span className="ml-2 text-ink-3"><Marked text={snippet} /></span>}</>,
     })
     const usable = commands.filter((c) => c.id !== PALETTE && (c.when?.(path) ?? true))
-    const asEntry = (c: Command): Entry => ({ id: `c:${c.id}`, label: t(c.label), icon: c.icon ?? ArrowRight, group: t('library.commands'), run: c.run, ...(c.shortcut ? { hint: <kbd className="font-sans">{c.shortcut}</kbd> } : {}) })
+    const asEntry = (c: Command): Entry => ({ id: `c:${c.id}`, label: t(c.label), icon: c.icon ?? ArrowRight, group: t('library.commands'), run: c.run, ...(c.shortcut ? { hint: <kbd className="font-sans">{keyLabel(c.shortcut)}</kbd> } : {}) })
     if (!q) return [...recent.filter((n) => path.split('?')[0] !== `/note/${n.id}`).slice(0, 6).map((n) => note(n)), ...usable.map(asEntry)]
     const labels = new Set(usable.map((c) => t(c.label)))
     const places: Entry[] = [

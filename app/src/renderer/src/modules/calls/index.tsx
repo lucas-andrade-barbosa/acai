@@ -82,7 +82,7 @@ export default defineUi({
       'calls.card.silenced': 'Certo. O Açaí não pergunta mais sobre chamadas no {app}. Para voltar atrás depois, abra Configurações > Áudio.',
       'calls.setup.title': 'Ligar a gravação', 'calls.setup.body': 'Para anotar a chamada, o Açaí ouve o seu microfone e o som do computador. Ninguém entra na chamada.',
       'calls.setup.words': 'Falta também escolher quem transforma a fala em texto. A próxima tela mostra como. Quando estiver pronto, clique em “Gravar” no aviso do canto.',
-      'calls.setup.testing': 'Isto ainda está em teste: em um computador, o som do Windows parou por um ou dois minutos. Se acontecer com você, desligue em Configurações > Áudio.',
+      'calls.setup.testing': 'Isto ainda está em teste: em um computador, o som do Windows parou por um ou dois minutos. Se acontecer com você, desligue em Configurações > Áudio.', 'calls.setup.testing.onMac': 'Você pode desligar quando quiser em Configurações > Áudio.',
       'calls.setup.yes': 'Ligar e gravar', 'calls.setup.next': 'Ligar e continuar', 'calls.setup.done': 'A gravação está ligada. Essa chamada já acabou.',
     },
     en: {
@@ -92,7 +92,7 @@ export default defineUi({
       'calls.card.silenced': 'Fine. Açaí no longer asks about calls in {app}. To undo this later, open Settings > Audio.',
       'calls.setup.title': 'Turn recording on', 'calls.setup.body': 'To take notes of the call, Açaí listens to your microphone and to the computer. Nobody joins the call.',
       'calls.setup.words': 'You also have to choose who turns speech into text. The next screen shows how. When it is ready, click “Record” in the notice in the corner.',
-      'calls.setup.testing': 'This is still being tested: on one computer, Windows sound stopped for a minute or two. If it happens to you, turn this off in Settings > Audio.',
+      'calls.setup.testing': 'This is still being tested: on one computer, Windows sound stopped for a minute or two. If it happens to you, turn this off in Settings > Audio.', 'calls.setup.testing.onMac': 'You can turn this off at any time in Settings > Audio.',
       'calls.setup.yes': 'Turn on and record', 'calls.setup.next': 'Turn on and continue', 'calls.setup.done': 'Recording is on. That call is already over.',
     },
   },

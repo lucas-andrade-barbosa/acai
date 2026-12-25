@@ -9,6 +9,7 @@ import { personAt } from '@shared/mentions'
 import { hideAddresses } from './note-link'
 import type { DocNode } from '@shared/types'
 import { useT } from '../../../core/i18n'
+import { keyLabel } from '../../../core/platform'
 import { selectionActions } from '../../../core/registry'
 import { IconButton, Input, Menu } from '../../../ui'
 import { follow, replaceWithDoc } from './changes'
@@ -69,12 +70,12 @@ export function Toolbar({ editor, note, field, scope }: { editor: Editor; note: 
             block('text', Pilcrow, () => c().clearNodes().run()), block('h1', Heading1, () => c().toggleHeading({ level: 1 }).run()), block('h2', Heading2, () => c().toggleHeading({ level: 2 }).run()), block('h3', Heading3, () => c().toggleHeading({ level: 3 }).run()),
             block('bullets', List, () => c().toggleBulletList().run()), block('numbers', ListOrdered, () => c().toggleOrderedList().run()), block('tasks', ListChecks, () => c().toggleTaskList().run()), block('quote', Quote, () => c().toggleBlockquote().run()),
           ]} />
-          <IconButton icon={Bold} label={`${t('editor.bold')} (Ctrl+B)`} active={s.bold} onClick={() => c().toggleBold().run()} />
-          <IconButton icon={Italic} label={`${t('editor.italic')} (Ctrl+I)`} active={s.italic} onClick={() => c().toggleItalic().run()} />
-          <IconButton icon={Underline} label={`${t('editor.underline')} (Ctrl+U)`} active={s.underline} onClick={() => c().toggleUnderline().run()} />
-          <IconButton icon={Strikethrough} label={`${t('editor.strike')} (Ctrl+Shift+S)`} active={s.strike} onClick={() => c().toggleStrike().run()} />
-          <IconButton icon={Highlighter} label={`${t('editor.highlight')} (Ctrl+Shift+H)`} active={s.highlight} onClick={() => c().toggleHighlight().run()} />
-          <IconButton icon={Code} label={`${t('editor.inlineCode')} (Ctrl+E)`} active={s.code} onClick={() => c().toggleCode().run()} />
+          <IconButton icon={Bold} label={`${t('editor.bold')} (${keyLabel('Ctrl+B')})`} active={s.bold} onClick={() => c().toggleBold().run()} />
+          <IconButton icon={Italic} label={`${t('editor.italic')} (${keyLabel('Ctrl+I')})`} active={s.italic} onClick={() => c().toggleItalic().run()} />
+          <IconButton icon={Underline} label={`${t('editor.underline')} (${keyLabel('Ctrl+U')})`} active={s.underline} onClick={() => c().toggleUnderline().run()} />
+          <IconButton icon={Strikethrough} label={`${t('editor.strike')} (${keyLabel('Ctrl+Shift+S')})`} active={s.strike} onClick={() => c().toggleStrike().run()} />
+          <IconButton icon={Highlighter} label={`${t('editor.highlight')} (${keyLabel('Ctrl+Shift+H')})`} active={s.highlight} onClick={() => c().toggleHighlight().run()} />
+          <IconButton icon={Code} label={`${t('editor.inlineCode')} (${keyLabel('Ctrl+E')})`} active={s.code} onClick={() => c().toggleCode().run()} />
           <IconButton icon={Link2} label={t('editor.link')} active={!!s.link} onClick={() => setLinking(true)} />
           {selectionActions.filter((a) => a.when?.(note) ?? true).map((a) => <IconButton key={a.id} icon={a.icon} label={t(a.label)} onClick={() => {
             const { from, to } = editor.state.selection, place = follow(editor, { from, to })

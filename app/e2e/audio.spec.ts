@@ -27,6 +27,7 @@ test('chooses a microphone and checks that both sides are heard', async ({ page 
 })
 
 test('the sound test says what is wrong and offers the way to allow it', async ({ page, electronApp }) => {
+  const [system, way] = process.platform === 'darwin' ? ['macOS', 'Abrir Ajustes do Sistema'] : process.platform === 'linux' ? ['sistema', 'Abrir configurações de som'] : ['Windows', 'Abrir privacidade do Windows']
   const sound = (what: 'refuse' | 'report' | 'end') => electronApp.evaluate((_e, what) => {
     const s = (globalThis as unknown as { acaiSound: { refuses: string | null; report(side: string, code: string | null): void; end(code: string): void } }).acaiSound
     if (what === 'refuse') s.refuses = 'mic_denied'
@@ -39,13 +40,13 @@ test('the sound test says what is wrong and offers the way to allow it', async (
   // no side could be opened at all
   await sound('refuse')
   await page.getByRole('button', { name: 'Testar', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Abrir privacidade do Windows' })).toBeVisible()
-  await expect(page.getByText('O Windows não deixa o Açaí usar o microfone.')).toBeVisible()
+  await expect(page.getByRole('button', { name: way })).toBeVisible()
+  await expect(page.getByText(`O ${system} não deixa o Açaí usar o microfone.`)).toBeVisible()
   // a fault in the middle, and one that ends it
   await sound('report')
   await page.getByRole('button', { name: 'Testar', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Parar teste' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Abrir privacidade do Windows' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: way })).toHaveCount(0)
   await sound('report')
   await expect(page.getByText('O som do computador parou de chegar.')).toBeVisible()
   await sound('end')

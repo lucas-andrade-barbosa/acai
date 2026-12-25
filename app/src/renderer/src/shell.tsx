@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Minus, PanelLeft, Settings as Cog, Square, X } f
 import { appContract } from '@shared/contracts/app'
 import { useEvent } from './core/api'
 import { useT } from './core/i18n'
+import { isMac, keyLabel, mainKey } from './core/platform'
 import { navItems, routes, settingsPages, slots } from './core/registry'
 import { go, matchPath, useRouter } from './core/router'
 import { searchSettings } from './core/settings-search'
@@ -124,7 +125,7 @@ export function Shell() {
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!e.ctrlKey || e.altKey) return
+      if (!mainKey(e) || e.altKey) return
       if (e.key === 's' && !e.shiftKey) { e.preventDefault(); if (!tight) toggle() }
       if (e.key === '[') { e.preventDefault(); back() }
       if (e.key === ']') { e.preventDefault(); forward() }
@@ -137,20 +138,20 @@ export function Shell() {
   if (isBare(path)) return <Outlet />
   const Title = (
     <div className="flex items-center gap-0.5">
-      <IconButton ref={opener} icon={PanelLeft} label={`${t('nav.sidebar')} (Ctrl+S)`} aria-expanded={side} disabled={tight} onClick={toggle} />
+      <IconButton ref={opener} icon={PanelLeft} label={`${t('nav.sidebar')} (${keyLabel('Ctrl+S')})`} aria-expanded={side} disabled={tight} onClick={toggle} />
       <IconButton icon={ArrowLeft} label={t('nav.back')} disabled={index === 0} onClick={back} />
       <IconButton icon={ArrowRight} label={t('nav.forward')} disabled={index >= stack.length - 1} onClick={forward} />
     </div>
   )
   return (
     <div className="flex h-full">
-      {side && <aside style={{ width }} className="relative flex max-w-[calc(100vw-240px)] shrink-0 flex-col border-r border-line bg-side"><div className="drag flex h-11 shrink-0 items-center px-2">{Title}</div><Sidebar onChoose={() => setOver(false)} /><Resizer width={width} onChange={setWidth} /></aside>}
+      {side && <aside style={{ width }} className="wider-than-buttons relative flex max-w-[calc(100vw-240px)] shrink-0 flex-col border-r border-line bg-side"><div className="drag title-bar clear-of-buttons flex shrink-0 items-center px-2">{Title}</div><Sidebar onChoose={() => setOver(false)} /><Resizer width={width} onChange={setWidth} /></aside>}
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="drag flex h-11 shrink-0 items-center justify-between pl-2">
+        <div className={cx('drag title-bar flex shrink-0 items-center justify-between', side ? 'pl-2' : 'clear-of-buttons')}>
           <div className="flex items-center">{!side && <>{Title}{slots('titleBar').map((s) => <Boundary key={s.id}><s.component /></Boundary>)}</>}</div>
-          <div className="flex">
+          {!isMac() && <div className="flex">
             {([['minimize', Minus], ['maximize', Square], ['close', X]] as const).map(([action, Icon]) => <button key={action} type="button" aria-label={t(`window.${action}`)} onClick={() => windowAction(action)} className={cx('flex h-11 w-11 items-center justify-center text-ink-2 hover:bg-fill hover:text-ink', action === 'close' && 'hover:!bg-rec hover:!text-white')}><Icon size={action === 'maximize' ? 12 : 15} aria-hidden /></button>)}
-          </div>
+          </div>}
         </div>
         <Offline />
         <main className="min-h-0 flex-1"><Boundary key={screenOf(path)}><Outlet /></Boundary></main>

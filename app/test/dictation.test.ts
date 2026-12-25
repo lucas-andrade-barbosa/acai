@@ -4,8 +4,8 @@ import { shortcutsContract } from '@shared/contracts/shortcuts'
 import { defineModule, type MainModule } from '@main/core/module'
 import { dictationModule, whenBack, type DictationPorts, type Power } from '@main/modules/dictation/dictation'
 import { KEPT, TRIMMED } from '@main/modules/dictation/history'
-import { Helper, linuxKeyboard, macKeyboard, virtualKeys, windowsKeyboard, type HelperProcess, type Keyboard } from '@main/modules/dictation/keyboard'
-import { paster, PasteError, type ClipboardPort } from '@main/modules/dictation/paste'
+import { Helper, linuxKeyboard, macKeyboard, virtualKeys, windowsKeyboard, type Front, type HelperProcess, type Keyboard } from '@main/modules/dictation/keyboard'
+import { paster, PasteError, type ClipboardPort, type PasteProblem } from '@main/modules/dictation/paste'
 import { applyReplacements, checkCleanup, cleanupMessages, vocabulary } from '@main/modules/dictation/text'
 import { shortcutsModule } from '@main/modules/shortcuts/shortcuts'
 import type { AiRequest } from '@main/services'
@@ -262,6 +262,45 @@ describe('keys', () => {
     without.start()
     await expect(without.paste(null)).rejects.toMatchObject({ problem: 'no_keys' })
     expect(without.pasting()).toBe('clipboard')
+
+    // Wayland: xdotool is not even looked for
+    calls.length = 0
+    const wayland = linuxKeyboard(run, true)
+    wayland.start()
+    await expect(wayland.paste(null)).rejects.toMatchObject({ problem: 'no_keys' })
+    expect(wayland.pasting()).toBe('clipboard')
+    expect(calls).toEqual([])
+  })
+})
+
+describe('pasting on a Mac', () => {
+  const none = async () => {}
+  const fails = (e: object) => async () => { throw Object.assign(new Error('Command failed'), e) }
+  it('looks before it sends keys, and sends none that would be lost', async () => {
+    const run = vi.fn(none)
+    const paste = (front: Front | null) => macKeyboard(run, none, async () => front).paste(null)
+    await expect(paste({ held: false, allowed: false })).rejects.toMatchObject({ problem: 'not_allowed' })
+    await expect(paste({ held: true, allowed: true })).rejects.toMatchObject({ problem: 'keys_held' })
+    expect(run).not.toHaveBeenCalled()
+    expect(await paste({ held: false, allowed: true })).toBeUndefined()
+    expect(await paste({ held: false, allowed: null })).toBe('unsure')
+    expect(run).toHaveBeenCalledTimes(2)
+  })
+  it('knows why macOS refused, in any language', async () => {
+    const problem = (e: object) => macKeyboard(fails(e), none).paste(null).then(() => null, (x: PasteError) => x.problem)
+    expect(await problem({ message: 'execution error: Sem autorização para enviar Apple Events a System Events. (-1743)' })).toBe('no_automation')
+    expect(await problem({ message: 'execution error: System Events got an error: osascript is not allowed to send keystrokes. (1002)' })).toBe('not_allowed')
+    expect(await problem({ message: 'execution error: osascript não tem permissão de acesso assistivo. (-25211)' })).toBe('not_allowed')
+    expect(await problem({ killed: true })).toBe('asking')
+    expect(await problem({ message: 'something else' })).toBe('failed')
+  })
+  it('leaves the text copied when it did not get in, or may not have', async () => {
+    for (const [allowed, result] of [[false, { pasted: false, problem: 'not_allowed' }], [null, { pasted: true, unsure: true }]] as const) {
+      const clipboard = memoryClipboard()
+      const keyboard = macKeyboard(none, none, async () => ({ held: false, allowed }))
+      expect(await paster(clipboard.port, (target, mark) => keyboard.paste(target, mark), none)('dictated')).toEqual(result)
+      expect(clipboard.now()).toEqual({ 'text/plain': 'dictated' })
+    }
   })
 })
 
@@ -331,6 +370,8 @@ describe('dictation', () => {
     locked?: () => boolean
     keyboard?: Partial<Keyboard>
     meeting?: () => string
+    platform?: string
+    access?: DictationPorts['access']
   }
   async function setup(o: Options = {}) {
     const clipboard = memoryClipboard()
@@ -361,7 +402,7 @@ describe('dictation', () => {
       return { text: o.ai?.reply ?? '', model: 'x/y', stopped: 'end' as const }
     })
     const ports: DictationPorts = {
-      platform: 'win32', keyboard, clipboard: clipboard.port,
+      platform: o.platform ?? 'win32', keyboard, clipboard: clipboard.port, ...(o.access ? { access: o.access } : {}),
       overlay: { prepare: () => { window.prepared++ }, show: () => { window.shown++ }, hide: () => { window.hidden++ }, close: () => { window.closed++ } },
       escape: (run) => { running.escape = run },
       onAway: (fn) => { away.fire = fn },
@@ -395,6 +436,35 @@ describe('dictation', () => {
   }
   const on = async (o: Options = {}) => { const s = await setup(o); s.set('enabled', true); return s }
 
+  it('asks macOS about the microphone before it listens, and says so', async () => {
+    let mic: 'granted' | 'denied' | 'unasked' = 'unasked'
+    const askMic = vi.fn(async () => true), allow = vi.fn(async () => {})
+    const s = await on({ platform: 'darwin', access: { state: () => ({ mic, control: false, controlPage: 'accessibility' }), askMic, allow } })
+    await s.api.start({ target: 'paste' })
+    expect(await s.view()).toMatchObject({ phase: 'error', message: 'microphone_asking' })
+    expect(askMic).toHaveBeenCalledTimes(1)
+    mic = 'denied'
+    await s.api.start({ target: 'paste' })
+    expect(await s.view()).toMatchObject({ phase: 'error', message: 'microphone_denied' })
+    mic = 'granted'
+    await s.api.start({ target: 'paste' })
+    expect((await s.view()).phase).toBe('listening')
+    expect(askMic).toHaveBeenCalledTimes(1)
+    await s.api.allow({ what: 'control' })
+    expect(allow).toHaveBeenCalledWith('control')
+  })
+  it('says what macOS did not allow, keeps the text copied, and shows it on the settings page', async () => {
+    let problem: PasteProblem | null = null
+    const access = { state: () => ({ mic: 'granted' as const, control: true, controlPage: 'override' as const }), askMic: async () => true, allow: async () => {} }
+    const s = await on({ platform: 'darwin', access, keyboard: { holdSupported: false, paste: async () => { if (problem) throw new PasteError(problem) } } })
+    for (const [why, message, denied] of [['not_allowed', 'copied_not_allowed', false], ['no_automation', 'copied_no_automation', true], ['asking', 'copied_asking', false], [null, 'pasted', false]] as const) {
+      problem = why
+      await s.dictate()
+      expect(await s.view()).toMatchObject({ phase: 'done', message })
+      if (why) expect(s.clipboard.now()).toEqual({ 'text/plain': 'ligar para a maria' })
+      expect((await s.api.status()).mac).toMatchObject({ control: true, automationDenied: denied })
+    }
+  })
   it('makes a restore wait until its words are in the history', async () => {
     const s = await on()
     expect(t.host.ctx('test').busy()).toBeNull()

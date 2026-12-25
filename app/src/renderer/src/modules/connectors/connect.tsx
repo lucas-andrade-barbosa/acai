@@ -5,6 +5,7 @@ import type { ProviderInfo } from '@shared/contracts/connectors'
 import { useT } from '../../core/i18n'
 import { useQuery } from '../../core/query'
 import { Button, Dialog, Field, Input, Spinner, toast, toastError } from '../../ui'
+import { WeakKeys } from '../privacy/weak-keys'
 import { connectWithClient } from './client'
 import { app, connectors, oauth, open, useReason, useText } from './common'
 
@@ -91,6 +92,7 @@ export function ConnectDialog({ provider, onClose }: { provider: ProviderInfo; o
         )}
         {provider.auth.fields.map((f) => <FieldInput key={f.id} field={f} value={values[f.id] ?? ''} onChange={(v) => setValues((all) => ({ ...all, [f.id]: v }))} />)}
         {provider.helpUrl && <Button size="sm" variant="ghost" icon={ExternalLink} onClick={() => open(provider.helpUrl!)}>{t('connectors.where')}</Button>}
+        <WeakKeys />
         {error && <p role="alert" className="text-[12px] text-danger">{error}</p>}
         {busy && provider.auth.kind === 'oauth' && <p className="flex items-center gap-2 text-[12px] text-ink-2"><Spinner size={12} />{t('connectors.inBrowser')}</p>}
         <div className="flex justify-end gap-2 pt-2">

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { PhoneCall, X } from 'lucide-react'
-import { BROWSERS, CALL_APPS, callsContract, type CallApp, type CallQuestion } from '@shared/contracts/calls'
+import { BROWSERS, CALL_APPS, MAC_CALL_APPS, callsContract, type CallApp, type CallQuestion } from '@shared/contracts/calls'
 import { transcribeContract } from '@shared/contracts/transcribe'
 import { client, useEvent } from '../../core/api'
 import { useT } from '../../core/i18n'
+import { isMac } from '../../core/platform'
 import { go } from '../../core/router'
 import { useSetting } from '../../core/settings'
 import { Button, Dialog, IconButton, MultiSelect, Row, Section, Select, Switch, toast } from '../../ui'
@@ -75,7 +76,7 @@ function Question() {
 /** When recordings begin and end without the person thinking of it. */
 export function CallSettings() {
   const { t } = useT()
-  const [watch, setWatch] = useSetting<boolean>('calls.watch')
+  const [wanted, setWatch] = useSetting<boolean>('calls.watch')
   const [whileOff, setWhileOff] = useSetting<boolean>('calls.whileOff')
   const [on] = useSetting<boolean>('recording.enabled')
   const [ask, setAsk] = useSetting<boolean>('calls.ask')
@@ -86,15 +87,18 @@ export function CallSettings() {
   const [remind, setRemind] = useSetting<boolean>('recording.remind')
   const [blind, setBlind] = useState(false)
   useEvent(callsContract, 'blind', setBlind)
-  useEffect(() => { calls.state().then((s) => setBlind(s.blind), () => undefined) }, [])
+  /** this Mac cannot tell, whatever is chosen */
+  const [never, setNever] = useState(false)
+  useEffect(() => { calls.state().then((s) => { setBlind(s.blind); setNever(!!s.never) }, () => undefined) }, [])
+  const watch = wanted && !never
   const minutes = [0, 5, 10, 20, 30, 60]
   return (
     <Section title={t('calls.title')}>
-      <Row label={t('calls.watch')} hint={t('calls.watch.hint')}><Switch label={t('calls.watch')} checked={watch} onChange={setWatch} /></Row>
+      <Row label={t('calls.watch')} hint={t(never ? 'calls.mac.old' : 'calls.watch.hint')}><Switch label={t('calls.watch')} checked={watch} disabled={never} onChange={setWatch} /></Row>
       {watch && blind && <p role="status" className="px-4 py-2.5 text-[12px] text-ink-2">{t('calls.blind')}</p>}
       {watch && <Row label={t('calls.ask')} hint={t('calls.ask.hint')}><Switch label={t('calls.ask')} checked={ask} onChange={setAsk} /></Row>}
       {watch && ask && !on && <Row label={t('calls.whileOff')} hint={t('calls.whileOff.hint')}><Switch label={t('calls.whileOff')} checked={whileOff} onChange={setWhileOff} /></Row>}
-      {watch && ask && <Row label={t('calls.silenced')} hint={t('calls.silenced.hint')}><MultiSelect className="max-w-60 max-[860px]:max-w-32 *:truncate" label={t('calls.silenced')} none={t('calls.silenced.none')} value={silenced} onChange={setSilenced} options={CALL_APPS.map((app) => ({ value: app, label: app }))} /></Row>}
+      {watch && ask && <Row label={t('calls.silenced')} hint={t('calls.silenced.hint')}><MultiSelect className="max-w-60 max-[860px]:max-w-32 *:truncate" label={t('calls.silenced')} none={t('calls.silenced.none')} value={silenced} onChange={setSilenced} options={(isMac() ? MAC_CALL_APPS : CALL_APPS).map((app) => ({ value: app, label: app }))} /></Row>}
       {watch && ask && <Row label={t('calls.notice')} hint={t('calls.notice.hint')}><Switch label={t('calls.notice')} checked={!!offers} onChange={setOffers} /></Row>}
       {watch && <Row label={t('calls.stop')}><Switch label={t('calls.stop')} checked={stop} onChange={setStop} /></Row>}
       <Row label={t('calls.silence')} hint={t('calls.silence.hint')}><Select label={t('calls.silence')} value={String(silence)} onChange={(v) => setSilence(Number(v))} options={minutes.map((n) => ({ value: String(n), label: n ? t('calls.minutes', { n }) : t('calls.never') }))} /></Row>

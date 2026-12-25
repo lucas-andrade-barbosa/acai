@@ -2,7 +2,7 @@
  * Watching the shortcut's keys and sending the paste keystroke, per system. Electron can do neither, so Windows uses one
  * hidden PowerShell process (`resources/dictation/keys.ps1`), macOS `osascript` and Linux `xdotool`.
  */
-import { PasteError } from './paste'
+import { PasteError, type PasteProblem, type Sent } from './paste'
 
 export interface Keyboard {
   /** whether letting go of keys can be noticed, which hold mode needs */
@@ -23,7 +23,7 @@ export interface Keyboard {
    * `target` is what `target()` answered and `mark` what `mark()` did; the keys are not sent if another window is in
    * front, or something else is on the clipboard, by now. Throws PasteError.
    */
-  paste(target: string | null, mark?: string | null): Promise<void | 'unchecked'>
+  paste(target: string | null, mark?: string | null): Promise<Sent>
 }
 
 export interface HelperProcess {
@@ -176,8 +176,22 @@ export function windowsKeyboard(helper: Helper): Keyboard {
 /** Runs a program and fails when it does; `execFile` without a shell. */
 export type Run = (file: string, args: string[]) => Promise<void>
 
-/** macOS asks the person to let the app control the computer the first time. */
-export function macKeyboard(run: Run, wait: (ms: number) => Promise<void>): Keyboard {
+/** What is known of the program in front on a Mac before keys are sent to it. */
+export interface Front { /** keys of the shortcut are still down */ held: boolean; /** whether macOS lets the app type into it; null when that cannot be told */ allowed: boolean | null }
+
+/** Why `osascript` failed. Its words are in the person's language, the numbers are not. */
+function macProblem(e: unknown): PasteProblem {
+  const { killed, message = '' } = e as { killed?: boolean; message?: string }
+  // it waits for as long as macOS has its question on the screen
+  if (killed) return 'asking'
+  return /\(-1743\)/.test(message) ? 'no_automation' : /\((1002|-25211)\)/.test(message) ? 'not_allowed' : 'failed'
+}
+
+/**
+ * System Events sends the keys. macOS asks the person once whether the app may control it, and never by itself whether the app may
+ * type into other programs: without that the keys are refused, or dropped without a word, so it is looked up first.
+ */
+export function macKeyboard(run: Run, wait: (ms: number) => Promise<void>, front: () => Promise<Front | null> = () => Promise.resolve(null)): Keyboard {
   return {
     holdSupported: false,
     pasting: () => 'keys',
@@ -189,23 +203,29 @@ export function macKeyboard(run: Run, wait: (ms: number) => Promise<void>): Keyb
     async paste() {
       // time to let go of the shortcut, whose keys would otherwise join the Cmd+V
       await wait(250)
-      try { await run('/usr/bin/osascript', ['-e', 'tell application "System Events" to keystroke "v" using command down']) } catch { throw new PasteError('failed') }
+      const now = await front()
+      if (now?.held) throw new PasteError('keys_held')
+      if (now?.allowed === false) throw new PasteError('not_allowed')
+      try { await run('/usr/bin/osascript', ['-e', 'tell application "System Events" to keystroke "v" using command down']) } catch (e) { throw new PasteError(macProblem(e)) }
+      if (now?.allowed === null) return 'unsure'
     },
   }
 }
 
-export function linuxKeyboard(run: Run): Keyboard {
+/** Under Wayland xdotool only reaches programs that run through XWayland, and may make the system ask to control the computer: the text is copied instead. */
+export function linuxKeyboard(run: Run, wayland = false): Keyboard {
   let has = false
   return {
     holdSupported: false,
     pasting: () => (has ? 'keys' : 'clipboard'),
     preparing: () => false,
     mark: () => Promise.resolve(null),
-    start() { void run('xdotool', ['version']).then(() => { has = true }, () => { has = false }) },
+    start() { if (!wayland) void run('xdotool', ['version']).then(() => { has = true }, () => { has = false }) },
     stop() {},
     waitRelease: () => Promise.reject(new HelperError('unwatchable')),
     target: () => Promise.resolve(null),
     async paste() {
+      if (wayland) throw new PasteError('no_keys')
       try { await run('xdotool', ['key', '--clearmodifiers', 'ctrl+v']) } catch { throw new PasteError(has ? 'failed' : 'no_keys') }
     },
   }

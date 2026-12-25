@@ -1,5 +1,5 @@
 import type { ElectronApplication, Locator, Page } from '@playwright/test'
-import { expect, test } from './app'
+import { expect, keys, test } from './app'
 
 const SIZES = [[1280, 800], [420, 480]] as const
 const TOASTS = '[aria-live="polite"] > :is([role="status"], [role="alert"])'
@@ -47,7 +47,7 @@ async function clear(page: Page, name: string, ...whole: Locator[]): Promise<voi
 }
 
 /** The smallest windows keep it closed until it is asked for. */
-const openSidebar = (page: Page) => page.getByRole('button', { name: 'Barra lateral (Ctrl+S)' }).click()
+const openSidebar = (page: Page) => page.getByRole('button', { name: `Barra lateral (${keys('Ctrl+S')})` }).click()
 
 test('a notice never covers what can be pressed', async ({ electronApp, page }) => {
   test.setTimeout(240_000)

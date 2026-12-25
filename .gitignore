@@ -12,6 +12,7 @@ coverage
 *.db
 target
 app/resources/bin/
+app/resources/mac/
 app/resources/models/
 app/native/whisper/.build/
 app/native/whisper/sample.wav

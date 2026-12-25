@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { captureContract, CAPTURE_FAULTS, type CaptureFault, type CaptureResult } from '@shared/contracts/capture'
 import { client, useEvent } from '../../core/api'
 import { useT } from '../../core/i18n'
+import { isMac } from '../../core/platform'
 import { useQuery } from '../../core/query'
 import { useSetting } from '../../core/settings'
 import { Button, Row, Section, Select, Switch, toastError } from '../../ui'
 import { CallSettings } from './calls'
-import { keepSound } from './live'
+import { keepSound, problemText, settingsFor } from './live'
 
 const capture = client(captureContract)
 
@@ -51,6 +52,7 @@ export function AudioSettings() {
   // a headset that is not connected now stays chosen
   if (mics.data && !options.some((o) => o.value === chosen)) options.push({ value: chosen, label: t('audio.microphone.gone') })
   const change = (run: () => void) => { run(); if (testing) void capture.test({ on: false }) }
+  const openSound = found.system ? settingsFor(`system_${found.system}`) : null
   return (
     <>
       <Section title={t('audio.sources')} description={t('audio.microphone.hint')}>
@@ -61,9 +63,9 @@ export function AudioSettings() {
         <Row label={t('sound.keep')} hint={t('sound.keep.hint')}><Switch label={t('sound.keep')} checked={keep} onChange={(v) => void keepSound(v, setKeep)} /></Row>
       </Section>
       <CallSettings />
-      <Section title={t('audio.test.title')} description={t('audio.test.body')}>
-        <Row label={t('audio.test.mic')} {...(found.mic ? { hint: t(`rec.problem.mic_${found.mic}`) } : found.echoes ? { hint: t('audio.echoes') } : {})}>{found.mic === 'denied' ? <Button size="sm" onClick={() => { capture.openPrivacySettings().catch(toastError) }}>{t('audio.privacy')}</Button> : <Level label={t('audio.test.mic')} value={testing ? levels.mic : 0} />}</Row>
-        {system && <Row label={t('audio.test.system')} {...(found.system ? { hint: t(`rec.problem.system_${found.system}`) } : {})}><Level label={t('audio.test.system')} value={testing ? levels.system : 0} /></Row>}
+      <Section title={t('audio.test.title')} description={isMac() ? `${t('audio.test.body')} ${t('audio.mac.ask')}` : t('audio.test.body')}>
+        <Row label={t('audio.test.mic')} {...(found.mic ? { hint: problemText(`mic_${found.mic}`) } : found.echoes ? { hint: t('audio.echoes') } : {})}>{found.mic === 'denied' ? <Button size="sm" onClick={() => { capture.openPrivacySettings().catch(toastError) }}>{t('audio.privacy')}</Button> : <Level label={t('audio.test.mic')} value={testing ? levels.mic : 0} />}</Row>
+        {system && <Row label={t('audio.test.system')} {...(found.system ? { hint: problemText(`system_${found.system}`) } : {})}>{openSound ? <Button size="sm" onClick={openSound}>{t('audio.privacy')}</Button> : <Level label={t('audio.test.system')} value={testing ? levels.system : 0} />}</Row>}
         <div className="flex justify-end px-4 py-2.5"><Button disabled={starting || !on} onClick={() => { if (testing) capture.test({ on: false }).catch(toastError); else void start() }}>{t(testing ? 'audio.test.stop' : 'audio.test')}</Button></div>
       </Section>
     </>

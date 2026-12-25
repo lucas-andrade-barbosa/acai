@@ -1,4 +1,5 @@
 import { app, BrowserWindow, desktopCapturer, nativeImage, screen } from 'electron'
+import { veiled } from '../../core/floating'
 import { snapshotsModule, type ScreenPort, type Shot } from './snapshots'
 
 /** the screen has to be drawn once more without the app's windows */
@@ -9,12 +10,12 @@ const REDRAW_MS = 250
  */
 async function away(): Promise<() => void> {
   const before = new Map<BrowserWindow, number>()
-  const clear = (w: BrowserWindow): void => { if (before.has(w) || w.isDestroyed()) return; before.set(w, w.getOpacity()); w.setOpacity(0) }
+  const clear = (w: BrowserWindow): void => { if (before.has(w) || w.isDestroyed()) return; before.set(w, w.getOpacity()); veiled(w).setOpacity(0) }
   const made = (_e: unknown, w: BrowserWindow): void => clear(w)
   const back = (): void => {
     app.off('browser-window-created', made)
     // one that cannot be put back does not keep the others away
-    for (const [w, opacity] of before) try { if (!w.isDestroyed()) w.setOpacity(opacity) } catch { /* it is closing */ }
+    for (const [w, opacity] of before) try { if (!w.isDestroyed()) veiled(w).setOpacity(opacity) } catch { /* it is closing */ }
   }
   app.on('browser-window-created', made)
   try {

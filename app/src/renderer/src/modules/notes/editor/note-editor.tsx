@@ -9,6 +9,7 @@ import { notesContract, type DocField, type NoteDetail } from '@shared/contracts
 import type { Doc, DocNode } from '@shared/types'
 import { client, useEvent } from '../../../core/api'
 import { useT } from '../../../core/i18n'
+import { mainKey } from '../../../core/platform'
 import { toast, toastError } from '../../../ui'
 import { follow, insertBlocks } from './changes'
 import { noteExtensions } from './extensions'
@@ -103,13 +104,13 @@ export function NoteEditor({ note, field, editable, label, placeholder, onEditor
       handleClick: (view, _pos, e) => {
         const link = (e.target as HTMLElement).closest('a')
         const href = link?.getAttribute('href') ?? ''
-        // links into the app are references to follow; a web address in text being written needs Ctrl
-        if (!link || (view.editable && !e.ctrlKey && !href.startsWith('acai:'))) return false
+        // links into the app are references to follow; a web address in text being written needs Ctrl, or Cmd on a Mac
+        if (!link || (view.editable && !mainKey(e) && !href.startsWith('acai:'))) return false
         openLink(href)
         return true
       },
       handleDoubleClickOn: (_v, _p, node) => view(node),
-      handleKeyDown: (v, e) => e.key === 'Enter' && !e.ctrlKey && !e.shiftKey && !e.altKey && v.state.selection instanceof NodeSelection && view(v.state.selection.node),
+      handleKeyDown: (v, e) => e.key === 'Enter' && !mainKey(e) && !e.shiftKey && !e.altKey && v.state.selection instanceof NodeSelection && view(v.state.selection.node),
       // text that cannot be edited has no caret, so its images are reached with Tab
       decorations: (state) => {
         if (live.current?.isEditable ?? canEdit) return null

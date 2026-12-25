@@ -30,9 +30,12 @@ async function turnOn(page: Page, app: ElectronApplication): Promise<Page> {
   return overlay
 }
 
+/** macOS keeps the usual one for itself */
+const KEYS = process.platform === 'darwin' ? 'Cmd+Shift+Space' : 'Ctrl+Alt+Space'
+
 test('turns dictation on, teaches it words, dictates and keeps a history', async ({ page, electronApp }) => {
   const overlay = await turnOn(page, electronApp)
-  await expect(page.getByText('Ctrl+Alt+Space', { exact: true })).toBeVisible()
+  await expect(page.getByText(KEYS, { exact: true })).toBeVisible()
   await expect(page.getByText('É transcrita neste computador; o áudio não sai dele.', { exact: false })).toBeVisible()
   await invoke(page, 'app.setSetting', { key: 'speech.engine', value: 'openai' })
   await expect(page.getByText('é enviado a api.openai.com para ser transcrito', { exact: false })).toBeVisible()
@@ -66,7 +69,7 @@ test('turns dictation on, teaches it words, dictates and keeps a history', async
 
   // a dictation as the shortcut would do it; keys and clipboard are stand-ins in a test run
   await invoke(page, 'dictation.start', { target: 'paste' })
-  await expect(overlay.getByText('Ctrl+Alt+Space termina · Esc cancela')).toBeVisible()
+  await expect(overlay.getByText(`${KEYS} termina · Esc cancela`)).toBeVisible()
   await invoke(page, 'dictation.stop')
   await expect(overlay.getByText('Texto colado.')).toBeVisible()
   await overlay.screenshot({ path: 'test-results/shots/dictation-overlay-done.png' })
@@ -106,7 +109,7 @@ test('looks right in both themes and widths', async ({ page, electronApp }) => {
   await expect(page.getByRole('list', { name: 'Histórico' }).getByRole('listitem')).toHaveCount(1)
   // the shortcuts page has the two new rows, named
   await page.getByRole('button', { name: 'Atalhos' }).click()
-  await expect(page.getByRole('button', { name: 'Mudar o atalho: Ditar' })).toHaveText('Ctrl+Alt+Space')
+  await expect(page.getByRole('button', { name: 'Mudar o atalho: Ditar' })).toHaveText(KEYS)
   await expect(page.getByRole('button', { name: 'Mudar o atalho: Colar o último ditado' })).toHaveText('Sem atalho')
   await page.getByRole('button', { name: 'Ditado', exact: true }).click()
 

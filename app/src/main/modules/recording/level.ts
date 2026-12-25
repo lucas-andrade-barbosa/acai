@@ -11,6 +11,8 @@ export class SilenceWatch {
   private quietMs = 0
   private told = false
   constructor(private limitMs = 8000, private rate = 16_000) {}
+  /** whether what came last was silence */
+  get silent(): boolean { return this.quietMs > 0 }
   /** true when it falls silent, false when it is heard again, null when nothing changed */
   hear(pcm: Int16Array): boolean | null {
     const silent = pcm.every((s) => s >= -1 && s <= 1)

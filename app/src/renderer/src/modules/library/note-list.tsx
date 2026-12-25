@@ -3,6 +3,7 @@ import { ContextMenu } from '@base-ui/react/context-menu'
 import { CheckCheck, ExternalLink, FileText, FolderMinus, FolderPlus, RotateCcw, Sparkles, Star, StarOff, Tag as TagIcon, Trash2, X } from 'lucide-react'
 import type { Folder, NoteSummary } from '@shared/types'
 import { useT, type Lang } from '../../core/i18n'
+import { isMac, keyLabel, mainKey } from '../../core/platform'
 import { bulkActions } from '../../core/registry'
 import { go } from '../../core/router'
 import { Button, cx, Empty, IconButton, MenuItems, Spinner, type MenuEntry } from '../../ui'
@@ -16,7 +17,8 @@ export const DRAG_NOTES = 'application/x-acai-notes'
 
 /**
  * Notes grouped by day. Click or Enter opens; the box, Ctrl+Space or Ctrl+click selects; Shift+click and Shift+arrows select a run;
- * Ctrl+A selects what is loaded, Delete moves to the trash and Escape clears.
+ * Ctrl+A selects what is loaded, Delete moves to the trash and Escape clears. On a Mac Ctrl is Cmd, but for Control+Space, as Cmd+Space
+ * is Spotlight, and Cmd+Delete moves to the trash, as in Finder.
  */
 export function NoteList({ filter, folder, empty }: { filter: NoteFilter; folder?: Folder; empty: { title: string; body?: string } }) {
   const { t, lang } = useT()
@@ -31,16 +33,17 @@ export function NoteList({ filter, folder, empty }: { filter: NoteFilter; folder
   const selected = useMemo(() => (chosen.size && [...chosen].some((id) => !at.has(id)) ? new Set([...chosen].filter((id) => at.has(id))) : chosen), [chosen, at])
   const latest = useRef({ list, at, selected })
   useLayoutEffect(() => { latest.current = { list, at, selected } })
-  const loaded = rows !== null
+  /** the rows are on screen: a list that was empty, or not read yet, has nothing to scroll */
+  const shown = !!rows?.length
 
   useLayoutEffect(() => {
     const box = root.current?.closest('.overflow-y-auto')
-    if (!box || !loaded) return
+    if (!box || !shown) return
     box.scrollTop = keptScroll(key)
     const save = () => keepScroll(key, box.scrollTop)
     box.addEventListener('scroll', save, { passive: true })
     return () => box.removeEventListener('scroll', save)
-  }, [key, loaded])
+  }, [key, shown])
   useEffect(() => {
     const mark = end.current
     if (!mark || done) return
@@ -70,7 +73,7 @@ export function NoteList({ filter, folder, empty }: { filter: NoteFilter; folder
   }, [])
   const open = useCallback((e: MouseEvent, id: string) => {
     if (e.shiftKey) extend(id)
-    else if (e.ctrlKey || latest.current.selected.size) toggle(id)
+    else if (mainKey(e) || latest.current.selected.size) toggle(id)
     else go(`/note/${id}`)
   }, [extend, toggle])
   const focus = (i: number) => {
@@ -92,15 +95,15 @@ export function NoteList({ filter, folder, empty }: { filter: NoteFilter; folder
     const i = id === undefined ? -1 : at.get(id) ?? -1
     const k = e.key.toLowerCase()
     const down = e.key === 'ArrowDown', up = e.key === 'ArrowUp'
-    if ((down || up) && !e.ctrlKey && !e.altKey) {
+    if ((down || up) && !mainKey(e) && !e.altKey) {
       e.preventDefault()
       if (e.shiftKey && id) anchor.current ??= id
       const next = focus(i < 0 ? 0 : i + (down ? 1 : -1))
       if (next && e.shiftKey) extend(next); else if (next && !selected.size) anchor.current = null
     } else if (e.key === ' ' && e.ctrlKey && id) { e.preventDefault(); toggle(id) }
-    else if (k === 'a' && e.ctrlKey) { e.preventDefault(); setChosen(new Set(list.map((n) => n.id))) }
+    else if (k === 'a' && mainKey(e)) { e.preventDefault(); setChosen(new Set(list.map((n) => n.id))) }
     else if (e.key === 'Escape' && selected.size) { e.preventDefault(); setChosen(new Set()); anchor.current = null }
-    else if (e.key === 'Delete' && (selected.size || id)) { e.preventDefault(); remove(selected.size ? [...selected] : [id!]) }
+    else if ((e.key === 'Delete' || (isMac() && e.metaKey && e.key === 'Backspace')) && (selected.size || id)) { e.preventDefault(); remove(selected.size ? [...selected] : [id!]) }
     else if (e.key === 'Home' && id) { e.preventDefault(); focus(0) } else if (e.key === 'End' && id) { e.preventDefault(); focus(list.length - 1) }
   }
 
@@ -117,7 +120,7 @@ export function NoteList({ filter, folder, empty }: { filter: NoteFilter; folder
       starred ? { label: t('library.unfavorite'), icon: StarOff, run: () => void setFavorite(ids, false) } : { label: t('library.favorite'), icon: Star, run: () => void setFavorite(ids, true) },
       ...(folder && inFolder(ids) ? [{ label: t('library.removeFrom', { folder: folder.name }), icon: FolderMinus, run: () => void removeFromFolder(ids, folder) }] : []),
       ...(own.length ? ['-' as const, ...own.map((a) => ({ label: t(a.label), icon: a.icon, ...(a.danger ? { danger: true } : {}), run: () => a.run(ids) }))] : []),
-      '-', { label: t('library.trash'), icon: Trash2, danger: true, shortcut: 'Del', run: () => remove(ids) },
+      '-', { label: t('library.trash'), icon: Trash2, danger: true, shortcut: isMac() ? 'Ctrl+Delete' : 'Del', run: () => remove(ids) },
     ]
   }
 
@@ -145,7 +148,7 @@ export function NoteList({ filter, folder, empty }: { filter: NoteFilter; folder
       {selected.size > 0 && (
         <div role="toolbar" aria-label={t('library.selection')} className="fixed bottom-[calc(1.25rem+var(--toasts,0px))] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-elevated py-1.5 pr-1.5 pl-4 shadow-pop">
           <span role="status" className="pr-2 text-[13px] whitespace-nowrap">{t('library.selected', { n: selected.size })}</span>
-          <IconButton icon={CheckCheck} label={`${t('library.selectAll')} (Ctrl+A)`} onClick={() => setChosen(new Set(list.map((n) => n.id)))} />
+          <IconButton icon={CheckCheck} label={`${t('library.selectAll')} (${keyLabel('Ctrl+A')})`} onClick={() => setChosen(new Set(list.map((n) => n.id)))} />
           {filter.trashed ? <><Button size="sm" icon={RotateCcw} onClick={() => void restoreNotes([...selected])}>{t('library.restore')}</Button><Button size="sm" variant="danger" icon={Trash2} onClick={() => remove([...selected])}>{t('library.destroy')}</Button></> : <>
             <IconButton icon={FolderPlus} label={t('library.addToFolder')} onClick={() => openDialog({ kind: 'add-to-folder', ids: [...selected] })} />
             <IconButton icon={TagIcon} label={t('library.editTags')} onClick={() => openDialog({ kind: 'tags', ids: [...selected] })} />

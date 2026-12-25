@@ -5,6 +5,7 @@ import { client, useEvent } from '../../core/api'
 import { useT } from '../../core/i18n'
 import { useQuery } from '../../core/query'
 import { Button, confirm, Field, Input, Section, Switch, toast, toastError } from '../../ui'
+import { WeakKeys } from '../privacy/weak-keys'
 
 const servers = client(toolServersContract)
 
@@ -40,6 +41,7 @@ function Add() {
       <div className="grid grid-cols-2 gap-3 max-[760px]:grid-cols-1">{field('name')}{field('address')}{field('key', 'password')}</div>
       <details className="text-[12px]"><summary className="cursor-pointer text-ink-2">{t('toolServers.header.show')}</summary><div className="mt-2">{field('header')}</div></details>
       <p className="text-[12px] text-ink-2">{t('toolServers.login')}</p>
+      <WeakKeys />
       <Button type="submit" disabled={busy || !typed.name.trim() || !typed.address.trim()}>{t(busy ? 'toolServers.adding' : 'toolServers.add')}</Button>
     </form>
   )
@@ -70,6 +72,7 @@ function Server({ s }: { s: ToolServer }) {
         <Button type="submit" disabled={busy || !key?.trim()}>{t('toolServers.key.save')}</Button>
         {key !== null && s.problem !== 'no_key' && <Button variant="ghost" onClick={() => setKey(null)}>{t('common.cancel')}</Button>}
       </form>}
+      {s.keyed && <WeakKeys className="mt-2" />}
       <ul aria-label={t('toolServers.tools', { name: s.name })} className="mt-3 divide-y divide-line rounded-xl border border-line bg-raised">
         {s.tools.map((x) => <Tool key={x.name} server={s} x={x} />)}
         {!s.tools.length && <li className="px-4 py-3 text-[13px] text-ink-2">{t('toolServers.none')}</li>}

@@ -262,11 +262,24 @@ describe('updates', () => {
     expect(await app.api.state()).toMatchObject({ status: 'idle' })
   })
   it('opens the release page on other systems', async () => {
-    const app = start({ platform: 'darwin' })
+    const app = start({ platform: 'linux' })
     expect(await app.api.check()).toMatchObject({ status: 'available', canInstall: false, problem: null })
     await app.api.install()
     expect(app.openPage).toHaveBeenCalledOnce()
     expect(requests).not.toContain('/download')
+  })
+  it('does not send a Mac to a release that has nothing for it', async () => {
+    const app = start({ platform: 'darwin' })
+    expect(await app.api.check()).toMatchObject({ status: 'current', latest: null, canInstall: false, problem: null })
+  })
+  it('tells a Mac of a release that brings its disk image, and leaves the download to the person', async () => {
+    release.asset = { name: `Acai-mac-${process.arch}-0.2.0.dmg` }
+    const app = start({ platform: 'darwin' })
+    expect(await app.api.check()).toMatchObject({ status: 'available', latest: '0.2.0', canInstall: false, problem: null })
+    await app.api.install()
+    expect(app.openPage).toHaveBeenCalledWith('https://github.com/lucas-andrade-barbosa/acai/releases/tag/v0.2.0')
+    expect(requests).not.toContain('/download')
+    expect(app.runInstaller).not.toHaveBeenCalled()
   })
   it('keeps running when the installer does not start', async () => {
     const app = start({ runInstaller: async () => { throw new Error('nope') } })

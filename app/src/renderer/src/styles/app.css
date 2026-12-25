@@ -53,6 +53,13 @@
 }
 .drag { -webkit-app-region: drag; }
 .drag button, .drag a, .drag input, .no-drag { -webkit-app-region: no-drag; }
+/* a dialog or a menu over the top bar is pressed, not dragged */
+[data-modal], [data-menu] { -webkit-app-region: no-drag; }
+/* macOS draws its window buttons over the top left of the page and says how much room they take; elsewhere, and in full
+   screen, these variables are absent. The bar grows with them when the page is zoomed out, since they keep their size. */
+.title-bar { height: max(2.75rem, env(titlebar-area-height, 0px)); }
+.clear-of-buttons { padding-left: max(0.5rem, env(titlebar-area-x, 0px)); }
+.wider-than-buttons { min-width: calc(env(titlebar-area-x, 0px) + 6rem); }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 /* In a narrow window a panel covers the note and the bar under it, unless the bar has to be seen: then it gets a strip of its own under the

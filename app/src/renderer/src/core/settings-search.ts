@@ -1,4 +1,4 @@
-import { translate, type Lang } from './i18n'
+import { shownTexts, translate, type Lang } from './i18n'
 import { modules, settingsPages } from './registry'
 import type { SettingsPage } from './module'
 
@@ -24,7 +24,7 @@ export function searchSettings(query: string, lang: Lang): SettingsPage[] {
   if (!typed.length) return query.trim() ? [] : settingsPages
   const found = settingsPages.flatMap((page) => {
     // a feature with several pages says which of its words are on which
-    const text = Object.entries(modules.find((m) => m.settings?.includes(page))?.strings?.[lang] ?? {})
+    const text = shownTexts(modules.find((m) => m.settings?.includes(page))?.strings?.[lang] ?? {})
       .filter(([key]) => !page.search || page.search.some((start) => key.startsWith(start))).map(([, value]) => wordsOf(value))
     const name = wordsOf(translate(lang, page.label))
     const short = [...name, ...wordsOf(page.keywords ?? '')]

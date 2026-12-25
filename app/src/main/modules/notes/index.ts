@@ -53,6 +53,7 @@ export default defineModule({
       if (stage === 'asked') ctx.broadcast(notesContract, 'save', null)
       else windows.rush()
     })
+    ctx.bus.on('app.windowHiding', () => ctx.broadcast(notesContract, 'save', null))
     const notes = new NotesService(ctx.db, ctx.bus, {
       notes: (ids) => ctx.broadcast(notesContract, 'changed', { ids }),
       doc: (id, field, origin) => ctx.broadcast(notesContract, 'docChanged', { id, field, origin }),

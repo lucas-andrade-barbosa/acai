@@ -6,7 +6,9 @@ import { useT } from '../../core/i18n'
 import { useSetting } from '../../core/settings'
 import { modelIn, wordsIn } from '../../core/fits'
 import { useSavedOnLeave } from '../notes/saved-on-leave'
+import { problemText } from '../recording/live'
 import { Button, confirm, IconButton, Input, MultiSelect, Row, Section, Select, Spinner, Switch, Textarea, toast, toastError } from '../../ui'
+import { useWeakKeys, WeakKeys } from '../privacy/weak-keys'
 
 const speech = client(transcribeContract)
 type Auto = NonNullable<SpeechStatus['auto']>['state']
@@ -106,15 +108,17 @@ export function SpeechStart() {
 function KeyRow({ engine, saved }: { engine: 'openai' | 'deepgram'; saved: boolean }) {
   const { t } = useT()
   const [key, setKey] = useState('')
+  const weak = useWeakKeys()
   const save = (value: string | null) => { speech.setKey({ engine, key: value }).then(() => setKey(''), toastError) }
   return (
     <form className="px-4 py-3" onSubmit={(e) => { e.preventDefault(); if (key.trim()) save(key) }}>
       <p className="text-[13px] font-medium">{t('speech.key')}</p>
-      <p className="mt-0.5 text-[12px] text-ink-2">{t(saved ? 'speech.key.saved' : 'speech.key.none')}{engine === 'openai' && ` ${t('speech.key.bound')}`}</p>
+      <p className="mt-0.5 text-[12px] text-ink-2">{t(`speech.key.${saved ? 'saved' : 'none'}${weak ? '.weak' : ''}`)}{engine === 'openai' && ` ${t('speech.key.bound')}`}</p>
       <div className="mt-2 flex gap-2">
         <Input type="password" autoComplete="off" spellCheck={false} aria-label={t('speech.key')} placeholder={saved ? '••••••••••••' : t('speech.key.new')} value={key} onChange={(e) => setKey(e.target.value)} />
         {saved && !key ? <Button type="button" onClick={() => save(null)}>{t('speech.key.forget')}</Button> : <Button type="submit" disabled={!key.trim()}>{t('speech.key.save')}</Button>}
       </div>
+      <WeakKeys className="mt-2" />
     </form>
   )
 }
@@ -173,7 +177,7 @@ function Trial({ ready }: { ready: boolean }) {
           <div aria-live="polite" className="min-h-10 text-[13px] leading-5">
             {[...lines].map(([key, text]) => <p key={key}>{text}</p>)}
             {!lines.size && <p className="text-ink-2">{t(on ? 'speech.test.listening' : 'speech.test.nothing')}</p>}
-            {problem && <p role="alert" className="text-danger">{t(`rec.problem.${problem}`)}</p>}
+            {problem && <p role="alert" className="text-danger">{problemText(problem)}</p>}
           </div>
         )}
         <div className="flex items-center justify-end gap-3">{state === 'ending' && <Spinner />}<Button disabled={!ready || state === 'starting' || state === 'ending'} onClick={() => void toggle()}>{t(on ? 'speech.test.stop' : 'speech.test')}</Button></div>

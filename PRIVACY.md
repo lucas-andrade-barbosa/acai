@@ -10,9 +10,9 @@ This page says what Açaí does with your data, and with the data it gets from G
 
 ## What Açaí keeps on your computer
 
-- Notes, transcripts, people, chats, attached files and settings, in `%APPDATA%\Acai`. These files are not encrypted.
+- Notes, transcripts, people, chats, attached files and settings, in `%APPDATA%\Acai` on Windows, `~/Library/Application Support/Acai` on a Mac and `~/.config/Acai` on Linux. These files are not encrypted.
 - The events of the calendars you connect, in the same place.
-- The keys and sign-ins of the services you connect, encrypted by Windows.
+- The keys and sign-ins of the services you connect, encrypted by Windows, by the Keychain on a Mac, and by GNOME Keyring or KWallet on Linux. Without either of those two, Linux keeps them with weak protection, and the app says so.
 - The sound of a meeting only until it becomes text, unless you choose to keep it. If a part cannot be transcribed, its sound stays in the note until you delete it.
 
 Açaí sends no usage data and no error reports, and shows no ads.

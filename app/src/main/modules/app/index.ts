@@ -21,6 +21,7 @@ export default defineModule({
     ctx.handle(appContract, {
       info: () => ({ version: app.getVersion(), platform: process.platform, fake: ctx.fake, locale: app.getLocale(), userData: ctx.paths.userData }),
       settings: () => ctx.settings.all(),
+      weakKeys: () => ctx.secrets.weak(),
       setSetting: ({ key, value }) => ctx.settings.set(key, value),
       openExternal: async ({ url }) => {
         const parsed = URL.canParse(url) ? new URL(url) : null

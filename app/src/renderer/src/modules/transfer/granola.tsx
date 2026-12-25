@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { RemoteList } from '@shared/contracts/transfer'
 import { useT } from '../../core/i18n'
 import { Button, Dialog, Field, Input, Spinner } from '../../ui'
+import { useWeakKeys, WeakKeys } from '../privacy/weak-keys'
 import { importGranola, transfer, useTransfer } from './store'
 
 /** Lists what the person's key can read; only what is ticked comes. */
@@ -9,6 +10,7 @@ export function GranolaDialog() {
   const { t, lang } = useT()
   const [key, setKey] = useState('')
   const [saved, setSaved] = useState(false)
+  const weak = useWeakKeys()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [list, setList] = useState<RemoteList | null>(null)
@@ -93,7 +95,8 @@ export function GranolaDialog() {
         {loading && <p className="flex items-center gap-2 text-ink-2"><Spinner />{t('transfer.granola.loading')}</p>}
         {!loading && !list && (
           <form onSubmit={(e) => { e.preventDefault(); if (key.trim()) void load(key.trim()); else if (saved) void load() }} className="space-y-3">
-            <Field label={t('transfer.granola.key')} hint={t('transfer.granola.key.hint')}><Input type="password" autoComplete="off" maxLength={400} value={key} onChange={(e) => setKey(e.target.value)} /></Field>
+            <Field label={t('transfer.granola.key')} hint={t(weak ? 'transfer.granola.key.hint.weak' : 'transfer.granola.key.hint')}><Input type="password" autoComplete="off" maxLength={400} value={key} onChange={(e) => setKey(e.target.value)} /></Field>
+            <WeakKeys />
             <Button type="submit" variant="primary" disabled={!key.trim() && !saved}>{t('transfer.granola.list')}</Button>
           </form>
         )}

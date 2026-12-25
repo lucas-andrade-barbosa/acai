@@ -28,10 +28,10 @@ body:
       placeholder: 0.2.0
     validations: { required: true }
   - type: dropdown
-    id: windows
+    id: system
     attributes:
-      label: Windows
-      options: [Windows 11, Windows 10, I do not know / Não sei]
+      label: System / Sistema
+      options: [Windows 11, Windows 10, macOS, Linux, I do not know / Não sei]
     validations: { required: true }
   - type: dropdown
     id: area

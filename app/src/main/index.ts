@@ -5,11 +5,14 @@ import { APP_ID } from './core/app-id'
 import { Host } from './core/host'
 import { failedToStart, now } from './core/early'
 import { reloadBudget, stopOnce } from './core/lifecycle'
+import { throughX11 } from './core/linux'
 import { logger } from './core/log'
 import type { MainModule, Paths } from './core/module'
+import { linuxCipher } from './core/secrets-linux'
 import { safeError } from './core/uncaught'
 import { createMainWindow, hears, installLifecycle, showMainWindow, quiet } from './core/window'
 import { setSystemLocale } from './language'
+import { startsHidden } from './modules/desktop/login'
 
 /** Every folder in modules/ with an index.ts is a feature. Adding one needs no change here. */
 const found = import.meta.glob<MainModule>('./modules/*/index.ts', { eager: true, import: 'default' })
@@ -17,7 +20,7 @@ const fake = process.env.ACAI_FAKE === '1'
 const log = logger('main')
 
 if (!app.requestSingleInstanceLock()) app.quit()
-else {
+else if (!throughX11()) {
   let host: Host | undefined
   let quit: (() => Promise<void>) | undefined
   let stopped = false
@@ -67,7 +70,7 @@ else {
     setSystemLocale(app.getLocale())
     host = new Host(Object.values(found), {
       dbPath: join(userData, 'acai.sqlite'), paths, fake,
-      cipher: { available: () => safeStorage.isEncryptionAvailable(), encrypt: (t) => safeStorage.encryptString(t), decrypt: (b) => safeStorage.decryptString(b) },
+      cipher: process.platform === 'linux' ? linuxCipher(safeStorage) : { available: () => safeStorage.isEncryptionAvailable(), encrypt: (t) => safeStorage.encryptString(t), decrypt: (b) => safeStorage.decryptString(b) },
       send: (channel, payload) => { for (const w of BrowserWindow.getAllWindows()) if (!w.webContents.isDestroyed() && hears(w, channel)) w.webContents.send('acai:event', channel, payload) },
     })
     now.language = () => host!.settings.all()['app.language']
@@ -78,7 +81,12 @@ else {
       if (e.senderFrame !== e.sender.mainFrame) return { ok: false, error: { code: 'forbidden', message: 'not allowed' } }
       return host!.invoke(String(channel), input, e.sender.id)
     })
-    const window = createMainWindow(host.settings, { stateFile: join(userData, 'window.json'), hidden: process.argv.includes('--hidden'), icon: join(paths.resources, 'icons', 'icon.png') })
+    const { settings } = host
+    const hidden = startsHidden({ argv: process.argv, platform: process.platform, setting: (key) => settings.get(key), openedAtLogin: () => app.getLoginItemSettings().wasOpenedAtLogin })
+    const window = createMainWindow(settings, {
+      stateFile: join(userData, 'window.json'), hidden, icon: join(paths.resources, 'icons', 'icon.png'),
+      hiding: () => host!.bus.emit('app.windowHiding', {}),
+    })
     now.phase = 'running'
     // Windows shutting down or signing out does not go through `before-quit`
     window.on('query-session-end', () => host!.bus.emit('app.sessionEnd', { stage: 'asked' }))

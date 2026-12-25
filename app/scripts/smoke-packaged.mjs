@@ -1,13 +1,16 @@
 // Opens the packaged app once, in fake and quiet mode with a throwaway profile: the first window has to show,
 // and asked to quit, the process has to end by itself. Run after `electron-builder`, from anywhere:
-//   node app/scripts/smoke-packaged.mjs [path to Acai.exe]
+//   node app/scripts/smoke-packaged.mjs [path to the program: dist/win-unpacked/Acai.exe, dist/linux-unpacked/acai or Acai.app/Contents/MacOS/Acai]
+// Linux without a screen: under xvfb-run
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { _electron } from '@playwright/test'
 
-const exe = resolve(process.argv[2] ?? join(import.meta.dirname, '../dist/win-unpacked/Acai.exe'))
+const windows = process.platform === 'win32', mac = process.platform === 'darwin'
+const built = windows ? '../dist/win-unpacked/Acai.exe' : mac ? '../dist/mac-arm64/Acai.app/Contents/MacOS/Acai' : '../dist/linux-unpacked/acai'
+const exe = resolve(process.argv[2] ?? join(import.meta.dirname, built))
 const profile = mkdtempSync(join(tmpdir(), 'acai-smoke-'))
 const env = { ...process.env, ACAI_FAKE: '1', ACAI_BACKGROUND: '1', ACAI_USER_DATA: profile }
 delete env.ELECTRON_RUN_AS_NODE
@@ -22,7 +25,8 @@ const log = () => { try { return readFileSync(join(profile, 'logs', 'main.log'),
 let app
 let child
 try {
-  app = await _electron.launch({ executablePath: exe, env, timeout: 120_000 })
+  // on a Mac, Chromium keeps the key of its cookies in the person's keychain: a test must not touch it
+  app = await _electron.launch({ executablePath: exe, args: mac ? ['--use-mock-keychain'] : [], env, timeout: 120_000 })
   child = app.process()
   const page = await app.firstWindow({ timeout: 60_000 })
   // the app's own screen is drawn, not only a window that exists: its sidebar and the heading of the first page
@@ -51,7 +55,12 @@ try {
   process.exitCode = 1
 } finally {
   // the whole tree: killing the main process alone can leave its helpers holding files of the build
-  if (child && child.exitCode === null) spawnSync('taskkill', ['/pid', String(child.pid), '/t', '/f'])
-  // the profile is left behind if Windows still holds a file of it; the runner is thrown away anyway
+  if (windows) {
+    if (child && child.exitCode === null) spawnSync('taskkill', ['/pid', String(child.pid), '/t', '/f'])
+  } else if (child) {
+    // elsewhere Playwright starts it as the head of its own group, which also holds helpers that outlived it
+    try { process.kill(-child.pid, 'SIGKILL') } catch { /* nothing of it is left */ }
+  }
+  // the profile is left behind if the system still holds a file of it; the runner is thrown away anyway
   try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) } catch { /* see above */ }
 }

@@ -1,13 +1,15 @@
-import { powerMonitor, shell } from 'electron'
+import { app, powerMonitor, shell, systemPreferences } from 'electron'
 import { z } from 'zod'
 import { AppError } from '@shared/contract'
 import { againContract } from '@shared/contracts/again'
 import { attachmentsContract } from '@shared/contracts/attachments'
 import { captureContract, type CaptureOrder, type CaptureResult } from '@shared/contracts/capture'
 import { BY_ITSELF, recordingContract as contract } from '@shared/contracts/recording'
-import { defineModule } from '../../core/module'
+import { openSoundSettings } from '../../core/linux'
+import { defineModule, type Ctx } from '../../core/module'
+import { hearsComputer, macVersion, paneLink } from '../../lib/mac-access'
 import { Again, AGAIN_MIGRATION, type How } from './again'
-import { ElectronSource } from './capture'
+import { ElectronSource, micAccess, type SoundAccess } from './capture'
 import { FakeRecogniser, FakeSource } from './fake'
 import { loudness } from './level'
 import type { AudioSource, Hearing } from './ports'
@@ -21,6 +23,17 @@ import { NoRoom, Tapes } from './tape'
  */
 export interface SoundService { borrow(on: Hearing, taken: () => void, signal?: AbortSignal): Promise<{ close(): Promise<void> }> }
 declare module '../../core/module' { interface Services { sound: SoundService } }
+
+const macAccess = (ctx: Ctx, computer: boolean): SoundAccess => ({
+  mic: micAccess,
+  askMic: () => systemPreferences.askForMediaAccess('microphone'),
+  hearsComputer: computer,
+  computer: () => {
+    const known = ctx.settings.get<{ version: string; heard: boolean } | null>('recording.computerHeard')
+    return known?.version !== app.getVersion() ? 'unknown' : known.heard ? 'heard' : 'open'
+  },
+  setComputer: (known) => ctx.settings.set('recording.computerHeard', known === 'unknown' ? null : { version: app.getVersion(), heard: known === 'heard' }),
+})
 
 let recorder: Recorder | undefined
 let rereading: Again | undefined
@@ -45,12 +58,15 @@ export default defineModule({
     'recording.remind': z.boolean().default(true),
     /** the sound itself, not only the words; off, as it is much more than most people want to keep */
     'recording.keepSound': z.boolean().default(false),
+    /** only on macOS: the version of the app that was let to hear the computer, and whether it did; another version may be asked about anew */
+    'recording.computerHeard': z.object({ version: z.string(), heard: z.boolean() }).nullable().default(null),
   },
   setup(ctx) {
     const order = (): CaptureOrder => ({ microphone: ctx.settings.get('recording.microphone'), name: ctx.settings.get('recording.microphoneName'), system: ctx.settings.get('recording.systemSound'), echo: ctx.settings.get('recording.echoCancellation') })
     const demo = new FakeSource()
     if (ctx.fake) (globalThis as { acaiSound?: FakeSource }).acaiSound = demo
-    const real = electron = new ElectronSource(order, ctx.log)
+    const mac = macVersion()
+    const real = electron = new ElectronSource(order, ctx.log, mac ? macAccess(ctx, hearsComputer(mac)) : undefined)
     const source: AudioSource = ctx.fake ? demo : {
       open: async (on, signal) => {
         if (!ctx.settings.get('recording.enabled')) throw new AppError('capture_off', 'Recording with the microphone is turned off.')
@@ -289,7 +305,8 @@ export default defineModule({
     ctx.handle(captureContract, {
       microphones: () => ctx.fake ? [{ id: 'default', label: 'Microfone de teste' }, { id: 'headset', label: 'Fone de teste' }] : ctx.settings.get('recording.enabled') ? real.microphones() : [],
       test: async ({ on }) => { if (on) return startTest(); await endTest(); return { mic: null, system: null } },
-      openPrivacySettings: () => shell.openExternal('ms-settings:privacy-microphone'),
+      openPrivacySettings: () => process.platform === 'linux' ? openSoundSettings() : shell.openExternal(mac ? paneLink('microphone', mac) : 'ms-settings:privacy-microphone'),
+      openSoundSettings: async () => { if (mac) await shell.openExternal(paneLink('sound', mac)) },
       frames: (f, { senderId }) => { own(senderId); real.frames(f) },
       fault: ({ side, fault }, { senderId }) => { own(senderId); real.fault(side, fault) },
       gaveUp: (_i, { senderId }) => { own(senderId); real.gaveUp() },

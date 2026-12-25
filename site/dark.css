@@ -1,0 +1,8 @@
+/* The dark look, for the visitor with the Dark Reader extension: theme.js puts the class "dark" on the page.
+   Without the extension the website is always light. The greys follow the ones of the app in the dark. */
+:root.dark { color-scheme: dark; --tinta: #f3eff5; --apoio: #b1a8b8; --destaque: #c99be2; --fundo: #1c191f; --cartao: #2b2730; --lateral: #37323c; --campo: #3e1656; --no-campo: #f3eff5; --botao: #f3eff5; --botao-vivo: #d6b2eb; --no-botao: #231d29; --fio: #f3eff524; --borda: #f3eff552; --sombra: #000000b3; --ponto: #827a89 }
+/* white words cannot be read on the lime: here the pen covers the whole line, and the words on it are dark */
+:root.dark h1 .mark { padding: .1em .1em .02em; margin: .24em 0 0 -.1em; background-position: 0 0; background-size: 100% 100%; color: #231d29; animation-name: stroke-dark }
+/* neighbours in the dark are close in tone: a line tells them apart */
+:root.dark .window { box-shadow: 0 0 0 1px var(--borda), 0 30px 70px -20px var(--sombra) }
+:root.dark .install { border-top: 1px solid var(--fio) }

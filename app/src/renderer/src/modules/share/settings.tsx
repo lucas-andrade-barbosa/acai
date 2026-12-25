@@ -4,6 +4,7 @@ import { useEvent } from '../../core/api'
 import { useQuery } from '../../core/query'
 import { useT } from '../../core/i18n'
 import { Button, confirm, Field, Input, Row, Section, Spinner, toast, toastError } from '../../ui'
+import { WeakKeys } from '../privacy/weak-keys'
 import { setServer, share, useServer } from './state'
 
 /** Runs a server call with the buttons held, and applies the state it answers with. */
@@ -41,6 +42,7 @@ function SignIn({ server }: { server: ServerStatus }) {
   const invitation = link.includes('/invite')
   return (
     <>
+      <WeakKeys className="mb-4" />
       <Section title={t('share.signIn')}>
         <form className="space-y-3 p-4" onSubmit={submit(() => act(() => share.signIn({ email, password })))}>
           <Field label={t('share.email')}><Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>

@@ -1,12 +1,14 @@
 import { execFile, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
-import { BrowserWindow, clipboard, ClipboardItem, globalShortcut, powerMonitor, screen } from 'electron'
+import { BrowserWindow, clipboard, ClipboardItem, globalShortcut, powerMonitor, screen, shell, systemPreferences } from 'electron'
+import { wayland } from '../../core/linux'
 import type { Ctx } from '../../core/module'
 import { loadPage, tellOnly, webPreferences } from '../../core/window'
-import { soundSession } from '../recording/capture'
+import { allowsOneByOne, atLeast, macHelper, macVersion, paneLink } from '../../lib/mac-access'
+import { micAccess, soundSession } from '../recording/capture'
 import { dictationModule, whenBack, type DictationPorts } from './dictation'
-import { Helper, linuxKeyboard, macKeyboard, windowsKeyboard, type HelperProcess, type Keyboard, type Run } from './keyboard'
+import { Helper, linuxKeyboard, macKeyboard, windowsKeyboard, type Front, type HelperProcess, type Keyboard, type Run } from './keyboard'
 import type { ClipboardPort } from './paste'
 
 const SIZE = { width: 420, height: 72 }
@@ -22,7 +24,7 @@ const item = (data: Record<string, string | Blob>): ClipboardItem =>
 /** text/uri-list is how Electron gives copied files */
 const KEPT_TYPES = ['text/plain', 'text/html', 'image/png', 'text/uri-list']
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
-const run: Run = (file, args) => new Promise((resolve, reject) => execFile(file, args, { timeout: 5_000, windowsHide: true }, (error) => (error ? reject(error) : resolve())))
+const runFor = (ms: number): Run => (file, args) => new Promise((resolve, reject) => execFile(file, args, { timeout: ms, windowsHide: true }, (error) => (error ? reject(error) : resolve())))
 
 function powershell(script: string): HelperProcess {
   const exe = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
@@ -43,10 +45,34 @@ function powershell(script: string): HelperProcess {
   }
 }
 
+/** The app's own small program tells; without it Electron knows whether the app may type anywhere at all, which newer systems allow one by one. */
+const frontProgram = (ctx: Ctx) => async (): Promise<Front> => {
+  const { code, out } = await macHelper(ctx.paths.resources)('front', 4_000)
+  const [, keys, allowed] = /^(held|free) (yes|no|unknown)$/.exec(out.trim()) ?? []
+  if (code === 0 && keys) return { held: keys === 'held', allowed: allowed === 'unknown' ? null : allowed === 'yes' }
+  ctx.log.warn('the program in front is not known', { code })
+  const some = systemPreferences.isTrustedAccessibilityClient(false)
+  return { held: false, allowed: some && allowsOneByOne(macVersion()) ? null : some }
+}
+
+function macPorts(): NonNullable<DictationPorts['access']> {
+  const version = macVersion()
+  return {
+    state: () => ({ mic: micAccess(), control: systemPreferences.isTrustedAccessibilityClient(false), controlPage: allowsOneByOne(version) ? 'override' : atLeast(version, 27) ? 'other' : 'accessibility' }),
+    askMic: () => systemPreferences.askForMediaAccess('microphone'),
+    async allow(what) {
+      // asking puts the app on the list, where the person only has to turn it on
+      if (what === 'control') systemPreferences.isTrustedAccessibilityClient(true)
+      await shell.openExternal(paneLink(what === 'mic' ? 'microphone' : what, version))
+    },
+  }
+}
+
 function keyboardFor(ctx: Ctx): Keyboard {
   if (process.platform === 'win32') return windowsKeyboard(new Helper(() => powershell(join(ctx.paths.resources, 'dictation', 'keys.ps1'))))
-  if (process.platform === 'darwin') return macKeyboard(run, wait)
-  return linuxKeyboard(run)
+  // long enough for the person to answer the question that macOS asks the first time
+  if (process.platform === 'darwin') return macKeyboard(runFor(30_000), wait, frontProgram(ctx))
+  return linuxKeyboard(runFor(5_000), wayland())
 }
 
 const systemClipboard: ClipboardPort = {
@@ -127,7 +153,7 @@ function electronPorts(ctx: Ctx): DictationPorts {
   })
   const onAway = (fn: () => void): void => { powerMonitor.on('lock-screen', fn); powerMonitor.on('suspend', fn) }
   const onBack = (fn: () => void): void => { whenBack(powerMonitor, fn) }
-  return { platform: process.platform, overlay: overlayWindow(), onAway, onBack, wait, now: () => Date.now(), ...(ctx.fake ? fakes() : real()) }
+  return { platform: process.platform, overlay: overlayWindow(), onAway, onBack, wait, now: () => Date.now(), ...(ctx.fake ? fakes() : real()), ...(process.platform === 'darwin' && !ctx.fake ? { access: macPorts() } : {}) }
 }
 
 export default dictationModule(electronPorts)

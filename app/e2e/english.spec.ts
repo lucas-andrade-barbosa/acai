@@ -134,7 +134,7 @@ test('a note, its menus and the dialogs of the connections are in English too', 
       await page.keyboard.press('Escape')
       await expect(page.getByRole('dialog')).toHaveCount(0)
     }
-    await page.keyboard.press('Control+k')
+    await page.keyboard.press('ControlOrMeta+k')
     await expect(page.getByRole('dialog')).toBeVisible()
     found.push(...await leftOver(page, 'commands'))
     expect(found).toEqual([])

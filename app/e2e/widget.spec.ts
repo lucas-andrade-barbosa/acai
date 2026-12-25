@@ -1,5 +1,5 @@
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, launch, newProfile, removeProfile, test } from './app'
+import { drawn, expect, launch, mac, newProfile, removeProfile, test } from './app'
 
 const setting = (page: Page, key: string, value: unknown) => page.evaluate((s) => window.acai.invoke('app.setSetting', s), { key, value })
 /** The page of one of the small windows; the panel's is made hidden, a little after the icon. */
@@ -14,7 +14,16 @@ const at = (app: ElectronApplication, hash: string) => app.evaluate(({ BrowserWi
   return { ...win.getBounds(), visible: win.isVisible(), focusable: win.isFocusable(), focused: win.isFocused() }
 }, hash)
 /** Where the pointer is, as the app sees it: the one of whoever uses this computer is not touched. */
-const point = (app: ElectronApplication, to: { x: number; y: number }) => app.evaluate(({ screen }, p) => { screen.getCursorScreenPoint = () => p }, to)
+const point = (app: ElectronApplication, to: { x: number; y: number }) => app.evaluate(({ BrowserWindow, screen }, p) => {
+  screen.getCursorScreenPoint = () => p
+  // on Linux the app goes by what the windows themselves hear
+  if (process.platform === 'linux') for (const w of BrowserWindow.getAllWindows()) {
+    const b = w.getBounds(), inside = p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height
+    w.webContents.emit('input-event', {}, { type: inside ? 'mouseMove' : 'mouseLeave' })
+  }
+}, to)
+/** Linux has no way to keep a window out of screen sharing. */
+const hides = process.platform !== 'linux'
 const middle = (b: Box) => ({ x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) })
 const AWAY = { x: -9999, y: -9999 }
 /** The pointer comes over the icon: the page hears it and the app sees where it is. */
@@ -33,7 +42,8 @@ test('the recording bar can be shown to be placed, never takes the focus and hid
   await page.getByRole('button', { name: 'Ícone de gravação' }).click()
   await page.getByRole('combobox', { name: 'Formato' }).click()
   await page.getByRole('option', { name: 'Barra completa' }).click()
-  await expect(page.getByRole('switch', { name: 'Esconder ao compartilhar a tela' })).toBeChecked()
+  const hide = page.getByRole('switch', { name: 'Esconder ao compartilhar a tela' })
+  await (hides ? expect(hide).toBeChecked() : expect(hide).toHaveCount(0))
   const [bar] = await Promise.all([electronApp.waitForEvent('window'), page.getByRole('button', { name: 'Mostrar agora' }).click()])
   await expect(bar.getByRole('toolbar', { name: 'Barra de gravação' })).toBeVisible()
   await expect(bar.getByText('Exemplo')).toBeVisible()
@@ -183,7 +193,7 @@ test('the panel says what is wrong, hides from screen sharing with the icon, and
   await icon.getByRole('button').click()
   await expect(panel.getByRole('article').first()).toBeVisible({ timeout: 20_000 })
   const hidden = () => electronApp.evaluate(({ BrowserWindow }) => ['#/widget', '#/widget-panel'].map((end) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith(end))!.isContentProtected()))
-  expect(await hidden()).toEqual([true, true])
+  expect(await hidden()).toEqual([hides, hides])
   await setting(page, 'widget.hideFromSharing', false)
   await expect.poll(hidden).toEqual([false, false])
 
@@ -220,19 +230,24 @@ test('the panel is seen again only once it has drawn what it has now, and stays 
     const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith('#/widget-panel'))!
     return { id: win.id, visible: win.isVisible(), opacity: win.getOpacity(), hidden: win.isContentProtected() }
   })
-  const seen = { visible: true, opacity: 1, hidden: true }
+  const seen = { visible: true, opacity: 1, hidden: hides }
   await icon.getByRole('button').click()
   await expect.poll(now).toMatchObject(seen)
   await expect(panel.getByRole('article').first()).toBeVisible({ timeout: 20_000 })
-  await electronApp.evaluate(({ BrowserWindow }) => {
+  await electronApp.evaluate(({ BrowserWindow }, mac) => {
     const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith('#/widget-panel'))!
-    win.on('show', () => { (globalThis as unknown as { first: number[] }).first = [win.getOpacity()] })
-  })
+    const seen = () => { (globalThis as unknown as { first: number[] }).first = [win.getOpacity()] }
+    if (!mac) { win.on('show', seen); return }
+    // macOS tells of a shown window only when it comes to draw it, which it may not do, so the call that shows it is heard instead
+    const show = win.showInactive.bind(win)
+    win.showInactive = () => { show(); seen() }
+  }, mac)
   await icon.getByRole('button').click()
   await expect.poll(now).toMatchObject({ visible: false })
   await icon.getByRole('button').click()
   await expect.poll(now).toMatchObject(seen)
-  expect(await electronApp.evaluate(() => (globalThis as unknown as { first: number[] }).first)).toEqual([0])
+  // Linux keeps it unseen by its shape, which cannot be asked for
+  if (process.platform !== 'linux') expect(await electronApp.evaluate(() => (globalThis as unknown as { first: number[] }).first)).toEqual([0])
 
   // a page that does not answer is replaced by one that has nothing old to show
   const { id } = await now()
@@ -313,7 +328,7 @@ for (const scale of [1, 1.25, 1.5, 2]) {
     const app = await launch(profile, [`--force-device-scale-factor=${scale}`])
     try {
       const page = await app.firstWindow()
-      await page.getByRole('button', { name: 'Maximizar' }).waitFor({ timeout: 45_000 })
+      await drawn(page)
       await page.getByRole('dialog').waitFor({ state: 'detached' })
       await point(app, AWAY)
       const area = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea)

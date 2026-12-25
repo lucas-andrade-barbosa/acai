@@ -1,4 +1,4 @@
-import { BrowserWindow, powerSaveBlocker, session, type Session } from 'electron'
+import { BrowserWindow, powerSaveBlocker, session, systemPreferences, type Session } from 'electron'
 import { AppError } from '@shared/contract'
 import type { CaptureFault, CaptureOrder, CaptureResult, Microphone } from '@shared/contracts/capture'
 import type { Logger } from '../../core/log'
@@ -17,6 +17,22 @@ const STALL_MS = 5000
 /** In one recording, however it goes. Going on after a pause or an error is the person's choice and starts counting afresh. */
 const REOPENINGS = 20
 const CRASHES = 5
+/** how long the person has to answer macOS about the microphone; less than a recording waits to begin */
+const QUESTION_MS = 45_000
+/** the computer's sound can be exact silence for a while, unlike that of a microphone */
+const COMPUTER_QUIET_MS = 20_000
+
+/** What macOS lets the app hear. Other systems do not ask. */
+export interface SoundAccess {
+  mic(): 'granted' | 'denied' | 'unasked'
+  /** shows the question of macOS; true when the answer is yes */
+  askMic(): Promise<boolean>
+  /** false where macOS is too old to hand over the computer's sound */
+  hearsComputer: boolean
+  /** what this version of the app is known to be allowed: `open` once the computer's sound opened, `heard` once there was any in it */
+  computer(): 'unknown' | 'open' | 'heard'
+  setComputer(known: 'unknown' | 'open' | 'heard'): void
+}
 
 const lost = () => new AppError('mic_lost', 'The sound devices did not answer.')
 const stuck = () => new AppError('sound_stuck', 'The system did not answer a request for a sound device.')
@@ -35,6 +51,8 @@ export class ElectronSource implements AudioSource {
   private faults: Record<Side, CaptureFault | null> = { mic: null, system: null }
   private echoes = false
   private silence = new SilenceWatch()
+  /** only on macOS, and only until the computer was heard once: silence may mean that it is not allowed */
+  private computerQuiet: SilenceWatch | null = null
   private idle: NodeJS.Timeout | undefined
   private crashes = 0
   private reopened: Record<Side, number> = { mic: 0, system: 0 }
@@ -49,7 +67,7 @@ export class ElectronSource implements AudioSource {
   private closing: Promise<void> = Promise.resolve()
   private awake: number | undefined
 
-  constructor(private order: () => CaptureOrder, private log: Logger) {}
+  constructor(private chosen: () => CaptureOrder, private log: Logger, private access?: SoundAccess) {}
 
   async open(on: Hearing, signal?: AbortSignal) {
     if (this.on) throw new AppError('capture_busy', 'The microphone is already in use by the app.')
@@ -73,6 +91,11 @@ export class ElectronSource implements AudioSource {
     } catch (e) { await this.close(); throw e } finally { signal?.removeEventListener('abort', cancel) }
     return { close: () => this.close() }
   }
+  private order(): CaptureOrder {
+    const order = this.chosen(), { access } = this
+    if (!access) return order
+    return { ...order, mac: { sure: access.computer() !== 'unknown', mic: access.mic() === 'denied' ? 'denied' : null, system: access.hearsComputer ? null : 'old' } }
+  }
   get result(): CaptureResult { return { ...this.faults, ...(this.echoes ? { echoes: true } : {}) } }
 
   async microphones(): Promise<Microphone[]> {
@@ -93,14 +116,28 @@ export class ElectronSource implements AudioSource {
       if (change !== null) this.fault('mic', change ? 'silent' : null)
       this.on?.frame({ side: 'mic', pcm: f.mic, atMs })
     }
-    if (f.system) this.on?.frame({ side: 'system', pcm: f.system, atMs })
+    if (f.system) {
+      const change = this.computerQuiet?.hear(f.system) ?? null
+      if (change !== null) this.fault('system', change ? 'silent' : null)
+      if (this.computerQuiet && !this.computerQuiet.silent) { this.computerQuiet = null; this.access?.setComputer('heard') }
+      this.on?.frame({ side: 'system', pcm: f.system, atMs })
+    }
   }
   fault(side: Side, fault: CaptureFault | null): void {
     // a side that is back gets its full time before it counts as quiet
     if (!fault) this.heardAt[side] = performance.now()
+    if (side === 'system' && !fault) this.allowed()
+    // the person took it back: the next start does not count on it
+    if (side === 'system' && fault === 'denied') this.access?.setComputer('unknown')
     if (this.faults[side] === fault) return
     this.faults[side] = fault
     this.on?.problem(side, fault && `${side}_${fault}`)
+  }
+  /** The computer's sound is open, so macOS will not ask about it again: from now on its echo can be taken out as well. */
+  private allowed(): void {
+    if (!this.on || !this.order().system || this.access?.computer() !== 'unknown') return
+    this.access.setComputer('open')
+    void this.change()
   }
   /** Nothing can be heard any more, and trying again did not help. */
   gaveUp(): void { this.on?.ended(`mic_${this.faults.mic ?? 'lost'}`) }
@@ -119,6 +156,8 @@ export class ElectronSource implements AudioSource {
   stuck(): void {
     const { on } = this, running = !!this.watch && this.recovering !== on
     if (on) this.log.error('the system does not answer')
+    // perhaps macOS asks again after all: the next start waits for that
+    if (on) this.access?.setComputer('unknown')
     this.drop(stuck())
     if (on && running) this.over(on, 'sound_stuck')
   }
@@ -139,6 +178,10 @@ export class ElectronSource implements AudioSource {
     const still = (): void => { if (this.on !== on) throw new AppError('capture_cancelled', 'Nobody is listening any more.') }
     clearTimeout(this.idle)
     this.silence = new SilenceWatch()
+    this.computerQuiet = this.access && this.access.computer() !== 'heard' ? new SilenceWatch(COMPUTER_QUIET_MS) : null
+    if (this.access?.mic() === 'unasked') { await this.question(this.access); still() }
+    const { mac, system } = this.order()
+    if (mac?.mic && (!system || mac.system)) throw new AppError(`mic_${mac.mic}`, 'macOS does not let the app hear anything.')
     await this.ask('ready', OPEN_MS)
     still()
     this.offsetMs = performance.now() - this.openedAt
@@ -151,6 +194,16 @@ export class ElectronSource implements AudioSource {
     this.fault('system', result.system)
     this.log.info('listening', result)
     return result
+  }
+  /** Asked before anything is opened, as a microphone that is not allowed may open and be silent. */
+  private question(access: SoundAccess): Promise<void> {
+    const life = this.life.signal
+    return new Promise<void>((done, fail) => {
+      const gone = (): void => { clearTimeout(timer); fail(life.reason ?? lost()) }
+      const timer = setTimeout(() => fail(new AppError('mic_asking', 'macOS is still asking about the microphone.')), QUESTION_MS)
+      life.addEventListener('abort', gone, { once: true })
+      access.askMic().then(() => done(), fail).finally(() => { clearTimeout(timer); life.removeEventListener('abort', gone) })
+    })
   }
   /** The devices are free when this returns. A window that cannot let go of them is ended, which frees them too. */
   private async close(): Promise<void> {
@@ -255,6 +308,12 @@ export class ElectronSource implements AudioSource {
       }
     } finally { if (this.recovering === on) { this.recovering = null; void this.change() } }
   }
+}
+
+/** What macOS says about the microphone, without asking the person. */
+export function micAccess(): 'granted' | 'denied' | 'unasked' {
+  const status = systemPreferences.getMediaAccessStatus('microphone')
+  return status === 'denied' || status === 'restricted' ? 'denied' : status === 'not-determined' ? 'unasked' : 'granted'
 }
 
 /** A session of its own: the only one that may reach the microphone and the computer's sound, and nothing else. The others get neither (`main/index.ts`). */

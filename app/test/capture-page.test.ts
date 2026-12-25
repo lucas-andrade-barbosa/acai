@@ -276,3 +276,86 @@ describe('the page that opens the devices', () => {
     expect([live.size, contexts]).toEqual([0, 0])
   })
 })
+
+describe('the page on a Mac', () => {
+  const mac = { sure: false, mic: null, system: null }
+  /** what the microphone was asked to do about the echo */
+  let echoes: unknown[]
+  beforeEach(() => {
+    echoes = []
+    const get = devices as unknown as { getUserMedia(o: { audio: { echoCancellation: unknown } }): Promise<unknown> }, open = get.getUserMedia
+    get.getUserMedia = (o) => { echoes.push(o.audio.echoCancellation); return open(o) }
+  })
+  const over = (): Track => { const t = new Track('audio'); t.stop(); return t }
+  const slow = (ms: number, tracks: () => Track[]) => { take = async (kind) => { if (kind === 'mic') return [new Track('audio')]; await new Promise((done) => setTimeout(done, ms)); return tracks() } }
+
+  it('goes on with the microphone while macOS asks about the computer', async () => {
+    slow(40_000, () => [new Track('audio'), new Track('video')])
+    expect(await pass(capture.open({ ...order, mac }), 5000)).toEqual({ mic: null, system: 'asking' })
+    expect(told).toContain('capture.fault:system:asking')
+    await vi.advanceTimersByTimeAsync(40_000)
+    expect(told.at(-1)).toBe('capture.fault:system:null')
+    expect(told).not.toContain('capture.stuck')
+    // the echo is hearing the computer too, so it waits for the same answer
+    expect(echoes).toEqual([true])
+    await pass(capture.change({ ...order, mac: { ...mac, sure: true } }))
+    expect(echoes).toEqual([true, 'all'])
+    expect([live.size, most]).toEqual([2, 1])
+    await capture.close()
+    expect(live.size).toBe(0)
+  })
+  it('knows a no by the sound that is over as it comes, and does not ask again', async () => {
+    take = async (kind) => kind === 'mic' ? [new Track('audio')] : [over()]
+    expect(await pass(capture.open({ ...order, mac }))).toEqual({ mic: null, system: 'denied' })
+    const before = asked
+    await vi.advanceTimersByTimeAsync(600_000)
+    expect(asked).toBe(before)
+    expect(told).not.toContain('capture.gaveUp')
+    expect(told.filter((x) => x.startsWith('capture.fault:system'))).toEqual(['capture.fault:system:denied'])
+  })
+  it('takes sound that ends as soon as it began for a no as well', async () => {
+    await pass(capture.open({ ...order, mac }), 200)
+    const system = [...live].at(-1)!
+    system.stop(); system.dispatchEvent(new Event('ended'))
+    const before = asked
+    await vi.advanceTimersByTimeAsync(600_000)
+    expect([told.at(-1), asked]).toEqual(['capture.fault:system:denied', before])
+  })
+  it('keeps the microphone when the question is never answered', async () => {
+    take = (kind) => kind === 'mic' ? Promise.resolve([new Track('audio')]) : new Promise(() => undefined)
+    await pass(capture.open({ ...order, mac }), 5000)
+    await vi.advanceTimersByTimeAsync(600_000)
+    expect(told).not.toContain('capture.stuck')
+    expect([told.at(-1), live.size]).toEqual(['capture.fault:system:stopped', 1])
+  })
+  it('does not open what macOS forbids or is too old for', async () => {
+    expect(await pass(capture.open({ ...order, mac: { ...mac, system: 'old' } }))).toEqual({ mic: null, system: 'old' })
+    expect(asked).toBe(1)
+    expect(await pass(capture.open({ ...order, mac: { ...mac, mic: 'denied' } }))).toEqual({ mic: 'denied', system: null })
+    expect(asked).toBe(2)
+    await vi.advanceTimersByTimeAsync(600_000)
+    expect([asked, told.includes('capture.gaveUp')]).toEqual([2, false])
+  })
+  it('ends when neither side can be heard any more', async () => {
+    slow(20_000, () => [over()])
+    expect(await pass(capture.open({ ...order, mac: { ...mac, mic: 'denied' } }), 5000)).toEqual({ mic: 'denied', system: 'asking' })
+    expect(told).not.toContain('capture.gaveUp')
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(told.at(-1)).toBe('capture.gaveUp')
+  })
+  it('opens the microphone without taking out the computer when macOS does not do both', async () => {
+    const plain = take
+    let first = true
+    take = async (kind) => { if (kind === 'mic' && first) { first = false; throw new DOMException('no', 'NotReadableError') } return plain(kind) }
+    expect(await pass(capture.open({ ...order, mac: { ...mac, sure: true } }))).toEqual({ mic: null, system: null, echoes: true })
+    expect(echoes).toEqual(['all', true])
+    expect(live.size).toBe(2)
+  })
+  it('still gives up a device that does not answer once the question is settled', async () => {
+    take = (kind) => kind === 'mic' ? Promise.resolve([new Track('audio')]) : new Promise(() => undefined)
+    const opened = expect(capture.open({ ...order, mac: { ...mac, sure: true } })).rejects.toThrow('no answer')
+    await vi.advanceTimersByTimeAsync(13_000)
+    await opened
+    expect(told).toContain('capture.stuck')
+  })
+})

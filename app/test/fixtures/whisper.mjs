@@ -5,7 +5,12 @@ const mode = process.env.ACAI_TEST_WHISPER ?? ''
 if (mode === 'no-gpu' && !process.argv.includes('-ng')) { console.error('vulkan: driver failed'); process.exit(3) }
 let asked = 0
 const gpu = !process.argv.includes('-ng')
-if (gpu) console.error('whisper_backend_init_gpu: using Vulkan0 backend')
+if (gpu && mode !== 'no-card') console.error('whisper_backend_init_gpu: using Vulkan0 backend')
+// as on a Mac, where a library that helps the processor is a backend too
+console.error('whisper_backend_init: using BLAS backend')
+if (mode === 'chatty') console.error('ggml_metal_library_compile_pipeline: compiled\n'.repeat(200))
+// the real server ends on request only once it has read what it is reading
+if (mode === 'deaf') process.on('SIGTERM', () => undefined)
 createServer((req, res) => {
   if (req.method !== 'POST') return res.end('ok')
   const parts = []

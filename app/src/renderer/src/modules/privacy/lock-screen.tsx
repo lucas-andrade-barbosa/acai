@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type Reac
 import { createPortal } from 'react-dom'
 import { Lock, Minus, X } from 'lucide-react'
 import { useT } from '../../core/i18n'
+import { isMac } from '../../core/platform'
 import { windowAction } from '../../core/window'
 import { Button, cx, Input } from '../../ui'
 import { EraseForm } from './erase'
@@ -19,8 +20,10 @@ function guard(e: KeyboardEvent): void {
     const stops = [...cover.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')]
     const at = stops.indexOf(document.activeElement as HTMLElement)
     stops[at < 0 ? 0 : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus()
-  } else if ((e.ctrlKey || e.metaKey) && !e.getModifierState('AltGraph') && !EDITING.has(e.key.toLowerCase())) e.preventDefault()
+  } else if ((e.ctrlKey || e.metaKey) && !e.getModifierState('AltGraph') && !EDITING.has(e.key.toLowerCase()) && !forWindow(e)) e.preventDefault()
 }
+/** ⌘H, ⌘M and ⌃⌘F hide, minimise and enlarge the window on a Mac, and go on doing so while it is locked. */
+const forWindow = (e: KeyboardEvent): boolean => isMac() && e.metaKey && (e.code === 'KeyH' || e.code === 'KeyM' || (e.ctrlKey && e.code === 'KeyF'))
 for (const type of ['keydown', 'keypress', 'keyup'] as const) window.addEventListener(type, guard, true)
 
 /** A layer of its own on the page. Everything else, open dialogs and menus included, is made inert. */
@@ -99,8 +102,8 @@ function Screen({ ready, waitMs }: { ready: boolean; waitMs: number }) {
   const [forgot, setForgot] = useState(false)
   return (
     <div role="dialog" aria-modal="true" aria-label={t('privacy.screen.title')} className="no-drag fixed inset-0 z-[100] flex flex-col bg-bg text-ink">
-      <div className="drag flex h-11 shrink-0 justify-end">
-        {([['minimize', Minus], ['close', X]] as const).map(([action, Icon]) => <button key={action} type="button" aria-label={t(`window.${action}`)} onClick={() => windowAction(action)} className={cx('flex h-11 w-11 items-center justify-center text-ink-2 hover:bg-fill hover:text-ink', action === 'close' && 'hover:!bg-rec hover:!text-white')}><Icon size={15} aria-hidden /></button>)}
+      <div className="drag title-bar flex shrink-0 justify-end">
+        {!isMac() && ([['minimize', Minus], ['close', X]] as const).map(([action, Icon]) => <button key={action} type="button" aria-label={t(`window.${action}`)} onClick={() => windowAction(action)} className={cx('flex h-11 w-11 items-center justify-center text-ink-2 hover:bg-fill hover:text-ink', action === 'close' && 'hover:!bg-rec hover:!text-white')}><Icon size={15} aria-hidden /></button>)}
       </div>
       {ready && (
         <div className="flex min-h-0 flex-1 overflow-y-auto">

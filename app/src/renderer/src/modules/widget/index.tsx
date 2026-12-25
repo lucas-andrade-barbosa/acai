@@ -90,7 +90,9 @@ function WidgetSettings() {
     <Section title={t('widget.page')} description={t('widget.about')}>
       <Toggle name="widget.enabled" label="widget.enabled" />
       <Row label={t('widget.size')} hint={t(`widget.size.${look ?? 'icon'}.hint`)}><Select label={t('widget.size')} value={look ?? 'icon'} onChange={setLook} options={[{ value: 'icon', label: t('widget.size.icon') }, { value: 'bar', label: t('widget.size.bar') }]} /></Row>
-      <Toggle name="widget.hideFromSharing" label="widget.hideFromSharing" hint="widget.hideFromSharing.hint" />
+      {window.acai.platform === 'linux'
+        ? <Row label={t('widget.hideFromSharing')} hint={t('widget.hideFromSharing.hint')} />
+        : <Toggle name="widget.hideFromSharing" label="widget.hideFromSharing" hint="widget.hideFromSharing.hint" />}
       <Row label={t('widget.try')} hint={t(look === 'bar' ? 'widget.try.hint' : 'widget.try.icon')}><Button size="sm" onClick={() => void widget.preview().catch(toastError)}>{t('widget.show')}</Button></Row>
     </Section>
   )

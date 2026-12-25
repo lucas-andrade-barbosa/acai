@@ -1,0 +1,31 @@
+/** What dictation needs from macOS, and what it says when that is missing. */
+export const macStrings = {
+  'pt-BR': {
+    'dictation.say.copied_not_allowed': 'O macOS não deixa o Açaí digitar neste programa. O texto está copiado: pressione {keys:Ctrl+V}. Para liberar, abra o Açaí em Configurações > Ditado.',
+    'dictation.say.copied_no_automation': 'Falta liberar o Açaí em Automação. O texto está copiado: pressione {keys:Ctrl+V}. Para liberar, abra o Açaí em Configurações > Ditado.',
+    'dictation.say.copied_asking': 'O macOS perguntou se o Açaí pode controlar o System Events. Permita, para colar sozinho. O texto está copiado: pressione {keys:Ctrl+V}.',
+    'dictation.say.pasted_unsure': 'Não deu para saber se o macOS deixou colar. Se o texto não apareceu, pressione {keys:Ctrl+V}: ele continua copiado.',
+    'dictation.say.microphone_asking': 'O macOS perguntou se o Açaí pode usar o microfone. Responda e dite de novo.',
+    'dictation.mac.allow': 'Abrir Ajustes', 'dictation.mac.allowed': 'Liberado', 'dictation.mac.asks': 'Pergunta no primeiro uso',
+    'dictation.mac.mic': 'Microfone', 'dictation.mac.mic.hint': 'Para ouvir o que você dita. Sem ele, abra Ajustes do Sistema > Privacidade e Segurança > Microfone, ligue o Açaí e abra o aplicativo de novo.',
+    'dictation.mac.control': 'Colar em outros programas', 'dictation.mac.copies': 'Enquanto não estiver liberado, o texto fica copiado para você colar com {keys:Ctrl+V}.',
+    'dictation.mac.control.accessibility': 'Abra Ajustes do Sistema > Privacidade e Segurança > Acessibilidade e ligue o Açaí.',
+    'dictation.mac.control.other': 'Abra Ajustes do Sistema > Privacidade e Segurança, procure a página dos aplicativos que podem controlar o computador e ligue o Açaí.',
+    'dictation.mac.control.override': 'Abra Ajustes do Sistema > Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps e libere o Açaí para todos os aplicativos, ou para aqueles em que você dita.',
+    'dictation.mac.automation': 'Automação', 'dictation.mac.automation.hint': 'O macOS não deixou o Açaí enviar o comando de colar. Abra Ajustes do Sistema > Privacidade e Segurança > Automação e ligue System Events no Açaí.',
+  },
+  en: {
+    'dictation.say.copied_not_allowed': 'macOS does not let Açaí type into this program. The text is copied: press {keys:Ctrl+V}. To allow it, open Açaí in Settings > Dictation.',
+    'dictation.say.copied_no_automation': 'Açaí is not allowed under Automation. The text is copied: press {keys:Ctrl+V}. To allow it, open Açaí in Settings > Dictation.',
+    'dictation.say.copied_asking': 'macOS asked whether Açaí may control System Events. Allow it, so that text is pasted for you. The text is copied: press {keys:Ctrl+V}.',
+    'dictation.say.pasted_unsure': 'There was no way to tell whether macOS allowed the paste. If the text did not appear, press {keys:Ctrl+V}: it is still copied.',
+    'dictation.say.microphone_asking': 'macOS asked whether Açaí may use the microphone. Answer it and dictate again.',
+    'dictation.mac.allow': 'Open Settings', 'dictation.mac.allowed': 'Allowed', 'dictation.mac.asks': 'Asks on first use',
+    'dictation.mac.mic': 'Microphone', 'dictation.mac.mic.hint': 'To hear what you dictate. Without it, open System Settings > Privacy & Security > Microphone, turn Açaí on and open the app again.',
+    'dictation.mac.control': 'Paste into other programs', 'dictation.mac.copies': 'Until it is allowed, the text stays copied for you to paste with {keys:Ctrl+V}.',
+    'dictation.mac.control.accessibility': 'Open System Settings > Privacy & Security > Accessibility and turn Açaí on.',
+    'dictation.mac.control.other': 'Open System Settings > Privacy & Security, look for the page of apps that may control the computer and turn Açaí on.',
+    'dictation.mac.control.override': 'Open System Settings > Privacy & Security > System & App Protection Override and allow Açaí for all apps, or for those you dictate into.',
+    'dictation.mac.automation': 'Automation', 'dictation.mac.automation.hint': 'macOS did not let Açaí send the paste command. Open System Settings > Privacy & Security > Automation and turn System Events on for Açaí.',
+  },
+}

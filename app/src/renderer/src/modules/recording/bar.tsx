@@ -12,7 +12,14 @@ import { SlowModel } from '../transcribe/settings'
 import { StopLinkButton, StopLinkDeaf, useCopyNotice } from '../stoplink/bar'
 import { go, useRouter } from '../../core/router'
 import { Button, cx, IconButton, Spinner, toastError } from '../../ui'
-import { copyText, isWait, order, problemText, recording, startRecording, useRecording } from './live'
+import { copyText, isWait, order, problemText, recording, settingsFor, startRecording, useRecording } from './live'
+
+/** Beside a problem that the person puts right in the settings of the system. */
+function OpenSettings({ code }: { code: string }) {
+  const { t } = useT()
+  const open = settingsFor(code)
+  return open && <Button size="sm" className="shrink-0" onClick={open}>{t('audio.mac.open')}</Button>
+}
 
 /** Two small columns of bars: the person's voice and the computer's sound. */
 export function Meter() {
@@ -49,7 +56,7 @@ export function RecordingBar({ note }: { note: NoteDetail }) {
     return (
       // seen also under a panel that covers the note
       <div data-stays className="flex flex-col items-center gap-2">
-        {s.problem && <p role={isWait(s.problem.code) ? 'status' : 'alert'} className="flex max-w-md items-center gap-2 rounded-xl border border-line bg-elevated px-3 py-2 text-[12px] shadow-pop">{isWait(s.problem.code) ? <Download size={14} className="shrink-0 text-ink-2" aria-hidden /> : <TriangleAlert size={14} className="shrink-0 text-warning" aria-hidden />}{problemText(s.problem.code)}</p>}
+        {s.problem && <p role={isWait(s.problem.code) ? 'status' : 'alert'} className="flex max-w-md items-center gap-2 rounded-xl border border-line bg-elevated px-3 py-2 text-[12px] shadow-pop">{isWait(s.problem.code) ? <Download size={14} className="shrink-0 text-ink-2" aria-hidden /> : <TriangleAlert size={14} className="shrink-0 text-warning" aria-hidden />}{problemText(s.problem.code)}<OpenSettings code={s.problem.code} /></p>}
         {(s.tell === note.id || (amiss && amiss !== seen)) && (!s.problem || isWait(s.problem.code)) && (
           <div role="note" className="flex max-w-md flex-col gap-1 rounded-xl border border-line bg-elevated py-1.5 pr-1.5 pl-3 text-[12px] shadow-pop">
             <div className="flex items-center gap-2">

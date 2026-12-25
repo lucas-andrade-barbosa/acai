@@ -3,9 +3,11 @@ import { defineContract, method, noInput } from '../contract'
 
 /** The programs whose calls are noticed, as people know them. */
 export const CALL_APPS = ['Zoom', 'Microsoft Teams', 'Slack', 'Discord', 'Webex', 'WhatsApp', 'Telegram', 'Skype', 'Signal', 'GoTo', 'RingCentral', 'Chrome', 'Edge', 'Firefox', 'Brave', 'Opera', 'Vivaldi', 'Arc'] as const
-export type CallApp = (typeof CALL_APPS)[number]
+/** and those that only a Mac has */
+export const MAC_CALL_APPS = [...CALL_APPS, 'Safari', 'FaceTime'] as const
+export type CallApp = (typeof MAC_CALL_APPS)[number]
 /** A call in one of these may be on any site. */
-export const BROWSERS: readonly string[] = ['Chrome', 'Edge', 'Firefox', 'Brave', 'Opera', 'Vivaldi', 'Arc'] satisfies CallApp[]
+export const BROWSERS: readonly string[] = ['Chrome', 'Edge', 'Firefox', 'Brave', 'Opera', 'Vivaldi', 'Arc', 'Safari'] satisfies CallApp[]
 /** The meeting of the calendar that a call is of, as far as the time and the link in the event tell. */
 export interface CallMeeting { service: 'Google Meet' | 'Microsoft Teams' | 'Zoom'; /** empty while the app is locked */ title: string }
 
@@ -35,12 +37,12 @@ export type CardButton = (typeof CARD_BUTTONS)[number]
 
 /** Calls in other programs, noticed because they use the microphone. */
 export const callsContract = defineContract('calls', {
-  /** `blind`: Windows does not say which programs use the microphone, so calls are not noticed */
-  state: method(noInput).returns<{ question: CallQuestion | null; blind: boolean }>(),
+  /** `blind`: the system does not say which programs use the microphone, so calls are not noticed; `never`: this one cannot, as it is too old */
+  state: method(noInput).returns<{ question: CallQuestion | null; blind: boolean; never?: true }>(),
   /** an answer to a question that is no longer open does nothing */
   answer: method(z.object({ kind: z.enum(['record', 'mine', 'over', 'silent', 'still']), app: z.string(), yes: z.boolean() })).returns<void>(),
   /** no more questions about calls in this program, until it is taken out of the setting `calls.silenced` */
-  silence: method(z.object({ app: z.enum(CALL_APPS) })).returns<void>(),
+  silence: method(z.object({ app: z.enum(MAC_CALL_APPS) })).returns<void>(),
   /** what the small window shows; null when it is about to close */
   card: method(noInput).returns<CallCardView | null>(),
   /** the small window is drawn and this tall; it is shown only now */

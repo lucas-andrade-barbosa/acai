@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, launch, left, newProfile, removeProfile, test } from './app'
+import { CARET, REPLACE, expect, launch, left, mac, newProfile, removeProfile, test } from './app'
 
 const start = async (page: Page, title = 'Semanal') => {
   await page.getByRole('button', { name: 'Nova nota' }).click()
@@ -30,9 +30,9 @@ test('writes with Markdown shortcuts, tasks and undo', async ({ page }) => {
   await text.getByRole('checkbox', { name: /ligar para a Ana/ }).check()
   await expect(text.locator('strong')).toHaveText('prazo')
   await text.click()
-  await page.keyboard.press('Control+End')
+  await page.keyboard.press(CARET.textEnd)
   await page.keyboard.type(' APAGAR')
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text).not.toContainText('APAGAR')
   await page.getByRole('button', { name: 'Início' }).click()
   await page.getByRole('button', { name: /Semanal/ }).click()
@@ -100,7 +100,7 @@ test('follows links into the app with a plain click', async ({ page }) => {
 test('formats a selection and adds a link', async ({ page }) => {
   const text = await start(page)
   await page.keyboard.type('Ver proposta')
-  await page.keyboard.press('Control+Shift+ArrowLeft')
+  await page.keyboard.press(CARET.selectWordLeft)
   const bar = page.getByRole('toolbar', { name: 'Formatação' })
   await bar.getByRole('button', { name: /Negrito/ }).click()
   await expect(text.locator('strong')).toHaveText('proposta')
@@ -112,7 +112,7 @@ test('formats a selection and adds a link', async ({ page }) => {
 test('finds text ignoring accents', async ({ page }) => {
   await start(page)
   await page.keyboard.type('Reunião de orçamento. Outra reuniao.')
-  await page.keyboard.press('Control+f')
+  await page.keyboard.press('ControlOrMeta+f')
   await page.getByLabel('Buscar na nota').fill('REUNIAO')
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1/2')
   await page.keyboard.press('Enter')
@@ -123,11 +123,11 @@ test('finds text ignoring accents', async ({ page }) => {
 test('replaces one match, then all of them, and undoes each step', async ({ page }) => {
   const text = await start(page), bar = page.getByRole('search'), status = bar.getByRole('status')
   await page.keyboard.type('Ana ligou. ana volta. ANA assina. Ana.')
-  await page.keyboard.press('Control+h')
+  await page.keyboard.press(REPLACE)
   await expect(page.getByLabel('Buscar na nota')).toBeFocused()
   await page.keyboard.type('ana')
   await expect(status).toHaveText('1/4')
-  await page.keyboard.press('Control+h')
+  await page.keyboard.press(REPLACE)
   await expect(page.getByLabel('Substituir por')).toBeFocused()
   // the new text has the old one in it: it is not found again as the next
   await page.keyboard.type('Mariana'); await page.keyboard.press('Enter')
@@ -148,15 +148,15 @@ test('replaces one match, then all of them, and undoes each step', async ({ page
   await page.keyboard.press('Escape')
   await expect(bar).toHaveCount(0)
   await expect(text).toBeFocused()
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text).toHaveText('Mariana ligou. ana volta. ANA assina. Ana.')
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text).toHaveText('Ana ligou. ana volta. ANA assina. Ana.')
 })
 test('stops after the last match, and takes replacements back from the find bar', async ({ page }) => {
   const text = await start(page), bar = page.getByRole('search'), status = bar.getByRole('status'), find = page.getByLabel('Buscar na nota'), other = page.getByLabel('Substituir por')
   await page.keyboard.type('Ana, ana e Ana')
-  await page.keyboard.press('Control+h'); await page.keyboard.type('ana')
+  await page.keyboard.press(REPLACE); await page.keyboard.type('ana')
   // the first is passed over
   await page.keyboard.press('Enter')
   await expect(status).toHaveText('2/3')
@@ -168,22 +168,22 @@ test('stops after the last match, and takes replacements back from the find bar'
   await page.keyboard.press('Enter')
   await expect(text).toHaveText('Ana, Mariana e Mariana')
   // back one at a time, to the words that are back, and forward again
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text).toHaveText('Ana, Mariana e Ana')
   await expect(status).toHaveText('3/3')
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text).toHaveText('Ana, ana e Ana')
   await expect(status).toHaveText('2/3')
-  await page.keyboard.press('Control+y')
+  await page.keyboard.press('ControlOrMeta+y')
   await expect(text).toHaveText('Ana, Mariana e Ana')
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   // with nothing of the bar left to take back, the key is the field's again
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text).toHaveText('Ana, ana e Ana')
   await other.fill('Bia')
   await bar.getByRole('button', { name: 'Substituir todos' }).click()
   await expect(find).toBeFocused()
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text).toHaveText('Ana, ana e Ana')
   await expect(find).toHaveValue('ana')
   await expect(status).toHaveText('1/3')
@@ -191,7 +191,7 @@ test('stops after the last match, and takes replacements back from the find bar'
 test('shows Replace again as soon as the text can be written in', async ({ page }) => {
   await start(page)
   await page.keyboard.type('Ana')
-  await page.keyboard.press('Control+h')
+  await page.keyboard.press(REPLACE)
   const other = page.getByLabel('Substituir por'), [note] = await invoke<{ id: string }[]>(page, 'notes.list', {})
   await expect(other).toBeVisible()
   await invoke(page, 'notes.trash', { ids: [note!.id] })
@@ -206,7 +206,7 @@ test('replaces thousands of matches in a long note without keeping the person wa
   await page.getByRole('button', { name: /Longa/ }).first().click()
   const text = page.getByRole('textbox', { name: 'Minhas notas' })
   await expect(text.locator('p')).toHaveCount(2500)
-  await page.keyboard.press('Control+h')
+  await page.keyboard.press(REPLACE)
   await page.getByLabel('Buscar na nota').fill('frete')
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1/5000')
   await page.getByLabel('Substituir por').fill('envio')
@@ -214,7 +214,7 @@ test('replaces thousands of matches in a long note without keeping the person wa
   await expect(page.getByRole('search').getByRole('status')).toHaveText('5000 trocas feitas')
   await expect(text).not.toContainText('frete')
   await page.keyboard.press('Escape')
-  const undone = await text.evaluate((el) => { const t = performance.now(); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', ctrlKey: true, bubbles: true, cancelable: true })); return performance.now() - t })
+  const undone = await text.evaluate((el, mac) => { const t = performance.now(); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', ctrlKey: !mac, metaKey: mac, bubbles: true, cancelable: true })); return performance.now() - t }, mac)
   await expect(text.locator('p').last()).toHaveText('Linha 2499 com frete e outro frete no fim')
   console.log(`5000 matches: replaced in ${Math.round(took)} ms, undone in ${Math.round(undone)} ms`)
   expect(Math.max(took, undone)).toBeLessThan(1500)
@@ -222,7 +222,7 @@ test('replaces thousands of matches in a long note without keeping the person wa
 test('highlights text by key, by button and by typing the signs, and it stays', async ({ page }) => {
   const text = await start(page)
   await page.keyboard.type('Prazo sexta')
-  await page.keyboard.press('Control+Shift+ArrowLeft'); await page.keyboard.press('Control+Shift+h')
+  await page.keyboard.press(CARET.selectWordLeft); await page.keyboard.press('ControlOrMeta+Shift+h')
   await expect(text.locator('mark')).toHaveText('sexta')
   const button = page.getByRole('toolbar', { name: 'Formatação' }).getByRole('button', { name: /Destaque/ })
   await expect(button).toHaveAttribute('aria-pressed', 'true')
@@ -265,9 +265,9 @@ test('changes the size of an image by keyboard and by dragging', async ({ page }
   await expect.poll(wide).toEqual([300, 150])
   await expect(image).toHaveAttribute('width', '300')
   await image.click()
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect.poll(wide).toEqual([200, 100])
-  await page.keyboard.press('Control+y')
+  await page.keyboard.press('ControlOrMeta+y')
   await expect.poll(wide).toEqual([300, 150])
   // and back to its own size
   await sizes.getByRole('button', { name: '100%' }).click()
@@ -324,6 +324,8 @@ test('keeps a pasted image with the note', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'grafico.png' })).toHaveCount(0)
   await image.click()
+  // the browser finishes with the click only at its next frames, and no person presses a key before that
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: 'grafico.png' })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -373,7 +375,7 @@ test('leaves the caret in its line when lines above and below it change elsewher
   const text = await start(page)
   await page.keyboard.type('um\ndois\ntrês')
   await page.keyboard.press('ArrowUp')
-  await page.keyboard.press('Home')
+  await page.keyboard.press(CARET.lineStart)
   await page.waitForTimeout(800)
   const id = await newest(page)
   const line = (t: string) => ({ type: 'paragraph', content: [{ type: 'text', text: t }] })
@@ -381,7 +383,7 @@ test('leaves the caret in its line when lines above and below it change elsewher
   await expect(text).toContainText('três deles')
   await page.keyboard.type('meu ')
   await expect(text.locator('p')).toHaveText(['zero', 'um deles', 'meu dois', 'três deles'])
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text.locator('p')).toHaveText(['zero', 'um deles', 'dois', 'três deles'])
 })
 test('copies text without links into the app, and keeps them when pasted back', async ({ page }) => {
@@ -392,7 +394,7 @@ test('copies text without links into the app, and keeps them when pasted back', 
   await page.getByRole('button', { name: /Com ligações/ }).click()
   const text = page.getByRole('textbox', { name: 'Minhas notas' })
   await text.getByText('Decidido').click()
-  await page.keyboard.press('Control+a')
+  await page.keyboard.press('ControlOrMeta+a')
   // a copy of its own, never the real clipboard
   const html = await text.evaluate((el) => {
     const data = new DataTransfer()
@@ -421,7 +423,7 @@ test('undo takes back what was typed here, not what changed elsewhere', async ({
   await invoke(page, 'notes.setUserDoc', { id, doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'de fora' }] }, { type: 'paragraph', content: [{ type: 'text', text: 'meu texto' }] }] } })
   await expect(text).toHaveText('de forameu texto')
   await page.keyboard.type('!')
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Control+z')
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ControlOrMeta+z')
   await expect(text).toHaveText('de fora')
   await expect.poll(async () => (await invoke<{ userText: string }>(page, 'notes.get', { id })).userText.trim()).toBe('de fora')
 })
@@ -432,10 +434,10 @@ test('undo leaves a word someone else wrote in the middle of a sentence typed he
   const id = await newest(page)
   await invoke(page, 'notes.setUserDoc', { id, doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'bom LINDO dia' }] }] } })
   await expect(text).toHaveText('bom LINDO dia')
-  for (let i = 0; i < 4; i++) await page.keyboard.press('Control+z')
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ControlOrMeta+z')
   await expect(text).toHaveText('LINDO')
   await expect.poll(async () => (await invoke<{ userText: string }>(page, 'notes.get', { id })).userText.trim()).toBe('LINDO')
-  for (let i = 0; i < 4; i++) await page.keyboard.press('Control+y')
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ControlOrMeta+y')
   await expect(text).toHaveText('bom LINDO dia')
 })
 test('keeps the tick made elsewhere and the words typed in the same task, and words typed in a line deleted elsewhere', async ({ page, electronApp }) => {
@@ -447,10 +449,10 @@ test('keeps the tick made elsewhere and the words typed in the same task, and wo
   const text = page.getByRole('textbox', { name: 'Minhas notas' })
   await breakSaving(electronApp, true)
   await text.getByText('ligar', { exact: true }).click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(CARET.lineEnd)
   await page.keyboard.type(' para a Ana')
   await text.getByText('some aqui').click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(CARET.lineEnd)
   await page.keyboard.type(' NOVO')
   await invoke(page, 'notes.setUserDoc', { id: note.id, origin: 'elsewhere', doc: { type: 'doc', content: [task(true), line('fim')] } })
   await expect(text.getByRole('checkbox', { name: /ligar para a Ana/ })).toBeChecked()
@@ -476,8 +478,8 @@ test('two windows writing in the same note at once keep every letter', async ({ 
   const other = await opened
   const mine = page.getByRole('textbox', { name: 'Minhas notas' }), theirs = other.getByRole('textbox', { name: 'Minhas notas' })
   await expect(theirs).toHaveText('começofim')
-  await mine.locator('p').first().click(); await page.keyboard.press('End')
-  await theirs.locator('p').nth(1).click(); await other.keyboard.press('End')
+  await mine.locator('p').first().click(); await page.keyboard.press(CARET.lineEnd)
+  await theirs.locator('p').nth(1).click(); await other.keyboard.press(CARET.lineEnd)
   const a = ' abcdefghijklmnopqrstuvwxyz'.repeat(2), b = ' 0123456789 0123456789 0123456789'
   await Promise.all([page.keyboard.type(a, { delay: 35 }), other.keyboard.type(b, { delay: 50 })])
   const all = `começo${a}\nfim${b}`
@@ -569,7 +571,7 @@ test('text that could not be saved is still there on coming back, and later word
   await expect(text).toHaveText('primeiro')
   await expect(page.getByRole('alert')).toBeVisible()
   await text.click()
-  await page.keyboard.press('Control+End')
+  await page.keyboard.press(CARET.textEnd)
   await page.keyboard.type(' e depois')
   await breakSaving(electronApp, false)
   await expect(page.getByRole('alert')).toHaveCount(0)
@@ -614,11 +616,13 @@ test('quitting does not leave without the text of a page that hangs', async () =
 const closeToTray = (page: Page, value: boolean) => invoke(page, 'app.setSetting', { key: 'desktop.closeToTray', value })
 const WAYS = ['quitting', 'closing the window', 'closing to the tray and quitting'] as const
 const leave = async (app: ElectronApplication, page: Page, way: typeof WAYS[number]) => {
-  const close = page.getByRole('button', { name: 'Fechar', exact: true })
-  if (way === 'closing the window') await close.click()
+  const button = page.getByRole('button', { name: 'Fechar', exact: true })
+  // on a Mac the button belongs to the system, out of the page's reach
+  const close = async () => mac ? (await app.browserWindow(page)).evaluate((w) => { setTimeout(() => w.close(), 0) }) : button.click()
+  if (way === 'closing the window') await close()
   if (way === 'closing to the tray and quitting') {
     // a page may hang for seconds just after it is hidden and never confirm the click, so the app says whether it worked
-    void close.click().catch(() => {})
+    void close().catch(() => {})
     await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().some((w) => w.isVisible()))).toBe(false)
   }
   if (way !== 'closing the window') await app.evaluate(({ app }) => { setImmediate(() => app.quit()) })
@@ -653,9 +657,17 @@ test('closing to the tray stores the last words even when the page sleeps from t
   await expect.poll(stored).toContain('até o fim')
   await page.keyboard.type('!')
   // the page does nothing more from the press on, neither its timers nor what it is told
-  await page.getByRole('button', { name: 'Fechar', exact: true }).evaluate((button: HTMLElement) => {
-    setTimeout(() => { button.click(); const end = Date.now() + 8000; while (Date.now() < end); }, 0)
-  })
+  if (mac) {
+    // the system's button: the app tells the page to store as the window goes, and the page sleeps right after being told
+    await (await electronApp.browserWindow(page)).evaluate((w) => {
+      w.close()
+      void w.webContents.executeJavaScript('setTimeout(() => { const end = Date.now() + 8000; while (Date.now() < end); }, 0)')
+    })
+  } else {
+    await page.getByRole('button', { name: 'Fechar', exact: true }).evaluate((button: HTMLElement) => {
+      setTimeout(() => { button.click(); const end = Date.now() + 8000; while (Date.now() < end); }, 0)
+    })
+  }
   await expect.poll(() => electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().some((w) => w.isVisible()))).toBe(false)
   await expect.poll(stored, { timeout: 4000 }).toContain('até o fim!')
 })
@@ -698,7 +710,7 @@ test('mentions people by keyboard and by mouse, and follows them', async ({ page
   await page.keyboard.type('contato@exemplo.test e a @ hora')
   await page.waitForTimeout(300)
   await expect(list).toHaveCount(0)
-  await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace')
+  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.press('Backspace')
 
   await page.keyboard.type('Falar com @')
   await expect(options).toHaveCount(4)
@@ -743,19 +755,19 @@ test('mentions people by keyboard and by mouse, and follows them', async ({ page
   // Backspace takes the whole name, and undo brings it back
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Backspace')
   await expect(text).toHaveText('Falar com Ana Lima e ().')
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text.getByRole('link', { name: 'caio.reis' })).toBeVisible()
 
   // a new name reaches the open note, and undoing past it does not bring the old one back
-  await page.keyboard.press('End'); await page.keyboard.type(' Até logo.')
+  await page.keyboard.press(CARET.lineEnd); await page.keyboard.type(' Até logo.')
   await invoke(page, 'people.save', { id: ana!.id, name: 'Ana Souza' })
   await expect(text).toHaveText('Falar com Ana Souza e (caio.reis). Até logo.')
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(text).not.toContainText('Até logo')
   await expect(text.getByRole('link', { name: 'Ana Souza' })).toBeVisible()
 
   // copied and pasted it is still a mention; outside it is only the name
-  await page.keyboard.press('Control+a')
+  await page.keyboard.press('ControlOrMeta+a')
   const copied = await text.evaluate((el) => {
     const data = new DataTransfer()
     el.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, bubbles: true, cancelable: true }))
@@ -763,7 +775,7 @@ test('mentions people by keyboard and by mouse, and follows them', async ({ page
   })
   expect(copied.text).toBe('Falar com Ana Souza e (caio.reis).')
   expect(copied.html).not.toMatch(/acai:|person/)
-  await page.keyboard.press('End'); await page.keyboard.press('Enter')
+  await page.keyboard.press(CARET.lineEnd); await page.keyboard.press('Enter')
   await text.evaluate((el, html) => {
     const data = new DataTransfer()
     data.setData('text/html', html)
@@ -780,7 +792,7 @@ test('mentions people by keyboard and by mouse, and follows them', async ({ page
     await text.click({ position: { x: 5, y: 5 } })
     // the click places the caret a moment later
     await expect.poll(() => page.evaluate(() => getSelection()?.anchorNode?.textContent)).toBe('Falar com ')
-    await page.keyboard.press('Home')
+    await page.keyboard.press(CARET.lineStart)
     for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight')
     await expect(bar).toBeVisible()
   }
@@ -831,16 +843,16 @@ test('two brackets that are only text stay text', async ({ page }) => {
   await expect(text).toHaveAttribute('aria-activedescendant', /./)
   await page.keyboard.press('Escape')
   await expect(text).not.toHaveAttribute('aria-activedescendant')
-  await page.keyboard.press('ArrowUp'); await page.keyboard.press('End'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('End')
+  await page.keyboard.press('ArrowUp'); await page.keyboard.press(CARET.lineEnd); await page.keyboard.press('ArrowDown'); await page.keyboard.press(CARET.lineEnd)
   await page.keyboard.type('a')
   await page.waitForTimeout(400)
   await expect(list).toHaveCount(0)
   await page.keyboard.press('Enter')
   // inline code
-  await page.keyboard.press('Control+e'); await page.keyboard.type('a[[orc')
+  await page.keyboard.press('ControlOrMeta+e'); await page.keyboard.type('a[[orc')
   await page.waitForTimeout(400)
   await expect(list).toHaveCount(0)
-  await page.keyboard.press('Control+e'); await page.keyboard.press('Enter')
+  await page.keyboard.press('ControlOrMeta+e'); await page.keyboard.press('Enter')
   // and a title that is only an emoji can be found
   await page.keyboard.type('[[🎉')
   await expect(list.getByRole('option')).toHaveCount(1)
@@ -963,7 +975,7 @@ test('links to another note by keyboard, and only its words leave with a copy', 
   await page.keyboard.type(' e mais')
   await expect(list).toHaveCount(0)
 
-  await page.keyboard.press('Control+a')
+  await page.keyboard.press('ControlOrMeta+a')
   const copied = await text.evaluate((el) => {
     const data = new DataTransfer()
     el.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, bubbles: true, cancelable: true }))
@@ -973,7 +985,7 @@ test('links to another note by keyboard, and only its words leave with a copy', 
   expect(copied.html).toContain('Orçamento da obra')
   expect(copied.html).not.toMatch(/acai:/i)
   // pasted back in the app, the links are links again
-  await page.keyboard.press('Control+End'); await page.keyboard.press('Enter')
+  await page.keyboard.press(CARET.textEnd); await page.keyboard.press('Enter')
   await text.evaluate((el, c) => {
     const data = new DataTransfer()
     data.setData('text/html', c.html); data.setData('text/plain', c.text)

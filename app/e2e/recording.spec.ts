@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { _electron, type ElectronApplication, type Locator, type Page } from '@playwright/test'
-import { expect, test } from './app'
+import { expect, keys, mac, test } from './app'
 
 const bar = (page: Page) => page.getByRole('group', { name: 'Gravação' })
 const log = (page: Page) => page.getByRole('log', { name: 'Transcrição' })
@@ -74,7 +74,7 @@ test('after the end, the note says that words are still being written, or that n
 test('the smallest window says that a recording goes on, and leads to it', async ({ page }) => {
   await record(page)
   await page.setViewportSize({ width: 420, height: 480 })
-  const side = page.getByRole('button', { name: 'Barra lateral (Ctrl+S)' }), status = page.getByRole('button', { name: /^Gravando\. / })
+  const side = page.getByRole('button', { name: `Barra lateral (${keys('Ctrl+S')})` }), status = page.getByRole('button', { name: /^Gravando\. / })
   await expect(status).toHaveCount(0)
   await side.click()
   await expect(side).toBeFocused()
@@ -216,7 +216,7 @@ test('searches, copies, goes to a time and deletes lines', async ({ page, electr
   await page.getByRole('button', { name: 'Encerrar' }).click()
   await expect(page.getByRole('button', { name: 'Continuar gravação' })).toBeVisible()
 
-  await log(page).press('Control+f')
+  await log(page).press('ControlOrMeta+f')
   await page.getByRole('textbox', { name: 'Buscar na transcrição' }).fill('REVIS')
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1 de 2')
   await page.keyboard.press('Enter')
@@ -437,7 +437,8 @@ test('closing the window keeps recording, and the tray brings it back or stops i
   await expect.poll(visible, { timeout: 30_000 }).toBe(true)
   // once in a few hundred times the page sleeps from the moment its window is hidden until it is seen again: Playwright would wait
   // for it after a click, so the button is pressed by the page a moment later, and what is hidden is asked of the app itself
-  const close = () => page.getByRole('button', { name: 'Fechar', exact: true }).first().evaluate((button: HTMLElement) => { setTimeout(() => button.click(), 0) })
+  // on a Mac the button belongs to the system, out of the page's reach
+  const close = () => mac ? main.evaluate((w) => { setTimeout(() => w.close(), 0) }) : page.getByRole('button', { name: 'Fechar', exact: true }).first().evaluate((button: HTMLElement) => { setTimeout(() => button.click(), 0) })
   await close()
   await expect.poll(visible).toBe(false)
   // hidden, it still writes down what is said

@@ -1,24 +1,24 @@
 <p align="center"><a href="README.md">English</a> · <strong>Português (Brasil)</strong></p>
 
 <p align="center">
-  <img src="docs/images/hero.png" width="880" alt="Açaí, o aplicativo de código aberto para Windows que faz notas de reunião com IA, com uma nota aberta">
+  <img src="docs/images/hero.png" width="880" alt="Açaí, o aplicativo de código aberto que faz notas de reunião com IA, com uma nota aberta">
 </p>
 
 <h1 align="center">Açaí: notas de reunião com IA, sem robô na chamada</h1>
 
 <p align="center"><em>Você gosta de açaí com granola? É uma delícia.</em></p>
 
-O Açaí é um aplicativo gratuito e de código aberto para Windows que faz as notas das suas reuniões. É uma alternativa ao Granola. Ele ouve o seu microfone e o som do computador, então ninguém a mais entra na chamada. A conversa vira texto no seu próprio computador, e o serviço de IA que você escolher escreve as notas.
+O Açaí é um aplicativo gratuito e de código aberto para Windows, Mac e Linux que faz as notas das suas reuniões. É uma alternativa ao Granola. Ele ouve o seu microfone e o som do computador, então ninguém a mais entra na chamada. A conversa vira texto no seu próprio computador, e o serviço de IA que você escolher escreve as notas.
 
 <p align="center">
-  <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Baixar para Windows</strong></a> ·
+  <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Baixar o Açaí</strong></a> ·
   <a href="#instalar">Como instalar</a> ·
   <a href="#o-que-sai-do-seu-computador">O que sai do seu computador</a> ·
   <a href="PRIVACY.pt-BR.md">Política de privacidade</a> ·
   <a href="#bom-saber-antes-de-começar">Limites de hoje</a>
 </p>
 
-> **Esta é uma das primeiras versões.** Só funciona no Windows de 64 bits. A gravação ainda está em teste e vem desligada até você ligar. Em um computador, o som do Windows parou por um ou dois minutos durante os testes.
+> **Esta é uma das primeiras versões.** As versões para Mac e Linux estão **em teste**: ainda não foram testadas em uma reunião inteira. A gravação ainda está em teste e vem desligada até você ligar. Em um computador, o som do Windows parou por um ou dois minutos durante os testes.
 
 ## O que o Açaí faz
 
@@ -36,7 +36,7 @@ O Açaí traz dez modelos de nota, como conversa individual, reunião de equipe,
 
 A transcrição aparece enquanto as pessoas falam, com as suas falas separadas das dos outros. Funciona com chamadas no Zoom, Google Meet, Microsoft Teams, Discord, WhatsApp e outros, porque o Açaí ouve o que o seu computador toca. Ele também transcreve arquivos de áudio e vídeo de até 6 horas.
 
-Quando uma chamada começa, um aviso pequeno pergunta se você quer gravar. Para saber disso, o Açaí vê no Windows quais programas estão usando o microfone. Ele não ouve nada nessa hora, e dá para desligar.
+Quando uma chamada começa, um aviso pequeno pergunta se você quer gravar. Para saber disso, o Açaí vê quais programas estão usando o microfone. Ele não ouve nada nessa hora, e dá para desligar.
 
 ### Responde perguntas sobre as suas reuniões
 
@@ -94,11 +94,32 @@ O aplicativo está em português do Brasil e em inglês.
 
 ## Instalar
 
-Você precisa do Windows 10 ou mais novo, de 64 bits (x64). Não há versão para Mac nem para Linux.
+Abra a [versão mais recente](https://github.com/lucas-andrade-barbosa/acai/releases/latest) e baixe o arquivo do seu sistema:
 
-1. Abra a [versão mais recente](https://github.com/lucas-andrade-barbosa/acai/releases/latest) e baixe o arquivo que começa com `Acai-windows-x64` e termina em `.exe`.
-2. Abra o arquivo. **O Windows pode mostrar um aviso**, porque o instalador não é assinado. Se você baixou pela página acima e quer continuar, clique em **Mais informações** e depois em **Executar assim mesmo**.
-3. Siga os primeiros passos no aplicativo: idioma, som, agenda e IA. Dá para pular qualquer um.
+| Sistema | Arquivo | O que você precisa |
+| --- | --- | --- |
+| Windows | `Acai-windows-x64`, que termina em `.exe` | Windows 10 ou mais novo, de 64 bits (x64) |
+| Mac, **em teste** | `Acai-mac-arm64`, que termina em `.dmg` | Chip da Apple (M1 ou mais novo) e macOS 13 ou mais novo. Para ouvir o som do computador e perceber chamadas, macOS 14.2 ou mais novo |
+| Linux, **em teste** | `Acai-linux-x64`, que termina em `.deb` | Ubuntu 22.04 ou mais novo, ou Debian 12 ou mais novo, de 64 bits (x64) |
+| Outro Linux, **em teste** | `Acai-linux-x64`, que termina em `.AppImage` | glibc 2.35 ou mais nova, de 64 bits (x64). No Ubuntu 24.04 ou mais novo, use o `.deb` |
+
+**No Windows**
+
+1. Abra o arquivo. **O Windows pode mostrar um aviso**, porque o instalador não é assinado. Se você baixou pela página acima e quer continuar, clique em **Mais informações** e depois em **Executar assim mesmo**.
+2. Siga os primeiros passos no aplicativo: idioma, som, agenda e IA. Dá para pular qualquer um.
+
+**No Mac**
+
+1. Abra o arquivo e arraste o Açaí para Aplicativos.
+2. Abra o Açaí. **O macOS recusa na primeira vez**, porque a Apple não verificou o aplicativo. Se você baixou pela página acima e quer continuar, abra **Ajustes do Sistema → Privacidade e Segurança** e escolha **Abrir Mesmo Assim**.
+3. O macOS pede permissão para usar o microfone e para ouvir o som do computador. Ele pode pedir de novo depois de uma atualização.
+
+**No Linux**
+
+1. Para o `.deb`, abra um terminal na pasta do arquivo e rode `sudo apt install ./Acai-linux-x64-*.deb`.
+2. Para o AppImage, permita nas propriedades do arquivo que ele rode como programa, e abra.
+
+Se algo falhar no Mac ou no Linux, [conte para a gente](https://github.com/lucas-andrade-barbosa/acai/issues/new/choose). Isso ajuda muito agora.
 
 Para gravar a primeira reunião:
 
@@ -153,9 +174,9 @@ O Açaí é um projeto independente. Não tem ligação com o Granola, e o nome 
 ## O que sai do seu computador
 
 **Fica no seu computador**
-- Notas, transcrições, pessoas, conversas e anexos. Ficam em `%APPDATA%\Acai`.
+- Notas, transcrições, pessoas, conversas e anexos. Ficam em `%APPDATA%\Acai` no Windows, `~/Library/Application Support/Acai` no Mac e `~/.config/Acai` no Linux.
 - O som da reunião, se você transcreve no computador. Ele não é guardado depois de virar texto, a não ser que você ligue isso. Se uma parte não puder ser transcrita, o som dela fica na nota até você apagar.
-- As chaves e os acessos dos serviços que você conecta, criptografados pelo Windows.
+- As chaves e os acessos dos serviços que você conecta, criptografados pelo Windows, pelas Chaves no Mac, e pelo GNOME Keyring ou KWallet no Linux. Sem nenhum desses dois, o Linux guarda com uma proteção fraca, e o aplicativo avisa.
 
 **Vai para o serviço de IA que você escolher**
 - O texto da reunião, o título, os nomes que aparecem nela e o perfil de trabalho que você preencheu.
@@ -191,6 +212,8 @@ Avise as pessoas quando for gravar. O Açaí tem um texto pronto para isso. A le
 
 ## Bom saber antes de começar
 
+- As versões para Mac e Linux estão em teste. Elas passaram por testes automáticos, e ainda não por uma reunião inteira com som de verdade.
+- No Linux com Wayland, os atalhos só funcionam em algumas janelas, e o ditado copia o texto em vez de digitar.
 - A transcrição e as notas da IA têm erros. Confira nomes, números e datas.
 - No seu computador, a transcrição separa você dos outros. Ela não distingue os outros entre si, mas você pode dar nome a cada fala. Só a Deepgram, que é um serviço da internet, separa várias vozes.
 - Com caixas de som, o microfone pode ouvir também as outras pessoas. Fones evitam isso.

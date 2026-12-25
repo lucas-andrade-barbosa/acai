@@ -4,6 +4,7 @@ import { enhanceContract, USUAL_TEMPLATE, type TemplateRule } from '@shared/cont
 import type { Folder, Tag, Template } from '@shared/types'
 import { client } from '../../core/api'
 import { useT } from '../../core/i18n'
+import { mainKey } from '../../core/platform'
 import { useQuery } from '../../core/query'
 import { go } from '../../core/router'
 import { useSetting } from '../../core/settings'
@@ -107,7 +108,7 @@ function FolderDialog({ folder, parentId, addIds, onClose }: { folder?: Folder; 
   }
   return (
     <Dialog open onClose={onClose} title={t(folder ? 'library.editFolder' : 'library.newFolder')} footer={<><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" disabled={!name.trim() || busy} onClick={() => void save()}>{t(folder ? 'common.save' : 'common.create')}</Button></>}>
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }} onKeyDown={(e) => { if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); void save() } }}>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }} onKeyDown={(e) => { if (e.key === 'Enter' && mainKey(e)) { e.preventDefault(); void save() } }}>
         <Field label={t('library.name')}><Input autoFocus maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></Field>
         <div role="radiogroup" aria-label={t('library.icon')} className="flex flex-wrap gap-1" onKeyDown={(e) => {
           const by = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0

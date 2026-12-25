@@ -1,5 +1,5 @@
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, launch, newProfile, removeProfile, test } from './app'
+import { drawn, expect, launch, mac, newProfile, removeProfile, test } from './app'
 
 const using = (app: ElectronApplication, name: string | null) => app.evaluate((_e, n) => { (globalThis as { acaiMicUsers?: unknown }).acaiMicUsers = n ? [{ app: n, since: Date.now() }] : [] }, name)
 /** The small window over the other programs, once it is drawn and takes a press. */
@@ -28,7 +28,7 @@ test('a small card over the other programs asks about a call, without taking the
   await expect(card.getByText('Avise as outras pessoas.')).toBeVisible()
   await expect.poll(async () => (await windowOf(electronApp))?.visible).toBe(true)
   const at = await windowOf(electronApp)
-  expect(at).toMatchObject({ focused: false, canFocus: false, top: true, hidden: true, inside: true, width: 344 })
+  expect(at).toMatchObject({ focused: false, canFocus: false, top: true, hidden: process.platform !== 'linux', inside: true, width: 344 })
   // up to 3 dots more, so that it is a whole number of them at every scale of the screen
   for (const gap of [at!.right - 16, 16 - at!.fromTop]) { expect(gap).toBeGreaterThanOrEqual(0); expect(gap).toBeLessThan(4) }
   // all of what it says fits, with nothing left over
@@ -154,7 +154,7 @@ test('one switch in the settings ends all of it, and says what is looked at', as
   await page.getByRole('button', { name: 'Configurações' }).click()
   await page.getByRole('button', { name: 'Áudio' }).click()
   const watch = page.getByRole('switch', { name: 'Perceber quando entro em uma chamada' })
-  await expect(page.getByText('o Açaí vê no Windows quais programas estão usando o microfone')).toBeVisible()
+  await expect(page.getByText(/o Açaí vê no (Windows|macOS|sistema de som do computador) quais programas (estão usando|usam) o microfone/)).toBeVisible()
   await page.getByRole('heading', { name: 'Chamadas' }).evaluate((el) => el.scrollIntoView())
   for (const theme of ['light', 'dark']) {
     await page.evaluate((value) => window.acai.invoke('app.setSetting', { key: 'app.theme', value }), theme)
@@ -176,7 +176,7 @@ for (const scale of [1.25, 1.5]) {
     const profile = newProfile(), app = await launch(profile, [`--force-device-scale-factor=${scale}`])
     try {
       const page = await app.firstWindow()
-      await page.getByRole('button', { name: 'Maximizar' }).waitFor({ timeout: 45_000 })
+      await drawn(page)
       await using(app, 'ms-teams.exe')
       const card = await cardOf(app)
       await expect.poll(async () => (await windowOf(app))?.visible).toBe(true)

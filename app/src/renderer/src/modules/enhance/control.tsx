@@ -4,6 +4,7 @@ import type { NoteDetail } from '@shared/contracts/notes'
 import { LANGUAGES } from '@shared/languages'
 import type { TemplateStyle } from '@shared/types'
 import { useT } from '../../core/i18n'
+import { mainKey } from '../../core/platform'
 import { useQuery } from '../../core/query'
 import { go } from '../../core/router'
 import { useSetting } from '../../core/settings'
@@ -114,7 +115,7 @@ function Instruct({ open, onClose, onGo }: { open: boolean; onClose: () => void;
   const submit = () => { if (text.trim()) { onGo(text.trim()); setText('') } }
   return (
     <Dialog open={open} onClose={onClose} title={t('enhance.instruct.title')} description={t('enhance.instruct.body')} footer={<><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" disabled={!text.trim()} onClick={submit}>{t('enhance.instruct.go')}</Button></>}>
-      <Field label={t('enhance.instruct.label')}><Textarea autoFocus maxLength={4000} value={text} placeholder={t('enhance.instruct.example')} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && e.ctrlKey) submit() }} /></Field>
+      <Field label={t('enhance.instruct.label')}><Textarea autoFocus maxLength={4000} value={text} placeholder={t('enhance.instruct.example')} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && mainKey(e)) submit() }} /></Field>
     </Dialog>
   )
 }

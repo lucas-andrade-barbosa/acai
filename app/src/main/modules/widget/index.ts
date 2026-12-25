@@ -1,6 +1,6 @@
 import { screen, type BrowserWindow } from 'electron'
 import { fitBounds } from '../../core/bounds'
-import { floating, over, put } from '../../core/floating'
+import { floating, over, put, veiled } from '../../core/floating'
 import { loadPage, quiet, tellOnly } from '../../core/window'
 import type { WidgetLook } from '@shared/contracts/widget'
 import { barKeyboard, beside, inside, PANEL, typingTop, unveil, widgetModule, type WidgetPorts } from './widget'
@@ -28,10 +28,11 @@ function electronPorts(): WidgetPorts {
   const place = () => { if (win && panel) put(panel.win, beside({ ...here(), ...ICON }, PANEL, screens())) }
   const show = () => {
     const made = panel!
+    const again = made.seen
     const drawn = () => made.win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(0))))')
-    veil.show(made.win, drawn, () => {
+    veil.show(veiled(made.win), drawn, () => {
       // a new window has nothing old to show; one that was seen before still has it, so another takes its place
-      if (!made.seen) return made.win.setOpacity(1)
+      if (!again) return veiled(made.win).setOpacity(1)
       dropPanel()
       prepare()
       place()

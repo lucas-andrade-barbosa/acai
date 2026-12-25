@@ -1,11 +1,12 @@
 import { createServer } from 'node:http'
+import { DatabaseSync } from 'node:sqlite'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Page } from '@playwright/test'
 import { fakeAiServer } from '../test/fakes/ai-server'
 import { docx, LOCKED, par, pdf } from '../test/fixtures/make-documents'
-import { expect, test } from './app'
+import { CARET, expect, test } from './app'
 import { shots } from './shots'
 
 /** A note with lines in it, made through the same bridge the interface uses. */
@@ -43,6 +44,25 @@ test('asks about everything, opens the source and finds the chat again', async (
   await page.getByRole('button', { name: 'Responder de novo' }).click()
   await expect(answer).toHaveCount(2)
   await expect(answer.last()).toContainText('Suas notas não falam disso.')
+})
+
+test('a source from a transcript says who spoke in the language of the app', async ({ page, electronApp }) => {
+  const id = await note(page, 'Barca de volta', ['Horários'])
+  const db = new DatabaseSync(join(await electronApp.evaluate(({ app }) => app.getPath('userData')), 'acai.sqlite'))
+  db.exec('PRAGMA busy_timeout = 5000')
+  const add = db.prepare("INSERT INTO segments (id, note_id, source, start_ms, end_ms, text, final, redacted) VALUES (?, ?, ?, ?, ?, ?, 1, 0)")
+  add.run('eu', id, 'mic', 1000, 2000, 'A barca azul sai do cais')
+  add.run('outros', id, 'system', 60_000, 61_000, 'A barca azul volta de noite')
+  db.close()
+  await page.getByRole('button', { name: 'Conversar' }).click()
+  const box = page.getByRole('textbox', { name: 'Pergunte algo' })
+  await box.fill('Quando a barca azul sai e volta?')
+  await box.press('Enter')
+  const answer = page.getByRole('article', { name: 'Resposta' })
+  await answer.getByRole('button', { name: /fonte/ }).click()
+  await expect(answer.getByText('Eu: A barca azul sai do cais')).toBeVisible()
+  await expect(answer.getByText('Outros: A barca azul volta de noite')).toBeVisible()
+  await shots(electronApp, page, 'chat-sources')
 })
 
 test('asks beside a note, about that note only, and keeps the answer in it', async ({ page }) => {
@@ -105,7 +125,7 @@ test('an answer goes into a note that is still being typed in, and comes out aga
   await expect(page.getByRole('article', { name: 'Resposta' })).toContainText('9.500')
   const editor = page.locator('.ProseMirror')
   await editor.click()
-  await page.keyboard.press('Control+End')
+  await page.keyboard.press(CARET.textEnd)
   await page.keyboard.type(' mais frete')
   // at once, before the editor saves by itself
   await page.getByRole('button', { name: 'Inserir na nota' }).click()
@@ -113,7 +133,7 @@ test('an answer goes into a note that is still being typed in, and comes out aga
   await expect(editor).toContainText('mais frete')
   await expect.poll(() => mine(page, id)).toMatch(/mais frete[\s\S]*Encontrei isto/)
   await editor.click()
-  await page.keyboard.press('Control+Home')
+  await page.keyboard.press(CARET.textStart)
   await page.keyboard.type('Oi. ')
   await page.getByRole('button', { name: 'Desfazer', exact: true }).click()
   await expect(editor).not.toContainText('Encontrei isto')
@@ -208,7 +228,7 @@ test('proposes a change to a note, which the person accepts, changes or refuses 
   await expect(accept).toBeFocused()
   await change.getByRole('button', { name: 'Mudar antes' }).press('Enter')
   await mineText.fill('Marina escolhe as cores\n\nRui liga na segunda')
-  await mineText.press('Control+Enter')
+  await mineText.press('ControlOrMeta+Enter')
   await expect(change).toContainText('Aceita.')
   await expect(change).toContainText('Linha mudada: Rui liga na sai sexta; entra segunda;')
   await expect(undo).toBeFocused()
@@ -234,7 +254,7 @@ test('a proposed change does not go over what the person is typing', async ({ pa
   const change = page.getByRole('region', { name: 'Mudança proposta em Reforma da escola' }), accept = change.getByRole('button', { name: 'Aceitar', exact: true })
   await expect(accept).toBeVisible()
   await text.getByText('Marina escolhe as cores').click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(CARET.lineEnd)
   await page.keyboard.type(' e as telhas')
   // right away, before the text is stored on its own; the button may be gone already when it was
   await accept.click({ timeout: 2000 }).catch(() => {})

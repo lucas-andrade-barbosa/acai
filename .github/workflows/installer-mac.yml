@@ -1,0 +1,57 @@
+# Builds the disk image for macOS (Apple Silicon), signed ad hoc and not notarized. Started by hand only.
+name: Mac installer
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  MODEL_SHA256: 422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - id: made
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/resources/bin
+            app/native/whisper/sample.wav
+          key: speech-mac-arm64-${{ hashFiles('app/scripts/speech-build.mjs', 'app/scripts/speech-build-mac.mjs', 'app/native/whisper/*.patch') }}
+      - name: Speech engine
+        if: steps.made.outputs.cache-hit != 'true'
+        run: node app/scripts/speech-build-mac.mjs
+      - name: Needs nothing that a fresh Mac lacks
+        run: |
+          otool -L app/resources/bin/whisper-server | tail -n +2 | tee "$RUNNER_TEMP/needs.txt"
+          test -s "$RUNNER_TEMP/needs.txt"
+          ! grep -vE '^[[:space:]]+(/usr/lib/|/System/)' "$RUNNER_TEMP/needs.txt"
+      - name: The program that asks macOS what Electron cannot
+        run: node app/scripts/mac-helper-build.mjs
+      - run: npm ci --no-audit --no-fund
+      - name: Model for the check
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/model.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin
+          echo "$MODEL_SHA256  $RUNNER_TEMP/model.bin" | shasum -a 256 -c -
+      - name: The app reads speech with it
+        working-directory: app
+        run: ACAI_TEST_MODEL="$RUNNER_TEMP/model.bin" npx vitest run test/speech-real.test.ts
+      - run: npm run package:mac -w app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # what makes the "Sign in with Google" and "Sign in with Microsoft" buttons work: docs/connectors/google.md and microsoft.md
+          # only for main and version tags. Any other branch builds an app without the buttons, as does a fork
+          ACAI_GOOGLE_CLIENT_ID: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.ACAI_GOOGLE_CLIENT_ID || '' }}
+          ACAI_GOOGLE_CLIENT_SECRET: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.ACAI_GOOGLE_CLIENT_SECRET || '' }}
+          ACAI_MICROSOFT_CLIENT_ID: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.ACAI_MICROSOFT_CLIENT_ID || '' }}
+          # set to true once Google has verified the app: until then the app explains Google's warning
+          ACAI_GOOGLE_VERIFIED: ${{ vars.ACAI_GOOGLE_VERIFIED }}
+      - name: The signature is whole
+        run: codesign --verify --deep --strict app/dist/mac-arm64/Acai.app
+      - name: The packaged app opens its window and quits by itself
+        run: node app/scripts/smoke-packaged.mjs app/dist/mac-arm64/Acai.app/Contents/MacOS/Acai
+        timeout-minutes: 9
+      - uses: actions/upload-artifact@v4
+        with: { name: acai-mac, path: 'app/dist/*.dmg', retention-days: 14, if-no-files-found: error }

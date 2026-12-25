@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
@@ -466,10 +467,10 @@ describe('models', () => {
 })
 
 describe('whisper on this computer', () => {
-  const engine = (mode: string, gpu = true, model = () => join(dir, 'model.bin')) => {
+  const engine = (mode: string, gpu = true, model = () => join(dir, 'model.bin'), told: object = {}, program = 'whisper-server.exe') => {
     vi.stubEnv('ACAI_TEST_WHISPER', mode)
     writeFileSync(join(dir, 'model.bin'), 'x')
-    return new WhisperReader({ program: 'whisper-server.exe', vad: join(dir, 'none'), model, gpu: () => gpu, pidFile: join(dir, 'speech.pid'), log, startMs: 15_000, readMs: mode === 'gpu-hangs' ? 1000 : 15_000, firstMs: mode === 'first-hangs' ? 500 : 15_000, command: [process.execPath, [join(import.meta.dirname, 'fixtures/whisper.mjs')]] })
+    return new WhisperReader({ program, vad: join(dir, 'none'), model, gpu: () => gpu, pidFile: join(dir, 'speech.pid'), log: { ...(log as object), ...told } as never, startMs: 15_000, readMs: mode === 'gpu-hangs' ? 1000 : 15_000, firstMs: mode === 'first-hangs' ? 500 : 15_000, command: [process.execPath, [join(import.meta.dirname, 'fixtures/whisper.mjs')]] })
   }
   afterEach(() => vi.unstubAllEnvs())
   it('starts the engine, reads, and cleans what comes back', async () => {
@@ -482,6 +483,32 @@ describe('whisper on this computer', () => {
     } finally { w.stop() }
     await vi.waitFor(() => expect(existsSync(join(dir, 'speech.pid'))).toBe(false), 5000)
   }, 20_000)
+  it.each([['chatty', 'Vulkan0'], ['no-card', null]])('tells which card the engine runs on: %s', async (mode, backend) => {
+    const told: unknown[] = []
+    const w = engine(mode!, true, undefined, { info: (_m: string, more?: { backend?: unknown }) => { if (more && 'backend' in more) told.push(more.backend) } })
+    try { await w.prepare(); expect(told).toEqual([backend]) } finally { w.stop() }
+  }, 20_000)
+  it('ends an engine at once, also one that would finish what it reads first', async () => {
+    const w = engine('deaf'), pid = join(dir, 'speech.pid')
+    await w.prepare()
+    w.stop()
+    await vi.waitFor(() => expect(existsSync(pid)).toBe(false), 5000)
+  }, 20_000)
+  it.runIf(process.platform !== 'linux')('ends an engine that a crash left behind, and no other program', async () => {
+    const left = () => spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })
+    const gone = (child: ReturnType<typeof left>) => child.exitCode !== null || child.signalCode !== null
+    const other = left(), same = left()
+    try {
+      writeFileSync(join(dir, 'speech.pid'), String(other.pid))
+      const w = engine('')
+      try { await w.prepare() } finally { w.stop() }
+      writeFileSync(join(dir, 'speech.pid'), String(same.pid))
+      const again = engine('', true, undefined, undefined, process.execPath)
+      try { await again.prepare() } finally { again.stop() }
+      await vi.waitFor(() => expect(gone(same)).toBe(true), 5000)
+      expect(gone(other)).toBe(false)
+    } finally { other.kill(); same.kill() }
+  }, 30_000)
   it('uses the processor when the graphics card fails', async () => {
     const w = engine('no-gpu')
     try { expect((await w.read(sound([1000, true]), { words: [] })).pieces).toHaveLength(1) } finally { w.stop() }

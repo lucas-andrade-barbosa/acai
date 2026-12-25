@@ -33,11 +33,14 @@ Without `ACAI_FAKE`, `npm run dev` keeps its data in `%APPDATA%\Acai Dev`, away 
 
 ## Build the installer
 
-The installer is for 64 bit Windows (x64). There are two ways to make one.
+There is one for 64 bit Windows (x64), one for a Mac with Apple silicon and two packages for 64 bit Linux (x64). There are two ways to make them.
 
-**On GitHub.** In a fork, open **Actions → Windows installer → Run workflow**. The file `acai-windows` stays available for 14 days. This is the easier way, because it includes the program that transcribes on the computer.
+**On GitHub.** In a fork, open **Actions**, choose **Windows installer**, **Mac installer** or **Linux packages**, and then **Run workflow**. The file stays available for 14 days. This is the easier way, because it includes the program that transcribes on the computer.
 
 **On your computer.** After `npm ci`, run `npm run package:win -w app`. The installer comes out in `app/dist`. The transcription program goes in only if it is already in `app/resources/bin`. The script `app/scripts/speech-build.mjs` builds it, and needs Windows, git, cmake, Visual Studio and the Vulkan SDK. Without that program, the app can transcribe only with an online service.
+
+- **Mac:** `npm run package:mac -w app`, after `speech-build-mac.mjs` and `mac-helper-build.mjs`, both in `app/scripts`. They need git, cmake and Apple's command line tools.
+- **Linux:** `npm run package:linux -w app`, after `app/scripts/speech-build-linux.mjs`. It needs git, cmake, GCC 12 or newer and the Vulkan SDK.
 
 Builds from a fork are not signed. They also have no Google or Microsoft sign-in button, because those belong to whoever publishes the build. To have them, register your own: [Google](docs/connectors/google.md#for-the-publisher), [Microsoft](docs/connectors/microsoft.md#for-the-publisher).
 

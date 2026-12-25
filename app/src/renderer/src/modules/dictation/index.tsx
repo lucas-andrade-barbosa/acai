@@ -1,6 +1,7 @@
 import { Mic } from 'lucide-react'
 import { defineUi } from '../../core/module'
 import { Overlay } from './overlay'
+import { macStrings } from './mac-strings'
 import { DictationSettings } from './settings'
 
 export default defineUi({
@@ -9,6 +10,7 @@ export default defineUi({
   settings: [{ id: 'dictation', label: 'dictation.page', icon: Mic, order: 7, group: 'app', component: DictationSettings }],
   strings: {
     'pt-BR': {
+      ...macStrings['pt-BR'],
       'dictation.page': 'Ditado', 'dictation.general': 'Ditado em qualquer programa', 'dictation.about': 'Fale em vez de digitar: o texto entra no programa que você está usando.',
       'dictation.enabled': 'Ativar o ditado', 'dictation.enabled.hint': 'Desligado, nenhum atalho é registrado e nada fica rodando.',
       'dictation.keys': 'Atalho', 'dictation.keys.hint': 'Vale em qualquer programa. Esc cancela.', 'dictation.keys.none': 'Sem atalho', 'dictation.keys.change': 'Mudar', 'dictation.keys.taken': 'Outro programa já usa este atalho, então ele não funciona. Escolha outra combinação em Atalhos.',
@@ -21,16 +23,18 @@ export default defineUi({
       'dictation.system': 'Neste computador',
       'dictation.system.windows': 'Os dois modos funcionam. O texto é colado no programa em uso; em programas abertos como administrador ele só é copiado. O que você tinha copiado volta em seguida: texto, formatação e imagem; arquivos copiados, nem sempre.',
       'dictation.system.mac': 'Só o modo de pressionar para começar e terminar. Para colar, o macOS pede a permissão de Acessibilidade para o Açaí.',
-      'dictation.system.linux': 'Só o modo de pressionar para começar e terminar. O texto é colado com o xdotool, o que em sessões Wayland pode não funcionar.',
+      'dictation.system.linux': 'Só o modo de pressionar para começar e terminar. O texto é colado com o xdotool.',
+      'dictation.system.linuxWayland': 'Só o modo de pressionar para começar e terminar. Nesta sessão (Wayland), o sistema não deixa um programa escrever em outro: o texto fica copiado para você colar com Ctrl+V.',
+      'dictation.keys.wayland': 'Nesta sessão (Wayland), só vale com uma janela do Açaí na frente. Em uma sessão X11, vale em qualquer programa.',
       'dictation.system.linuxCopy': 'Só o modo de pressionar para começar e terminar. Sem o xdotool instalado, o texto fica copiado para você colar.',
       'dictation.try': 'Experimentar', 'dictation.try.hint': 'O texto aparece aqui, sem ser colado em outro programa nem entrar no histórico.', 'dictation.try.box': 'Texto do teste', 'dictation.try.placeholder': 'Clique em “Ditar agora” e fale', 'dictation.try.start': 'Ditar agora',
       'dictation.finish': 'Terminar', 'dictation.cancel': 'Cancelar o ditado', 'dictation.listening': 'Ouvindo', 'dictation.transcribing': 'Transcrevendo',
       'dictation.hint.hold': 'Solte as teclas para terminar', 'dictation.hint.toggle': '{keys} termina · Esc cancela', 'dictation.hint.button': 'Clique no quadrado para terminar', 'dictation.hint.cancel': 'Esc cancela',
       'dictation.say.pasted': 'Texto colado.', 'dictation.say.tested': 'Pronto.',
-      'dictation.say.copied': 'Não deu para colar. O texto está copiado: pressione Ctrl+V onde quiser.',
-      'dictation.say.copied_elevated': 'O programa em uso roda como administrador. O texto está copiado: pressione Ctrl+V nele.',
-      'dictation.say.copied_keys_held': 'Havia teclas pressionadas. O texto está copiado: pressione Ctrl+V.',
-      'dictation.say.copied_moved': 'A janela ou o campo em uso mudou. O texto está copiado: pressione Ctrl+V onde quiser.',
+      'dictation.say.copied': 'Não deu para colar. O texto está copiado: pressione {keys:Ctrl+V} onde quiser.',
+      'dictation.say.copied_elevated': 'O programa em uso roda como administrador. O texto está copiado: pressione {keys:Ctrl+V} nele.', 'dictation.say.copied_elevated.onMac': 'O programa em uso não aceita o texto direto. O texto está copiado: pressione {keys:Ctrl+V} nele.',
+      'dictation.say.copied_keys_held': 'Havia teclas pressionadas. O texto está copiado: pressione {keys:Ctrl+V}.',
+      'dictation.say.copied_moved': 'A janela ou o campo em uso mudou. O texto está copiado: pressione {keys:Ctrl+V} onde quiser.',
       'dictation.say.locked': 'O Açaí está bloqueado. Desbloqueie para ditar.',
       'dictation.say.locked_history': 'Como houve um bloqueio, o texto não foi digitado. Ele está no histórico do ditado.',
       'dictation.say.locked_last': 'Como houve um bloqueio, o texto não foi digitado. Até fechar o Açaí, use o atalho “Colar o último ditado” (configure em Atalhos).',
@@ -68,6 +72,7 @@ export default defineUi({
       'error.dictation_off': 'Ative o ditado primeiro.', 'error.dictation_active': 'Há um ditado em andamento. Espere terminar e tente de novo.', 'error.dictation_locked': 'Desbloqueie o Açaí para ver os ditados.', 'error.dictation_gone': 'Este ditado já foi apagado.',
     },
     en: {
+      ...macStrings.en,
       'dictation.page': 'Dictation', 'dictation.general': 'Dictation in any program', 'dictation.about': 'Speak instead of typing: the text goes into the program you are using.',
       'dictation.enabled': 'Turn dictation on', 'dictation.enabled.hint': 'While off, no shortcut is registered and nothing runs.',
       'dictation.keys': 'Shortcut', 'dictation.keys.hint': 'Works in any program. Esc cancels.', 'dictation.keys.none': 'No shortcut', 'dictation.keys.change': 'Change', 'dictation.keys.taken': 'Another program already uses this shortcut, so it does not work. Choose another combination in Shortcuts.',
@@ -80,16 +85,18 @@ export default defineUi({
       'dictation.system': 'On this computer',
       'dictation.system.windows': 'Both modes work. The text is pasted into the program in front; into programs running as administrator it is only copied. What you had copied comes back afterwards: text, formatting and pictures; copied files not always.',
       'dictation.system.mac': 'Only press to start and to stop. To paste, macOS asks for the Accessibility permission for Açaí.',
-      'dictation.system.linux': 'Only press to start and to stop. The text is pasted with xdotool, which may not work in Wayland sessions.',
+      'dictation.system.linux': 'Only press to start and to stop. The text is pasted with xdotool.',
+      'dictation.system.linuxWayland': 'Only press to start and to stop. In this session (Wayland), the system lets no program type into another: the text is copied for you to paste with Ctrl+V.',
+      'dictation.keys.wayland': 'In this session (Wayland), it only works while an Açaí window is in front. In an X11 session it works in any program.',
       'dictation.system.linuxCopy': 'Only press to start and to stop. Without xdotool installed, the text is copied for you to paste.',
       'dictation.try': 'Try it', 'dictation.try.hint': 'The text appears here, without being pasted elsewhere or kept in the history.', 'dictation.try.box': 'Test text', 'dictation.try.placeholder': 'Click “Dictate now” and speak', 'dictation.try.start': 'Dictate now',
       'dictation.finish': 'Finish', 'dictation.cancel': 'Cancel dictation', 'dictation.listening': 'Listening', 'dictation.transcribing': 'Transcribing',
       'dictation.hint.hold': 'Let go of the keys to finish', 'dictation.hint.toggle': '{keys} finishes · Esc cancels', 'dictation.hint.button': 'Click the square to finish', 'dictation.hint.cancel': 'Esc cancels',
       'dictation.say.pasted': 'Text pasted.', 'dictation.say.tested': 'Done.',
-      'dictation.say.copied': 'Could not paste. The text is copied: press Ctrl+V where you want it.',
-      'dictation.say.copied_elevated': 'The program in front runs as administrator. The text is copied: press Ctrl+V in it.',
-      'dictation.say.copied_keys_held': 'Keys were still pressed. The text is copied: press Ctrl+V.',
-      'dictation.say.copied_moved': 'The window or field in use changed. The text is copied: press Ctrl+V where you want it.',
+      'dictation.say.copied': 'Could not paste. The text is copied: press {keys:Ctrl+V} where you want it.',
+      'dictation.say.copied_elevated': 'The program in front runs as administrator. The text is copied: press {keys:Ctrl+V} in it.', 'dictation.say.copied_elevated.onMac': 'The program in front does not take the text directly. The text is copied: press {keys:Ctrl+V} in it.',
+      'dictation.say.copied_keys_held': 'Keys were still pressed. The text is copied: press {keys:Ctrl+V}.',
+      'dictation.say.copied_moved': 'The window or field in use changed. The text is copied: press {keys:Ctrl+V} where you want it.',
       'dictation.say.locked': 'Açaí is locked. Unlock it to dictate.',
       'dictation.say.locked_history': 'Because of a lock, the text was not typed. It is in the dictation history.',
       'dictation.say.locked_last': 'Because of a lock, the text was not typed. Until Açaí closes, use the “Paste the last dictation” shortcut (set it under Shortcuts).',

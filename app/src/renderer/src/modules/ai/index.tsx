@@ -12,6 +12,7 @@ import { windowIn } from '../../core/fits'
 import { useSavedOnLeave } from '../notes/saved-on-leave'
 import { Button, confirm, Dialog, Field, Input, Row, Section, Spinner, toast, toastError } from '../../ui'
 import { ModelPicker, providerName, useAiStatus } from '../../ui/ModelPicker'
+import { useWeakKeys, WeakKeys } from '../privacy/weak-keys'
 import { SignIn } from './sign-in'
 import strings from './strings'
 
@@ -138,6 +139,7 @@ function Connect({ provider: p, inUse, onClose }: { provider: ProviderInfo; inUs
   const [result, setResult] = useState<AiTest | null>(null)
   const [signing, setSigning] = useState(false)
   const account = p.key === 'account'
+  const weak = useWeakKeys()
   const inSettings = useRouter((s) => s.path.startsWith('/settings/ai'))
   const canSave = !busy && !signing && (p.url === null || !!url.trim()) && (p.key !== 'required' || !!key.trim() || p.hasKey || !!p.program?.on) && (!account || p.configured)
   // closing the window gives up on a sign-in that is still waiting for the browser
@@ -173,7 +175,8 @@ function Connect({ provider: p, inUse, onClose }: { provider: ProviderInfo; inUs
         {p.program && <OwnProgram program={p.program} result={result} onConnected={async () => setResult(await ai.test({ provider: p.id }))} />}
         {p.signIn && <SignIn provider={p} name={name} busy={busy} signing={signing} onSigning={(on) => { setSigning(on); if (on) setResult(null) }} onConnected={async () => setResult(await ai.test({ provider: p.id }))} onOther={onClose} openPage={openPage} />}
         {p.url !== null && <Field label={t('ai.url')} hint={t(p.id === 'ollama' ? 'ai.url.ollama' : 'ai.url.hint')}><Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" spellCheck={false} /></Field>}
-        {p.key !== 'none' && !account && <Field label={t('ai.key')} hint={t(p.hasKey ? 'ai.key.saved' : p.key === 'optional' ? 'ai.key.optional' : 'ai.key.hint')}><Input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} /></Field>}
+        {p.key !== 'none' && !account && <Field label={t('ai.key')} hint={t(p.hasKey ? 'ai.key.saved' : p.key === 'optional' ? 'ai.key.optional' : weak ? 'ai.key.hint.weak' : 'ai.key.hint')}><Input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} /></Field>}
+        {(p.key !== 'none' || account) && <WeakKeys />}
         {p.keyUrl && <Button size="sm" variant="ghost" onClick={() => openPage(p.keyUrl!)}>{t('ai.key.get')}</Button>}
         <button type="submit" hidden aria-hidden tabIndex={-1} />
         <div aria-live="polite">

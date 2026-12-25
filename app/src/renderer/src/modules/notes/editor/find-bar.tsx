@@ -4,6 +4,7 @@ import type { Transaction } from '@tiptap/pm/state'
 import { useEditorState } from '@tiptap/react'
 import { CaseSensitive, ChevronDown, ChevronRight, ChevronUp, X } from 'lucide-react'
 import { useT } from '../../../core/i18n'
+import { keyLabel, mainKey, replaceKeys } from '../../../core/platform'
 import { Button, IconButton, Input } from '../../../ui'
 import { END, findState } from './find'
 
@@ -59,13 +60,13 @@ export function FindBar({ editor, asked, onClose }: { editor: Editor; asked: Fin
   return (
     <div role="search" className="absolute top-1 right-4 z-30 flex max-w-[calc(100%-2rem)] items-start gap-1 rounded-xl border border-line bg-elevated p-1.5 shadow-pop"
       onKeyDown={(e) => {
-        const letter = e.ctrlKey && !e.altKey ? e.key.toLowerCase() : ''
+        const letter = mainKey(e) && !e.altKey ? e.key.toLowerCase() : ''
         if ((letter === 'z' || letter === 'y') && undo(letter === 'y' || e.shiftKey)) e.preventDefault()
         else if (e.key === 'Escape') { e.preventDefault(); onClose() }
         else if (e.key === 'Enter' && e.target === input.current) { e.preventDefault(); step(e.shiftKey ? -1 : 1) }
         else if (e.key === 'Enter' && e.target === other.current) { e.preventDefault(); replace() }
       }}>
-      {editable && <IconButton icon={open ? ChevronDown : ChevronRight} label={`${t('editor.replace')} (Ctrl+H)`} aria-expanded={open} onClick={() => setOpen(!open)} />}
+      {editable && <IconButton icon={open ? ChevronDown : ChevronRight} label={`${t('editor.replace')} (${keyLabel(replaceKeys())})`} aria-expanded={open} onClick={() => setOpen(!open)} />}
       <div className="min-w-0 space-y-1.5">
         <div className="flex items-center gap-1">
           <Input ref={input} aria-label={t('editor.find')} placeholder={t('editor.find')} value={query} onChange={(e) => { typed(); setQuery(e.target.value) }} className="!h-7 !w-48 min-w-0" />

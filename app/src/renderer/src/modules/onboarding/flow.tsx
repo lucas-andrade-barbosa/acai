@@ -6,6 +6,7 @@ import { onboardingContract } from '@shared/contracts/onboarding'
 import { PROFILE_MAX } from '@shared/contracts/profile'
 import { client, useEvent } from '../../core/api'
 import { useT } from '../../core/i18n'
+import { isMac } from '../../core/platform'
 import { settingsPages } from '../../core/registry'
 import { go } from '../../core/router'
 import { useSetting } from '../../core/settings'
@@ -96,12 +97,12 @@ export function Onboarding() {
     <Dialog.Root open={show && !locked} onOpenChange={() => { /* it closes only by its own buttons */ }}>
       <Dialog.Portal>
         <Dialog.Popup className="fixed inset-0 z-40 flex flex-col bg-bg pb-[var(--toasts,0px)] text-ink outline-none">
-          <div className="drag h-11 shrink-0" />
+          <div className="drag title-bar shrink-0" />
           <Steps close={close} />
           {/* last in the page, so that opening the introduction does not put the focus on them */}
-          <div className="no-drag absolute top-0 right-0 flex">
+          {!isMac() && <div className="no-drag absolute top-0 right-0 flex">
             {([['minimize', Minus], ['close', X]] as const).map(([action, Icon]) => <button key={action} type="button" aria-label={t(`window.${action}`)} onClick={() => windowAction(action)} className={cx('flex h-11 w-11 items-center justify-center text-ink-2 hover:bg-fill hover:text-ink', action === 'close' && 'hover:!bg-rec hover:!text-white')}><Icon size={15} aria-hidden /></button>)}
-          </div>
+          </div>}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

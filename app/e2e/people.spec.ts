@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, launch, left, newProfile, removeProfile, test } from './app'
+import { drawn, expect, launch, left, newProfile, removeProfile, test } from './app'
 
 type Invoke = { acai: { invoke(c: string, i: unknown): Promise<{ value: unknown }> } }
 const invoke = <T>(page: Page, channel: string, input: unknown) =>
@@ -163,7 +163,7 @@ test('quitting right after typing about a person or a company loses nothing', as
   const open = async () => {
     const app = await launch(profile)
     const page = await app.firstWindow()
-    await page.getByRole('button', { name: 'Maximizar' }).waitFor({ timeout: 45_000 })
+    await drawn(page)
     await page.getByRole('dialog').waitFor({ state: 'detached' })
     await nav(page, 'Pessoas')
     return { app, page }
@@ -181,7 +181,7 @@ test('quitting right after typing about a person or a company loses nothing', as
 
   const first = await launch(profile)
   const window = await first.firstWindow()
-  await window.getByRole('button', { name: 'Maximizar' }).waitFor({ timeout: 45_000 })
+  await drawn(window)
   await window.getByRole('dialog').waitFor({ state: 'detached' })
   await meet(window, 'Planejamento', ['Márcia Prado', 'marcia@orbita.test'])
   await nav(window, 'Pessoas')

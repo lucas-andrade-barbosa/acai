@@ -2,6 +2,18 @@
 
 What changed in each version of Açaí, newest first. Installers are on the [releases page](https://github.com/lucas-andrade-barbosa/acai/releases).
 
+## 0.2.3
+
+**Mac and Linux**
+- The first version for a Mac with Apple silicon, macOS 13 or newer. It hears the computer's sound and notices calls from macOS 14.2 on. Still being tested.
+- The first version for 64 bit Linux, as a `.deb` and an AppImage. Still being tested.
+
+**Fixes**
+- A template picked right after typing offers to write the notes.
+- A list that was empty when first shown remembers where it was scrolled to.
+- The panel beside the recording icon no longer blinks the first time it opens on a slow computer.
+- In Portuguese, the sources of a chat answer say "Eu" and "Outros" for who spoke, as the transcript does. They said "Me" and "Other".
+
 ## 0.2.2
 
 **Installer**

@@ -14,6 +14,7 @@ import { PreparedCards } from './prepared'
 import { chat, metaOf, saveEditors, sourcePath, useNames } from './live'
 import { RecipeEditor } from './recipes/editor'
 import { draftOf } from './recipes/live'
+import { said } from './said'
 
 const CITE = /^acai:\/cite\/(\d+)$/
 const openSource = (c: Citation) => go(sourcePath(c))
@@ -44,7 +45,8 @@ export function Reply({ m, last, noteId, onRetry }: { m: ChatMessage; last: bool
     const n = Number(CITE.exec(href)?.[1])
     const c = m.citations[n - 1]
     if (!CITE.test(href)) return undefined
-    return c ? <Tooltip text={c.quote.length > 160 ? `${c.quote.slice(0, 160)}…` : c.quote || t('chat.source.empty')}><button type="button" aria-label={t('chat.source', { n, title: title(c) })} onClick={() => openSource(c)} className="mx-px inline-flex h-4 min-w-4 items-center justify-center rounded bg-accent-soft px-1 align-[1px] text-[10px] font-semibold text-accent hover:bg-accent hover:text-ink-inv">{n}</button></Tooltip> : ''
+    const words = c ? said(c, t) : ''
+    return c ? <Tooltip text={words.length > 160 ? `${words.slice(0, 160)}…` : words || t('chat.source.empty')}><button type="button" aria-label={t('chat.source', { n, title: title(c) })} onClick={() => openSource(c)} className="mx-px inline-flex h-4 min-w-4 items-center justify-center rounded bg-accent-soft px-1 align-[1px] text-[10px] font-semibold text-accent hover:bg-accent hover:text-ink-inv">{n}</button></Tooltip> : ''
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m.citations, names, t])
   const plain = m.content.replace(/ ?\[\d+\]\(acai:\/cite\/\d+\)/g, '')
@@ -98,7 +100,7 @@ function SourceList({ citations, title }: { citations: Citation[]; title: (c: Ci
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex items-center gap-1 text-[12px] font-medium text-ink-2 hover:text-ink"><ChevronRight size={13} className={cx('transition-transform', open && 'rotate-90')} aria-hidden />{t('chat.sources', { n: citations.filter((c) => c.noteId).length })}</button>
       {open && <ol className="mt-1.5 space-y-1">{citations.map((c, i) => c.noteId && (
         <li key={i}><button type="button" onClick={() => openSource(c)} className="flex w-full gap-2 rounded-lg px-2 py-1.5 text-left text-[12px]/4 hover:bg-fill">
-          <span className="font-semibold text-accent">{i + 1}</span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{title(c)}{c.startMs !== null && <span className="ml-1.5 font-normal text-ink-3 tabular-nums">{clock(c.startMs)}</span>}</span><span className="mt-0.5 line-clamp-2 text-ink-2">{c.quote || t('chat.source.empty')}</span></span>
+          <span className="font-semibold text-accent">{i + 1}</span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{title(c)}{c.startMs !== null && <span className="ml-1.5 font-normal text-ink-3 tabular-nums">{clock(c.startMs)}</span>}</span><span className="mt-0.5 line-clamp-2 text-ink-2">{said(c, t) || t('chat.source.empty')}</span></span>
         </button></li>))}</ol>}
     </div>
   )

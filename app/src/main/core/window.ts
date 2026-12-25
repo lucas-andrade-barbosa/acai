@@ -29,6 +29,18 @@ function dress(win: BrowserWindow): void {
   if (process.platform === 'win32') win.setAccentColor(colour)
 }
 
+/**
+ * macOS draws its close, minimise and zoom buttons over the page. `titleBarOverlay` tells the page how much room they take
+ * (`titlebar-area-*` in CSS), and none in full screen, where they are gone; the position centres them in the page's top bar.
+ */
+const MAC_BUTTONS = { titleBarOverlay: { height: 44 }, trafficLightPosition: { x: 14, y: 15 } }
+/** macOS leaves a black screen behind a window hidden while it is in full screen: it leaves full screen first. */
+function putAway(win: BrowserWindow): void {
+  if (process.platform !== 'darwin' || !win.isFullScreen()) return win.hide()
+  win.once('leave-full-screen', () => win.hide())
+  win.setFullScreen(false)
+}
+
 const told = new WeakMap<BrowserWindow, (channel: string) => boolean>()
 /** A small window is sent only the events it shows something of, so that what is said in a meeting does not go to all of them. */
 export const tellOnly = (win: BrowserWindow, hears: (channel: string) => boolean): void => { told.set(win, hears) }
@@ -51,6 +63,8 @@ export interface MainWindowOptions {
   stateFile?: string
   /** start without showing, for the start-with-the-computer launch */
   hidden?: boolean
+  /** a Mac is about to hide the window at its close button, or ⌘W, which the page does not see */
+  hiding?(): void
   icon?: string
 }
 
@@ -61,7 +75,7 @@ export function createMainWindow(settings: Settings, options: MainWindowOptions 
   if (stateFile) { try { saved = parseBounds(readFileSync(stateFile, 'utf8')) } catch { /* first run */ } }
   const bounds = fitBounds(saved, screen.getAllDisplays().map((d) => d.workArea), screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea, { width: 1200, height: 840 })
   const win = new BrowserWindow({
-    ...bounds, minWidth: 420, minHeight: 480, show: false, title: 'Açaí', titleBarStyle: 'hidden',
+    ...bounds, minWidth: 420, minHeight: 480, show: false, title: 'Açaí', titleBarStyle: 'hidden', ...(process.platform === 'darwin' ? MAC_BUTTONS : {}),
     webPreferences, ...(options.icon ? { icon: options.icon } : {}),
   })
   main = win
@@ -94,8 +108,9 @@ export function createMainWindow(settings: Settings, options: MainWindowOptions 
     const action = closing.action()
     if (action === 'close') return
     e.preventDefault()
-    if (action === 'hide') win.hide()
-    else closing.ask()
+    if (action !== 'hide') return closing.ask()
+    if (process.platform === 'darwin') options.hiding?.()
+    putAway(win)
   })
   // other windows (the recording bar) must not keep the app alive by themselves
   win.on('closed', () => { nativeTheme.off('updated', again); main = null; if (!quitting) app.quit() })

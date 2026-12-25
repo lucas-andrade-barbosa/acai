@@ -1,5 +1,6 @@
-// Makes the pictures of the README, the card for links and the art of the installer, from the pages in this folder.
+// Makes the pictures of the README, the card for links and the art of the installers, from the pages in this folder.
 //   node design/launch/render.mjs            all of them, from the pictures of the app kept in screens/
+//   node design/launch/render.mjs dmg        only those with `dmg` in the file name
 //   node design/launch/render.mjs --screens  takes the pictures of the app again first; the app has to be built (`npm run build` in app)
 // Needs the programs of the repository installed and a Chromium browser: Edge, or another channel in MARCA_NAVEGADOR.
 // ACAI_APP is the folder of another copy of the app to use, built and with its programs.
@@ -20,7 +21,11 @@ const ART = [
   ['installer.html?piece=install', 164, 314, join(build, 'installerSidebar.bmp')],
   ['installer.html?piece=uninstall', 164, 314, join(build, 'uninstallerSidebar.bmp')],
   ['installer.html?piece=header', 150, 57, join(build, 'installerHeader.bmp')],
+  ['dmg.html', 540, 380, join(build, 'mac', 'dmg-background.png')],
+  ['dmg.html', 1080, 760, join(build, 'mac', 'dmg-background@2x.png')],
 ]
+// words after the command pick only the pictures whose file has one of them
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 
 /** Only what draws the picture: no text, time or profile. */
 function bare(png) {
@@ -57,7 +62,7 @@ if (process.argv.includes('--screens')) await (await import('./screens.mjs')).ta
 
 const browser = await chromium.launch({ channel: process.env.MARCA_NAVEGADOR ?? 'msedge' })
 const page = await browser.newPage()
-for (const [source, width, height, file] of ART) {
+for (const [source, width, height, file] of ART.filter(([, , , file]) => !only.length || only.some((word) => file.includes(word)))) {
   await page.setViewportSize({ width, height })
   await page.goto(`${pathToFileURL(here).href}/${source}`)
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]))

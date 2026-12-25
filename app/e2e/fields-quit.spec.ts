@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { Locator, Page } from '@playwright/test'
-import { expect, launch, left, newProfile, removeProfile, test } from './app'
+import { drawn, expect, launch, left, newProfile, removeProfile, test } from './app'
 
 type Invoke = { acai: { invoke(c: string, i: unknown): Promise<{ value: unknown }> } }
 const set = (page: Page, key: string, value: unknown) =>
@@ -19,7 +19,7 @@ test('quitting with a settings field not yet stored keeps it, except half an add
   const run = async (section: string, type: (main: Locator, page: Page) => Promise<void>) => {
     const app = await launch(profile)
     const page = await app.firstWindow()
-    await page.getByRole('button', { name: 'Maximizar' }).waitFor({ timeout: 45_000 })
+    await drawn(page)
     await page.getByRole('dialog').waitFor({ state: 'detached' })
     await page.getByRole('button', { name: 'Configurações' }).click()
     await page.getByRole('main').getByRole('button', { name: section }).click()

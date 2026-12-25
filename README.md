@@ -1,22 +1,22 @@
 <p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
 <p align="center">
-  <img src="docs/images/hero.png" width="880" alt="Açaí, the open source AI meeting notepad for Windows. Do you like Açaí with granola? It's delicious. AI meeting notes. No bots invited.">
+  <img src="docs/images/hero.png" width="880" alt="Açaí, the open source AI meeting notepad. Do you like Açaí with granola? It's delicious. AI meeting notes. No bots invited.">
 </p>
 
 <h1 align="center">Açaí: AI meeting notes without a bot in the call</h1>
 
-Açaí is a free, open source AI notetaker for Windows and an alternative to Granola. It listens to your microphone and to your computer's sound, so nobody extra joins the call. It turns the conversation into text on your own computer. Then the AI service you choose writes the notes.
+Açaí is a free, open source AI notetaker for Windows, Mac and Linux, and an alternative to Granola. It listens to your microphone and to your computer's sound, so nobody extra joins the call. It turns the conversation into text on your own computer. Then the AI service you choose writes the notes.
 
 <p align="center">
-  <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Download for Windows</strong></a> ·
+  <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Download Açaí</strong></a> ·
   <a href="#install">How to install</a> ·
   <a href="#what-leaves-your-computer">What leaves your computer</a> ·
   <a href="PRIVACY.md">Privacy policy</a> ·
   <a href="#good-to-know-before-you-start">Current limits</a>
 </p>
 
-> **This is an early version.** It runs on 64 bit Windows only. Recording is still being tested and stays off until you turn it on. On one computer, Windows sound stopped for a minute or two during tests.
+> **This is an early version.** The Mac and Linux versions are **in testing**: they were not tested in a whole meeting yet. Recording is still being tested and stays off until you turn it on. On one computer, Windows sound stopped for a minute or two during tests.
 
 ## What Açaí does
 
@@ -34,7 +34,7 @@ Açaí comes with ten templates, such as one-on-one, team meeting, first client 
 
 The transcript appears while people talk, with your lines apart from everyone else's. It works with calls in Zoom, Google Meet, Microsoft Teams, Discord, WhatsApp and others, because Açaí hears what your computer plays. It can also transcribe audio and video files of up to 6 hours.
 
-When a call starts, a small card asks if you want to record. To know that, Açaí checks in Windows which programs are using the microphone. It hears nothing while it checks, and you can turn this off.
+When a call starts, a small card asks if you want to record. To know that, Açaí checks which programs are using the microphone. It hears nothing while it checks, and you can turn this off.
 
 ### Answers questions about your meetings
 
@@ -46,7 +46,7 @@ Ask about one note, a folder or everything. Each answer shows where it came from
 
 <img src="docs/images/widget.png" width="480" alt="The small Açaí recording window with the live transcript, and the recording icon it shrinks to">
 
-A small icon stays above your other windows. Rest the mouse on it to see the live transcript and the controls. It is left out of screen sharing unless you change that.
+A small icon stays above your other windows. Rest the mouse on it to see the live transcript and the controls. It is left out of screen sharing unless you change that. On Linux it cannot be hidden, so people you share your screen with see it.
 
 ### Connects to what you use
 
@@ -92,11 +92,32 @@ The app is in English and in Brazilian Portuguese.
 
 ## Install
 
-You need Windows 10 or newer, 64 bit (x64). There is no version for Mac or Linux.
+Open the [latest release](https://github.com/lucas-andrade-barbosa/acai/releases/latest) and download the file for your system:
 
-1. Open the [latest release](https://github.com/lucas-andrade-barbosa/acai/releases/latest) and download the file that starts with `Acai-windows-x64` and ends in `.exe`.
-2. Open the file. **Windows may show a warning**, because the installer is not signed. If you downloaded it from the page above and want to go on, click **More info** and then **Run anyway**.
-3. Follow the first steps in the app: language, sound, calendar and AI. You can skip any of them.
+| System | File | What you need |
+| --- | --- | --- |
+| Windows | `Acai-windows-x64`, ending in `.exe` | Windows 10 or newer, 64 bit (x64) |
+| Mac, **in testing** | `Acai-mac-arm64`, ending in `.dmg` | Apple silicon (M1 or newer) and macOS 13 or newer. To hear the computer's sound and notice calls, macOS 14.2 or newer |
+| Linux, **in testing** | `Acai-linux-x64`, ending in `.deb` | Ubuntu 22.04 or newer, or Debian 12 or newer, 64 bit (x64) |
+| Other Linux, **in testing** | `Acai-linux-x64`, ending in `.AppImage` | glibc 2.35 or newer, 64 bit (x64). On Ubuntu 24.04 or newer, use the `.deb` |
+
+**On Windows**
+
+1. Open the file. **Windows may show a warning**, because the installer is not signed. If you downloaded it from the page above and want to go on, click **More info** and then **Run anyway**.
+2. Follow the first steps in the app: language, sound, calendar and AI. You can skip any of them.
+
+**On a Mac**
+
+1. Open the file and drag Açaí to Applications.
+2. Open Açaí. **macOS refuses the first time**, because Apple has not checked the app. If you downloaded it from the page above and want to go on, open **System Settings → Privacy & Security** and choose **Open Anyway**.
+3. macOS asks for permission to use the microphone and to hear the computer's sound. It may ask again after an update.
+
+**On Linux**
+
+1. For the `.deb`, open a terminal in the folder of the file and run `sudo apt install ./Acai-linux-x64-*.deb`.
+2. For the AppImage, allow the file to run as a program in its properties, and open it.
+
+If something fails on a Mac or on Linux, [tell us what happened](https://github.com/lucas-andrade-barbosa/acai/issues/new/choose). It helps a lot now.
 
 To record your first meeting:
 
@@ -151,9 +172,9 @@ Açaí is an independent project. It is not affiliated with Granola, and the Gra
 ## What leaves your computer
 
 **Stays on your computer**
-- Notes, transcripts, people, chats and attached files. They are in `%APPDATA%\Acai`.
+- Notes, transcripts, people, chats and attached files. They are in `%APPDATA%\Acai` on Windows, `~/Library/Application Support/Acai` on a Mac and `~/.config/Acai` on Linux.
 - The sound of the meeting, if you transcribe on your computer. It is not kept after it becomes text, unless you turn that on. If a part cannot be transcribed, its sound stays in the note until you delete it.
-- The keys and sign-ins of the services you connect, encrypted by Windows.
+- The keys and sign-ins of the services you connect, encrypted by Windows, by the Keychain on a Mac, and by GNOME Keyring or KWallet on Linux. Without either of those two, Linux keeps them with weak protection, and the app says so.
 
 **Goes to the AI service you choose**
 - The text of the meeting, its title, the names in it and the work profile you filled in.
@@ -175,7 +196,7 @@ What Açaí sends goes straight from your computer to the service. We run no ser
 - **Tools you add to the chat:** what the chat asks them, if you add an outside server and turn on its tools.
 - **Assistants on your computer:** the notes and transcripts they ask for, if you allow them. What they read goes on to the AI service each one uses.
 - **Granola:** your Granola key and the requests for your notes, if you import from there. Nothing from your Açaí notes.
-- **Downloads:** the transcription model comes from Hugging Face. If Windows lacks the Portuguese or English dictionary, it comes from Google. What you write is not sent.
+- **Downloads:** the transcription model comes from Hugging Face. If the system lacks the Portuguese or English dictionary, it comes from Google. What you write is not sent.
 - **Updates:** Açaí asks GitHub if there is a new version. The automatic check is off at first.
 
 </details>
@@ -189,6 +210,8 @@ Tell people when you record them. Açaí has a ready text for that. The law on r
 
 ## Good to know before you start
 
+- The Mac and Linux versions are in testing. They were checked by automatic tests, and not yet with real sound in a whole meeting.
+- On Linux in a Wayland session, shortcuts work only in some windows, and dictation copies the text instead of typing it.
 - Transcripts and AI notes have mistakes. Check names, numbers and dates.
 - On your computer, the transcript separates you from everyone else. It does not tell the others apart, but you can name each line. Only Deepgram, which is online, separates several voices.
 - With loudspeakers, the microphone may hear the other people too. Headphones avoid that.

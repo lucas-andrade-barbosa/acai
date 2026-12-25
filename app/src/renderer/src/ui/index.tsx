@@ -10,6 +10,7 @@ import { Tooltip as T } from '@base-ui/react/tooltip'
 import { Check, ChevronDown, X, type LucideIcon } from 'lucide-react'
 import { create } from 'zustand'
 import { t } from '../core/i18n'
+import { keyLabel } from '../core/platform'
 
 /** Only joins the names: of two colours given to one element, the stylesheet's order decides which is seen, so give each state its own. */
 export const cx = (...c: (string | false | null | undefined)[]): string => c.filter(Boolean).join(' ')
@@ -86,7 +87,7 @@ export function MultiSelect<V extends string>({ value, onChange, options, label,
 }
 export interface MenuEntry { label: string; icon?: LucideIcon; danger?: boolean; disabled?: boolean; shortcut?: string; run?: () => void; children?: MenuEntry[]; checked?: boolean; /** more about it, after the label */ hint?: string }
 const itemClass = (e: MenuEntry): string => cx('flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] outline-none data-[highlighted]:bg-fill data-[disabled]:opacity-45', e.danger && 'text-danger')
-const itemBody = (e: MenuEntry) => <>{e.icon && <e.icon size={15} className={e.danger ? '' : 'text-ink-2'} aria-hidden />}<span className="flex-1 truncate">{e.label}{e.hint && <span className="text-ink-3"> · {e.hint}</span>}</span>{e.checked && <Check size={14} aria-hidden />}{e.shortcut && <kbd className="font-sans text-[11px] text-ink-3">{e.shortcut}</kbd>}</>
+const itemBody = (e: MenuEntry) => <>{e.icon && <e.icon size={15} className={e.danger ? '' : 'text-ink-2'} aria-hidden />}<span className="flex-1 truncate">{e.label}{e.hint && <span className="text-ink-3"> · {e.hint}</span>}</span>{e.checked && <Check size={14} aria-hidden />}{e.shortcut && <kbd className="font-sans text-[11px] text-ink-3">{keyLabel(e.shortcut)}</kbd>}</>
 /** `'-'` draws a separator. */
 export function MenuItems({ items }: { items: (MenuEntry | '-')[] }): ReactNode {
   return items.map((e, i) => e === '-' ? <M.Separator key={i} className="mx-2 my-1 h-px bg-line" /> : e.children ? (

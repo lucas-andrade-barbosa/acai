@@ -2,6 +2,7 @@
 import { join } from 'node:path'
 import { app, dialog } from 'electron'
 import { mainLang } from './lang'
+import { again } from './linux'
 import { loggedTo, logger, logTo } from './log'
 import { catchUncaught, safeError, UNCAUGHT_TEXT, uncaughtHandler, type Phase } from './uncaught'
 
@@ -43,7 +44,7 @@ function tell(): void {
     // no parent window: nothing waits for the answer and nothing is held up by it
     const { response } = await dialog.showMessageBox({ type: 'warning', title: 'Açaí', message: wrong, detail: wrongDetail, buttons: [goOn, restart], defaultId: 0, cancelId: 0, noLink: true })
     if (response !== 1) return
-    app.relaunch({ args: process.argv.slice(1).filter((a) => a !== '--hidden' && !/^acai:/i.test(a)) })
+    app.relaunch(again(process.argv.slice(1).filter((a) => a !== '--hidden' && !/^acai:/i.test(a))))
     // the usual way out, which saves what is to be saved
     app.quit()
   })().catch((e) => log.warn('could not say that something went wrong', safeError(e)))

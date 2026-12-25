@@ -31,6 +31,7 @@ Reports about the desktop app in `app/`, the optional server in `server/` and th
 
 These are how the app works today and are written in the [README](README.md#what-leaves-your-computer):
 
-- Notes and backups are not encrypted on the disk. Whoever can open your Windows account can read them.
+- Notes and backups are not encrypted on the disk. Whoever can open your account on the computer can read them.
+- On Linux without GNOME Keyring or KWallet, the keys of the services you connect have weak protection. The app says so where you type them.
 - The app lock hides the screen and does not encrypt anything.
-- The installer is not signed, so Windows may show a warning. Download it only from this repository's releases page. GitHub shows the SHA-256 of each file there, which you can compare with `Get-FileHash` in PowerShell.
+- The installers are not signed, so Windows may show a warning and a Mac refuses to open Açaí the first time. Download it only from this repository's releases page. GitHub shows the SHA-256 of each file there, which you can compare with `Get-FileHash` in PowerShell, `shasum -a 256` on a Mac or `sha256sum` on Linux.

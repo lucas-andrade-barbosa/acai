@@ -10,7 +10,7 @@ const ROOM = 2 * GB
 
 /** What can be known at once, without starting another program. */
 export interface Computer {
-  /** bytes that Windows can use */
+  /** bytes that the system can use */
   memory: number
   /** logical processors */
   threads: number
@@ -45,8 +45,10 @@ export function pickModel(c: Computer, sizes: Record<ModelId, number>): ModelId 
 /**
  * Whether Electron's list of graphics cards has one from NVIDIA of 2018 or later (GTX 16, RTX 20 and newer): their numbers grow
  * with each generation. Those of other makers do not tell a card from the graphics inside a processor, so they do not count.
+ * On a Mac the list is not needed: the graphics of every Apple Silicon processor are fast, those of Intel Macs are not counted on.
  */
-export function fastCard(info: unknown): boolean {
+export function fastCard(info: unknown, platform: string = process.platform, arch: string = process.arch): boolean {
+  if (platform === 'darwin') return arch === 'arm64'
   const cards = (info as { gpuDevice?: { vendorId?: number; deviceId?: number }[] } | null)?.gpuDevice
   return Array.isArray(cards) && cards.some((g) => g.vendorId === 0x10de && (g.deviceId ?? 0) >= 0x1e00)
 }
