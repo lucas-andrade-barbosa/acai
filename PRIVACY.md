@@ -90,4 +90,6 @@ A change is published on this page with a new date. The history of this file sho
 
 ## Contact
 
-For questions, [open an issue](https://github.com/lucas-andrade-barbosa/acai/issues). Issues are public, so leave out personal data. For something private, use the [private report form](https://github.com/lucas-andrade-barbosa/acai/security/advisories/new).
+Write to [help@acainotes.com.br](mailto:help@acainotes.com.br). We use your address and what you write only to answer you. The message passes through Cloudflare and arrives in a Gmail inbox.
+
+You can also [open an issue](https://github.com/lucas-andrade-barbosa/acai/issues). Issues are public, so leave out personal data.

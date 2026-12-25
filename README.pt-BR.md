@@ -14,6 +14,7 @@ O Açaí é um aplicativo gratuito e de código aberto para Windows, Mac e Linux
   <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Baixar o Açaí</strong></a> ·
   <a href="#instalar">Como instalar</a> ·
   <a href="#o-que-sai-do-seu-computador">O que sai do seu computador</a> ·
+  <a href="https://acainotes.com.br/pt/">Site</a> ·
   <a href="PRIVACY.pt-BR.md">Política de privacidade</a> ·
   <a href="#bom-saber-antes-de-começar">Limites de hoje</a>
 </p>
@@ -223,7 +224,7 @@ Avise as pessoas quando for gravar. O Açaí tem um texto pronto para isso. A le
 - A IA lê imagens, texto, PDF e Word anexados a uma conversa com ela. Não lê os arquivos anexados a uma nota nem PDF escaneado.
 - As conexões e a importação do Granola foram testadas com imitações feitas a partir da documentação de cada serviço. Ainda não foram testadas com os serviços de verdade. O mesmo vale para os serviços de IA mais novos e para o login com conta.
 
-Algo deu errado? [Conte para a gente](https://github.com/lucas-andrade-barbosa/acai/issues/new/choose). Pode ser em português.
+Algo deu errado? [Conte para a gente](https://github.com/lucas-andrade-barbosa/acai/issues/new/choose) ou escreva para [help@acainotes.com.br](mailto:help@acainotes.com.br). Pode ser em português.
 
 ## Perguntas comuns
 

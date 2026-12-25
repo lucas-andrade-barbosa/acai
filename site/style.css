@@ -129,7 +129,7 @@ th { font-weight: 600 }
 .foot .fruit { position: absolute; width: 500px; right: max(16px, (100vw - 1240px) / 2 - 40px); bottom: -73px }
 .foot .wrap { position: relative; padding: 88px 0 72px }
 .foot a { color: #fff }
-.foot nav { display: flex; gap: 8px 28px; flex-wrap: wrap; margin-top: 44px; font-size: 17px }
+.foot nav { display: flex; gap: 8px 28px; flex-wrap: wrap; margin-top: 44px; max-width: calc(100% - 500px); font-size: 17px }
 .foot .legal { margin-top: 24px; max-width: min(46em, 100% - 500px) }
 .by { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 44px }
 

@@ -1,7 +1,7 @@
 // Makes the website: `node site/build.mjs <new folder>`. It needs nothing installed.
 // The home page is written here, and the meeting on it is invented: it comes from design/launch/content.mjs and meeting.pt.mjs.
 // The pictures in img/ are of the app with that same meeting, run with ACAI_FAKE=1.
-// The privacy policy comes from PRIVACY.md and PRIVACY.pt-BR.md, so it says the same as the repository.
+// The privacy policy and the terms come from the PRIVACY and TERMS files, so they say the same as the repository.
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -12,14 +12,15 @@ const here = import.meta.dirname, root = join(here, '..')
 const out = process.argv[2] && resolve(process.argv[2])
 if (!out || existsSync(out)) throw new Error('Give the path of a folder that does not exist yet')
 
-const ORIGIN = 'https://lucas-andrade-barbosa.github.io'
+const ORIGIN = 'https://acainotes.com.br'
+const MAIL = 'help@acainotes.com.br'
 const REPO = 'https://github.com/lucas-andrade-barbosa/acai'
 const SIGNATURE = readFileSync(join(root, 'app/src/renderer/src/modules/about/signature.tsx'), 'utf8').match(/<path d="([^"]+)"/)[1]
 
 const TEXT = {
   en: {
-    lang: 'en', meeting: en, phone: 1849, home: '/acai/', policy: '/acai/privacy/', other: { lang: 'pt-BR', name: 'Português', home: '/acai/pt/', policy: '/acai/pt/privacy/' },
-    file: 'PRIVACY.md', readme: `${REPO}#readme`,
+    lang: 'en', meeting: en, phone: 1849, home: '/', policy: '/privacy/', terms: '/terms/', other: { lang: 'pt-BR', name: 'Português', home: '/pt/', policy: '/pt/privacy/', terms: '/pt/terms/' },
+    files: { policy: 'PRIVACY.md', terms: 'TERMS.md' }, readme: `${REPO}#readme`,
     title: 'Açaí: AI meeting notes without a bot in the call', about: 'Açaí is a free, open source AI notetaker for Windows, with Mac and Linux in testing. It transcribes meetings on your computer, with no bot in the call, and the AI you choose writes the notes.',
     skip: 'Skip to the content', menu: 'Menu', nav: ['What it does', 'Your data', 'Google Calendar', 'Privacy policy'],
     slogan: ['Do you like Açaí with granola?', 'It’s delicious.'], lead: 'AI meeting notes. No bots invited.',
@@ -45,13 +46,13 @@ const TEXT = {
     end: 'You can disconnect at any time in Settings → Calendar. Açaí then deletes the events from your computer.',
     install: 'Install', steps: ['Download the file for your system and open it. It is not signed, so Windows may show a warning. A Mac refuses it the first time: open System Settings → Privacy & Security and choose “Open Anyway”.', 'Follow the first steps in the app: language, sound, calendar and AI. You can skip any of them.', 'In Settings → Audio, turn on “Record with this computer” and run the test.'],
     know: 'Good to know', note: 'The Mac and Linux versions passed automatic tests, but were not tested in a whole meeting yet. Recording is still being tested and stays off until you turn it on. Transcripts and AI notes have mistakes, so check names, numbers and dates. Tell people when you record them.', guide: 'The full guide and the current limits',
-    foot: ['Source code', 'Report a problem', 'Privacy policy'], by: 'Created by',
+    foot: ['Source code', 'Report a problem', 'Privacy policy', 'Terms of use'], by: 'Created by',
     legal: 'Free and open source, under the MIT license. Açaí is an independent project and is not affiliated with Granola or Google. This website uses no cookies and no trackers. GitHub hosts it and may record the addresses of visitors for security.',
-    source: ['This policy is also in the', 'project on GitHub', 'where its history is kept.'],
+    source: ['This page is also in the', 'project on GitHub', 'where its history is kept.'],
   },
   pt: {
-    lang: 'pt-BR', meeting: pt, phone: 1638, home: '/acai/pt/', policy: '/acai/pt/privacy/', other: { lang: 'en', name: 'English', home: '/acai/', policy: '/acai/privacy/' },
-    file: 'PRIVACY.pt-BR.md', readme: `${REPO}/blob/main/README.pt-BR.md`,
+    lang: 'pt-BR', meeting: pt, phone: 1638, home: '/pt/', policy: '/pt/privacy/', terms: '/pt/terms/', other: { lang: 'en', name: 'English', home: '/', policy: '/privacy/', terms: '/terms/' },
+    files: { policy: 'PRIVACY.pt-BR.md', terms: 'TERMS.pt-BR.md' }, readme: `${REPO}/blob/main/README.pt-BR.md`,
     title: 'Açaí: notas de reunião com IA, sem robô na chamada', about: 'O Açaí é um aplicativo gratuito e de código aberto para Windows, com Mac e Linux em teste. Transcreve as reuniões no seu computador, sem robô na chamada, e a IA que você escolher escreve as notas.',
     skip: 'Ir para o conteúdo', menu: 'Menu', nav: ['O que ele faz', 'Seus dados', 'Google Agenda', 'Política de privacidade'],
     slogan: ['Você gosta de açaí com granola?', 'É uma delícia.'], lead: 'Notas de reunião com IA, sem robô na chamada.',
@@ -77,20 +78,22 @@ const TEXT = {
     end: 'Você pode desconectar quando quiser em Configurações → Calendário. O Açaí então apaga os eventos do seu computador.',
     install: 'Instalar', steps: ['Baixe o arquivo do seu sistema e abra. Ele não é assinado, então o Windows pode mostrar um aviso. O Mac recusa na primeira vez: abra Ajustes do Sistema → Privacidade e Segurança e escolha “Abrir Mesmo Assim”.', 'Siga os primeiros passos no aplicativo: idioma, som, agenda e IA. Dá para pular qualquer um.', 'Em Configurações → Áudio, ligue “Gravar com este computador” e faça o teste.'],
     know: 'Bom saber', note: 'As versões para Mac e Linux passaram por testes automáticos, mas ainda não foram testadas em uma reunião inteira. A gravação ainda está em teste e vem desligada até você ligar. Transcrições e notas da IA têm erros, então confira nomes, números e datas. Avise as pessoas quando for gravar.', guide: 'O guia completo e os limites de hoje',
-    foot: ['Código-fonte', 'Contar um problema', 'Política de privacidade'], by: 'Criado por',
+    foot: ['Código-fonte', 'Contar um problema', 'Política de privacidade', 'Termos de uso'], by: 'Criado por',
     legal: 'Gratuito e de código aberto, com licença MIT. O Açaí é um projeto independente e não é ligado ao Granola nem ao Google. Este site não usa cookies nem rastreadores. O GitHub hospeda as páginas e pode registrar o endereço de quem visita, por segurança.',
-    source: ['Esta política também está no', 'projeto no GitHub', 'onde fica o histórico dela.'],
+    source: ['Esta página também está no', 'projeto no GitHub', 'onde fica o histórico dela.'],
   },
 }
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** The little of Markdown that the policy uses. Anything else stops the build, so that nothing comes out wrong in silence. */
+/** The little of Markdown that the policy and the terms use. Anything else stops the build, so that nothing comes out wrong in silence. */
 function markdown(text, t) {
   const link = (to) => {
-    if (/^https:\/\//.test(to)) return to
+    if (/^https:\/\//.test(to) || to === `mailto:${MAIL}`) return to
     const [file, hash] = to.split('#')
-    if (!existsSync(join(root, file))) throw new Error(`The policy links to ${to}, which does not exist`)
+    const here = Object.keys(t.files).find((k) => t.files[k] === file)
+    if (here && !hash) return t[here]
+    if (!existsSync(join(root, file))) throw new Error(`The page links to ${to}, which does not exist`)
     return `${REPO}/blob/main/${file}${hash ? `#${encodeURI(hash)}` : ''}`
   }
   const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, to) => `<a href="${link(to)}">${label}</a>`)
@@ -102,7 +105,7 @@ function markdown(text, t) {
     if (lines.every((l) => l.startsWith('- '))) return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`
     if (lines.every((l) => /^\d+\. /.test(l))) return `<ol>${lines.map((l) => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`
     if (lines[0].startsWith('|')) return `<div class="scroll"><table><thead><tr>${cells(lines[0]).map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${lines.slice(2).map((l) => `<tr>${cells(l).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
-    if (/^[<>|#]|^\s|^```|^!\[/.test(block)) throw new Error(`The policy has something this page cannot show: ${block.slice(0, 60)}`)
+    if (/^[<>|#]|^\s|^```|^!\[/.test(block)) throw new Error(`The text has something this page cannot show: ${block.slice(0, 60)}`)
     return `<p>${inline(lines.join(' '))}</p>`
   }).join('\n')
 }
@@ -126,27 +129,27 @@ function page(t, { path, title, about, other, body }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:url" content="${ORIGIN}${path}">
-<meta property="og:image" content="${ORIGIN}/acai/img/card.jpg">
+<meta property="og:image" content="${ORIGIN}/img/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#faf8fb">
-<script src="/acai/theme.js?${VERSION}"></script>
-<link rel="icon" href="/acai/img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/acai/style.css?${VERSION}">
-<script src="/acai/menu.js" defer></script>
+<script src="/theme.js?${VERSION}"></script>
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css?${VERSION}">
+<script src="/menu.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
 <header class="head"><div class="wrap">
-<a class="logo" href="${t.home}"><picture><source media="not all" data-dark="all" srcset="/acai/img/logo-dark.svg"><img src="/acai/img/logo-light.svg" alt="Açaí" width="103" height="40"></picture></a>
+<a class="logo" href="${t.home}"><picture><source media="not all" data-dark="all" srcset="/img/logo-dark.svg"><img src="/img/logo-light.svg" alt="Açaí" width="103" height="40"></picture></a>
 <button class="open" type="button" popovertarget="menu">${t.menu}</button>
 <nav id="menu" popover>${t.nav.map((n, i) => `<a href="${nav[i]}">${n}</a>`).join('')}<a href="${other}" lang="${t.other.lang}" hreflang="${t.other.lang}">${t.other.name}</a><a class="get" href="${REPO}/releases/latest">${t.get}</a></nav>
 </div></header>
 <main id="main">
 ${body}
 </main>
-<footer class="foot"><img class="fruit" src="/acai/img/fruit-large.svg" alt="" width="100" height="100" loading="lazy"><div class="wrap">
-<img class="sign" src="/acai/img/logo-dark.svg" alt="Açaí" width="129" height="50" loading="lazy">
-<nav><a href="${REPO}">${t.foot[0]}</a><a href="${REPO}/issues">${t.foot[1]}</a><a href="${t.policy}">${t.foot[2]}</a></nav>
+<footer class="foot"><img class="fruit" src="/img/fruit-large.svg" alt="" width="100" height="100" loading="lazy"><div class="wrap">
+<img class="sign" src="/img/logo-dark.svg" alt="Açaí" width="129" height="50" loading="lazy">
+<nav><a href="${REPO}">${t.foot[0]}</a><a href="${REPO}/issues">${t.foot[1]}</a><a href="${t.policy}">${t.foot[2]}</a><a href="${t.terms}">${t.foot[3]}</a><a href="mailto:${MAIL}">${MAIL}</a></nav>
 <p class="legal">${t.legal}</p>
 <div class="by"><span>${t.by}</span><svg viewBox="0 0 372 142" width="92" height="35" fill="currentColor" aria-hidden="true"><path d="${SIGNATURE}"/></svg><a href="https://github.com/lucas-andrade-barbosa">lucas-andrade-barbosa</a></div>
 </div></footer>
@@ -159,7 +162,7 @@ const get = (t) => `<a class="get" href="${REPO}/releases/latest">${t.get}</a>`
 const PHONE = '(max-width: 860px)'
 /** A picture of the app and, when `phone` has its size, another one for narrow screens. The dark ones wait for theme.js, which gives them the media in `data-dark`. */
 const picture = (t, name, alt, size, { phone, frame, first } = {}) => {
-  const at = `/acai/img/${t.lang.slice(0, 2)}/${name}`
+  const at = `/img/${t.lang.slice(0, 2)}/${name}`
   const source = (media, file, [w, h]) => `<source ${media} srcset="${file}.webp" width="${w}" height="${h}">`
   const dark = (media, file, box) => source(`media="not all" data-dark="${media}"`, `${file}-dark`, box)
   return `<picture${frame ? ' class="window"' : ''}>${phone ? dark(PHONE, `${at}-phone`, phone) : ''}${dark('all', at, size)}${phone ? source(`media="${PHONE}"`, `${at}-phone`, phone) : ''}<img src="${at}.webp" alt="${esc(alt)}" width="${size[0]}" height="${size[1]}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'}></picture>`
@@ -231,21 +234,20 @@ ${curve('across', '43 -79 28 23', 'rotate(-90)')}
 const write = (path, text) => { mkdirSync(join(out, path, '..'), { recursive: true }); writeFileSync(join(out, path), text) }
 for (const t of Object.values(TEXT)) {
   write(`${t.home}index.html`, page(t, { path: t.home, other: t.other.home, title: t.title, about: t.about, body: home(t) }))
-  // the first line of the file only switches between the languages, which the page has at the top
-  const policy = readFileSync(join(root, t.file), 'utf8').replace(/\r\n/g, '\n').replace(/^.*\n/, '')
-  const title = /^# (.+)$/m.exec(policy)[1]
-  write(`${t.policy}index.html`, page(t, { path: t.policy, other: t.other.policy, title, about: title,
-    body: `<div class="wrap paper"><article>${markdown(policy, t)}<p>${t.source[0]} <a href="${REPO}/blob/main/${t.file}">${t.source[1]}</a>, ${t.source[2]}</p></article></div>` }))
+  for (const [name, file] of Object.entries(t.files)) {
+    // the first line of the file only switches between the languages, which the page has at the top
+    const text = readFileSync(join(root, file), 'utf8').replace(/\r\n/g, '\n').replace(/^.*\n/, '')
+    const title = /^# (.+)$/m.exec(text)[1]
+    write(`${t[name]}index.html`, page(t, { path: t[name], other: t.other[name], title, about: title,
+      body: `<div class="wrap paper"><article>${markdown(text, t)}<p>${t.source[0]} <a href="${REPO}/blob/main/${file}">${t.source[1]}</a>, ${t.source[2]}</p></article></div>` }))
+  }
 }
-write('index.html', `<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<title>Açaí</title>\n<link rel="canonical" href="${ORIGIN}/acai/">\n<meta http-equiv="refresh" content="0; url=/acai/">\n<p><a href="/acai/">Açaí</a></p>\n</html>\n`)
-write('.nojekyll', '')
 // tells Google who the site belongs to. It has to stay for as long as Google shows Açaí's name when people sign in
 write('googleea93d7d88f0a2f94.html', 'google-site-verification: googleea93d7d88f0a2f94.html')
-write('README.md', `# lucas-andrade-barbosa.github.io\n\nThe website of [Açaí](${REPO}), at <${ORIGIN}/acai/>.\n`)
 const brand = join(root, 'design/marca')
 for (const [from, to] of [
   [join(here, 'menu.js'), 'menu.js'], [join(here, 'theme.js'), 'theme.js'], [join(here, 'img'), 'img'], [join(brand, 'logos/svg/acai-horizontal-cor.svg'), 'img/logo-light.svg'], [join(brand, 'logos/svg/acai-fruta-grande.svg'), 'img/fruit-large.svg'], [join(brand, 'logos/svg/acai-horizontal-cor-fundo-escuro.svg'), 'img/logo-dark.svg'], [join(brand, 'logos/svg/acai-simbolo-pequeno-cor.svg'), 'img/icon.svg'],
   ...['inter-latin-wght-normal.woff2', 'source-serif-4-latin-wght-normal.woff2', 'OFL-Inter.txt', 'OFL-SourceSerif4.txt'].map((f) => [join(brand, 'fonte/fontes', f), `fonts/${f}`]),
-]) cpSync(from, join(out, 'acai', to), { recursive: true })
-write('acai/style.css', STYLE)
+]) cpSync(from, join(out, to), { recursive: true })
+write('style.css', STYLE)
 console.log(`Made in ${out}`)

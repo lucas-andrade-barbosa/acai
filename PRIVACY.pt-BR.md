@@ -90,4 +90,6 @@ Uma mudança é publicada nesta página com uma data nova. O histórico deste ar
 
 ## Contato
 
-Para dúvidas, [abra uma issue](https://github.com/lucas-andrade-barbosa/acai/issues). As issues são públicas, então não ponha dados pessoais nelas. Para algo reservado, use o [formulário privado](https://github.com/lucas-andrade-barbosa/acai/security/advisories/new).
+Escreva para [help@acainotes.com.br](mailto:help@acainotes.com.br). Usamos o seu endereço e o que você escrever só para responder. A mensagem passa pelo Cloudflare e chega em uma caixa do Gmail.
+
+Você também pode [abrir uma issue](https://github.com/lucas-andrade-barbosa/acai/issues). As issues são públicas, então não ponha dados pessoais nelas.

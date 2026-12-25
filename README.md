@@ -12,6 +12,7 @@ Açaí is a free, open source AI notetaker for Windows, Mac and Linux, and an al
   <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Download Açaí</strong></a> ·
   <a href="#install">How to install</a> ·
   <a href="#what-leaves-your-computer">What leaves your computer</a> ·
+  <a href="https://acainotes.com.br">Website</a> ·
   <a href="PRIVACY.md">Privacy policy</a> ·
   <a href="#good-to-know-before-you-start">Current limits</a>
 </p>
@@ -221,7 +222,7 @@ Tell people when you record them. Açaí has a ready text for that. The law on r
 - The AI reads images, text, PDF and Word files attached to a chat. It does not read files attached to a note, nor scanned PDFs.
 - The connections and the Granola import were tested with stand-ins built from each service's documentation. They have not been tested with the real services yet. The same goes for the newer AI services and for signing in with an account.
 
-Did something fail? [Tell us what happened](https://github.com/lucas-andrade-barbosa/acai/issues/new/choose).
+Did something fail? [Tell us what happened](https://github.com/lucas-andrade-barbosa/acai/issues/new/choose) or write to [help@acainotes.com.br](mailto:help@acainotes.com.br).
 
 ## Common questions
 
