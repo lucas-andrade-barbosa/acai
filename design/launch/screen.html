@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- A picture of the app standing on the brand's dark purple, 1920 by 1534 with clear corners. ?name= is a file of screens/ -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="art.css">
+<style>
+  .window { left: 90px; top: 90px; width: 1740px; border-radius: 30px }
+</style>
+<body>
+<div class="stage"><img class="window" alt=""></div>
+<script>
+  document.querySelector('img').src = `screens/${new URLSearchParams(location.search).get('name')}.png`
+</script>

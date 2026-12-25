@@ -1,0 +1,15 @@
+import type { Route } from '../http.ts'
+import { adminGroupPages } from './admin-groups.ts'
+import { adminPages } from './admin.ts'
+import { authRoutes } from './auth.ts'
+import { guestPages, guestRoutes } from './guests.ts'
+import { offerRoutes } from './offers.ts'
+import { questionRoutes } from './questions.ts'
+import { shareRoutes, sharePages } from './shares.ts'
+import { spacePages, spaceRoutes } from './spaces.ts'
+import { stopLinkRoutes, stopPages } from './stop-links.ts'
+import { teamPages, teamRoutes } from './team.ts'
+import { webRoutes } from './web.ts'
+import { workspaceRoutes } from './workspaces.ts'
+
+export const routes: Route[] = [...authRoutes, ...workspaceRoutes, ...shareRoutes, ...teamRoutes, ...offerRoutes, ...webRoutes, ...sharePages, ...teamPages, ...adminPages, ...adminGroupPages, ...guestRoutes, ...guestPages, ...questionRoutes, ...stopLinkRoutes, ...stopPages, ...spaceRoutes, ...spacePages]

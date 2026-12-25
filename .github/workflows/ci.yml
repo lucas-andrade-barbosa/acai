@@ -1,0 +1,68 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: 'ci-${{ github.ref }}', cancel-in-progress: "${{ github.ref != 'refs/heads/main' }}" }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      # a merge left half done in a document would pass every test
+      - run: "! git grep -nE '^(<<<<<<<|>>>>>>>) '"
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      # once, here: otherwise two test files download it at the same time and trip over each other
+      - run: npx install-electron
+      - run: npm test
+  server-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f server/Dockerfile -t acai-server .
+      - name: The image starts, answers and keeps its data
+        run: |
+          docker run -d --name acai -p 8787:8787 -v acai-data:/data acai-server
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8787/api/v1/server
+          docker exec acai node src/cli.ts create-workspace Teste owner@example.com
+          docker restart acai
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/healthz && break; sleep 1; done
+          docker exec acai node src/cli.ts workspaces | grep Teste
+      - name: The backup commands in the README work, more than once, and leave no copy behind
+        run: |
+          sed -n '/^file=acai-/,/^```/p' server/README.md | grep -v '^```' > "$RUNNER_TEMP/backup.sh"
+          grep -q 'cli.ts backup' "$RUNNER_TEMP/backup.sh"
+          mkdir "$RUNNER_TEMP/backups" && cd "$RUNNER_TEMP/backups"
+          bash -e ../backup.sh; sleep 1; bash -e ../backup.sh
+          test "$(ls | wc -l)" = 2
+          for f in *; do grep -q Teste "$f"; done
+          test -z "$(docker exec acai find /data /tmp -name '*.sqlite' ! -path /data/acai.sqlite)"
+      - if: failure()
+        run: docker logs acai
+  e2e:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { shard: [1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx install-electron
+      - run: npm test
+        if: matrix.shard == 1
+      - run: npm run build
+      - run: npx playwright test --shard=${{ matrix.shard }}/2
+        working-directory: app
+        # these machines are nobody's: the test that opens sound devices runs here
+        env: { ACAI_TEST_DEVICES: '1' }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: 'e2e-${{ matrix.shard }}', path: app/test-results, retention-days: 7 }

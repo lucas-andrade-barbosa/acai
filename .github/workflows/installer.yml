@@ -1,0 +1,40 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  speech:
+    uses: ./.github/workflows/speech.yml
+  build:
+    needs: speech
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: { name: speech-windows, path: app/resources/bin }
+      - run: npm run package:win -w app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # what makes the "Sign in with Google" and "Sign in with Microsoft" buttons work: docs/connectors/google.md and microsoft.md
+          # only for main and version tags. Any other branch, such as a pull request's, builds an app without the buttons, as does a fork
+          ACAI_GOOGLE_CLIENT_ID: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) && secrets.ACAI_GOOGLE_CLIENT_ID || '' }}
+          ACAI_GOOGLE_CLIENT_SECRET: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) && secrets.ACAI_GOOGLE_CLIENT_SECRET || '' }}
+          ACAI_MICROSOFT_CLIENT_ID: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) && secrets.ACAI_MICROSOFT_CLIENT_ID || '' }}
+          # set to true once Google has verified the app: until then the app explains Google's warning
+          ACAI_GOOGLE_VERIFIED: ${{ vars.ACAI_GOOGLE_VERIFIED }}
+      - name: The packaged app opens its window and quits by itself
+        run: node app/scripts/smoke-packaged.mjs
+        timeout-minutes: 9
+      - name: The installer installs, updates the open app and removes it, without starting PowerShell
+        run: ./app/scripts/check-installer.ps1
+        shell: pwsh
+        timeout-minutes: 20
+      - uses: actions/upload-artifact@v4
+        with: { name: acai-windows, path: 'app/dist/*.exe', retention-days: 14 }
+      # the same app without the installer, so that a test can drive it without installing anything
+      - uses: actions/upload-artifact@v4
+        with: { name: acai-windows-unpacked, path: app/dist/win-unpacked, retention-days: 14 }

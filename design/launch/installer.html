@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- The pictures of the installer. No words but the name: the installer speaks more than one language.
+     ?piece=install or uninstall is the side of the first and last pages, 164 by 314. ?piece=header is the corner of the others, 150 by 57,
+     on the pure white of the strip it stands in. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="art.css">
+<style>
+  img { position: absolute }
+  .install { background: var(--casca) }
+  .uninstall { background: var(--brilho) }
+  .install img, .uninstall img { left: 18px; top: 56px; width: 128px }
+  .header { background: #fff }
+  .header img { right: 14px; top: 13px; height: 32px }
+</style>
+<body>
+<img alt="Açaí">
+<script>
+  const piece = new URLSearchParams(location.search).get('piece')
+  document.body.className = piece
+  document.querySelector('img').src = `../marca/logos/svg/acai-${{ install: 'vertical-cor-fundo-escuro', uninstall: 'vertical-cor', header: 'horizontal-cor' }[piece]}.svg`
+</script>

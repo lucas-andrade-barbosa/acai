@@ -1,0 +1,59 @@
+# Builds the program that transcribes on the person's own computer and checks it with the app's own code.
+# The installer workflow calls this one. The result is cached by recipe, so it is only built again when the recipe changes.
+name: Speech engine
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths: [app/scripts/speech-build.mjs, app/native/whisper/**, app/src/main/modules/transcribe/whisper.ts, app/test/speech-real.test.ts, .github/workflows/speech.yml]
+permissions: { contents: read }
+env:
+  VULKAN: 1.4.341.1
+  VULKAN_SHA256: bcf2d75aa9556889ab974858666e20b3655b6055a0db704ccb47279ff33b5bfe
+  MODEL_SHA256: 422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - id: made
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/resources/bin
+            app/native/whisper/sample.wav
+          key: speech-windows-${{ hashFiles('app/scripts/speech-build.mjs', 'app/native/whisper/*.patch') }}
+      - name: Vulkan SDK
+        if: steps.made.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -o vulkan.exe "https://sdk.lunarg.com/sdk/download/$VULKAN/windows/vulkansdk-windows-X64-$VULKAN.exe"
+          echo "$VULKAN_SHA256  vulkan.exe" | sha256sum -c -
+          ./vulkan.exe --root "C:\\VulkanSDK" --accept-licenses --default-answer --confirm-command install
+          echo "VULKAN_SDK=C:\\VulkanSDK" >> "$GITHUB_ENV"
+          echo "C:\\VulkanSDK\\Bin" >> "$GITHUB_PATH"
+      - name: Build
+        if: steps.made.outputs.cache-hit != 'true'
+        run: |
+          node app/scripts/speech-build.mjs
+          cp app/native/whisper/.build/samples/jfk.wav app/native/whisper/sample.wav
+      - name: Needs nothing that a fresh Windows lacks
+        run: |
+          dumpbin=$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -find 'VC/Tools/MSVC/**/bin/Hostx64/x64/dumpbin.exe' | head -1)
+          cd app/resources/bin
+          for f in *.exe *.dll; do echo "== $f"; "$dumpbin" -nologo -dependents "$f" | grep -i '\.dll' | grep -vi 'dump of'; done | tee "$RUNNER_TEMP/needs.txt"
+          ! grep -iE 'vcruntime|msvcp|vcomp|libomp' "$RUNNER_TEMP/needs.txt"
+      - run: npm ci --no-audit --no-fund
+      - name: Model for the check
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/model.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin
+          echo "$MODEL_SHA256  $RUNNER_TEMP/model.bin" | sha256sum -c -
+      - name: The app reads speech with it
+        working-directory: app
+        run: ACAI_TEST_MODEL="$(cygpath -m "$RUNNER_TEMP")/model.bin" npx vitest run test/speech-real.test.ts
+      - uses: actions/upload-artifact@v4
+        with: { name: speech-windows, path: app/resources/bin, retention-days: 30, if-no-files-found: error }

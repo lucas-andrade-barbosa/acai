@@ -1,0 +1,38 @@
+import type { Dict, Lang } from '../../core/i18n'
+
+export const strings: Record<Lang, Dict> = {
+  'pt-BR': {
+    'people.ask.person': 'Perguntar sobre as reuniões com esta pessoa', 'people.ask.company': 'Perguntar sobre as reuniões com esta empresa',
+    'people.title': 'Pessoas', 'people.views': 'O que listar', 'people.tab.people': 'Pessoas', 'people.tab.companies': 'Empresas',
+    'people.search.people': 'Buscar pessoas', 'people.search.companies': 'Buscar empresas', 'people.sort': 'Ordenar por', 'people.sort.recent': 'Última reunião', 'people.sort.name': 'Nome',
+    'people.addPerson': 'Adicionar pessoa', 'people.addCompany': 'Adicionar empresa', 'people.newPerson': 'Nova pessoa', 'people.editPerson': 'Editar pessoa', 'people.newCompany': 'Nova empresa', 'people.editCompany': 'Editar empresa',
+    'people.field.name': 'Nome', 'people.field.email': 'E-mail', 'people.field.jobTitle': 'Cargo', 'people.field.company': 'Empresa', 'people.field.linkedin': 'LinkedIn', 'people.field.domain': 'Domínio',
+    'people.empty': 'Ninguém por aqui ainda', 'people.empty.body': 'Quem participa das suas reuniões aparece aqui.', 'people.noCompanies': 'Nenhuma empresa ainda', 'people.noCompanies.body': 'As empresas aparecem a partir do e-mail dos participantes.', 'people.nothing': 'Nada encontrado',
+    'people.notes': '{n} {n|nota|notas}', 'people.count': '{n} {n|pessoa|pessoas}', 'people.noEmail': 'Sem e-mail',
+    'people.duplicates': '{n} {n|possível duplicata|possíveis duplicatas}', 'people.review': 'Revisar', 'people.review.title': 'Possíveis duplicatas', 'people.review.body': 'Escolha o registro que fica e una, ou mantenha separados se forem pessoas diferentes.',
+    'people.keepSeparate': 'Manter separadas', 'people.keepSeparate.named': 'Manter separadas: {name}', 'people.merge': 'Unir', 'people.merge.named': 'Unir: {name}',
+    'people.merge.into.person': 'Unir com outra pessoa', 'people.merge.into.company': 'Unir com outra empresa', 'people.merge.confirm': 'Unir {from} em {to}?',
+    'people.merge.confirm.person': 'As notas, as tarefas, os e-mails e o que foi escrito em “Sobre” passam para o registro que fica. Nome, cargo, empresa e LinkedIn só passam se faltarem nele. Não dá para desfazer.', 'people.merge.confirm.company': 'As pessoas, os domínios e o que foi escrito em “Sobre” passam para a empresa que fica, com o nome dela. Não dá para desfazer.',
+    'people.delete.confirm': 'Excluir {name}?', 'people.delete.confirm.person': 'A pessoa sai de todas as notas, e o que foi escrito sobre ela é apagado. As notas continuam. Não dá para desfazer.', 'people.delete.confirm.company': 'O que foi escrito sobre a empresa é apagado. As pessoas continuam, sem empresa. Não dá para desfazer.',
+    'people.thisIsMe': 'Sou eu', 'people.otherEmails': 'Também usa: {emails}', 'people.about': 'Sobre', 'people.theirNotes': 'Notas', 'people.noNotes': 'Nenhuma nota ainda.', 'people.loadMore': 'Carregar mais', 'people.company.nobody': 'Ninguém nesta empresa ainda.',
+    'people.attendees': 'Participantes', 'people.attendees.add': 'Adicionar participantes', 'people.attendees.edit': 'Editar participantes', 'people.attendees.search': 'Nome ou e-mail', 'people.attendees.new': 'Adicionar “{name}”', 'people.attendees.remove': 'Remover {name}', 'people.more': 'Mais {n} {n|participante|participantes}', 'people.fewer': 'Mostrar menos',
+    'error.person_not_found': 'Esta pessoa não existe mais.', 'error.company_not_found': 'Esta empresa não existe mais.', 'error.email_taken': 'Outra pessoa já usa este e-mail.', 'error.email_in_trash': 'Quem usa este e-mail só está em notas na lixeira. Restaure a nota para ver a pessoa.', 'error.domain_taken': 'Outra empresa já usa este domínio.', 'error.merge_self': 'Não dá para unir um registro com ele mesmo.', 'error.person_bad_link': 'Este endereço não é válido.', 'error.company_bad_domain': 'Este endereço não é válido.',
+  },
+  en: {
+    'people.ask.person': 'Ask about the meetings with this person', 'people.ask.company': 'Ask about the meetings with this company',
+    'people.title': 'People', 'people.views': 'What to list', 'people.tab.people': 'People', 'people.tab.companies': 'Companies',
+    'people.search.people': 'Search people', 'people.search.companies': 'Search companies', 'people.sort': 'Sort by', 'people.sort.recent': 'Last meeting', 'people.sort.name': 'Name',
+    'people.addPerson': 'Add person', 'people.addCompany': 'Add company', 'people.newPerson': 'New person', 'people.editPerson': 'Edit person', 'people.newCompany': 'New company', 'people.editCompany': 'Edit company',
+    'people.field.name': 'Name', 'people.field.email': 'Email', 'people.field.jobTitle': 'Job title', 'people.field.company': 'Company', 'people.field.linkedin': 'LinkedIn', 'people.field.domain': 'Domain',
+    'people.empty': 'Nobody here yet', 'people.empty.body': 'The people in your meetings show up here.', 'people.noCompanies': 'No companies yet', 'people.noCompanies.body': 'Companies come from the email addresses of attendees.', 'people.nothing': 'Nothing found',
+    'people.notes': '{n} {n|note|notes}', 'people.count': '{n} {n|person|people}', 'people.noEmail': 'No email',
+    'people.duplicates': '{n} possible {n|duplicate|duplicates}', 'people.review': 'Review', 'people.review.title': 'Possible duplicates', 'people.review.body': 'Choose the record to keep and merge, or keep them separate if they are different people.',
+    'people.keepSeparate': 'Keep separate', 'people.keepSeparate.named': 'Keep separate: {name}', 'people.merge': 'Merge', 'people.merge.named': 'Merge: {name}',
+    'people.merge.into.person': 'Merge into another person', 'people.merge.into.company': 'Merge into another company', 'people.merge.confirm': 'Merge {from} into {to}?',
+    'people.merge.confirm.person': 'Notes, tasks, emails and what was written under “About” move to the record that stays. Name, job title, company and LinkedIn move only if it lacks them. This cannot be undone.', 'people.merge.confirm.company': 'People, domains and what was written under “About” move to the company that stays, which keeps its name. This cannot be undone.',
+    'people.delete.confirm': 'Delete {name}?', 'people.delete.confirm.person': 'They are removed from every note, and what was written about them is deleted. The notes stay. This cannot be undone.', 'people.delete.confirm.company': 'What was written about the company is deleted. The people stay, without a company. This cannot be undone.',
+    'people.thisIsMe': 'This is me', 'people.otherEmails': 'Also uses: {emails}', 'people.about': 'About', 'people.theirNotes': 'Notes', 'people.noNotes': 'No notes yet.', 'people.loadMore': 'Load more', 'people.company.nobody': 'Nobody in this company yet.',
+    'people.attendees': 'Attendees', 'people.attendees.add': 'Add attendees', 'people.attendees.edit': 'Edit attendees', 'people.attendees.search': 'Name or email', 'people.attendees.new': 'Add “{name}”', 'people.attendees.remove': 'Remove {name}', 'people.more': '{n} more {n|attendee|attendees}', 'people.fewer': 'Show fewer',
+    'error.person_not_found': 'This person no longer exists.', 'error.company_not_found': 'This company no longer exists.', 'error.email_taken': 'Another person already uses this email.', 'error.email_in_trash': 'Whoever uses this email is only in notes in the trash. Restore the note to see them.', 'error.domain_taken': 'Another company already uses this domain.', 'error.merge_self': 'A record cannot be merged with itself.', 'error.person_bad_link': 'This address is not valid.', 'error.company_bad_domain': 'This address is not valid.',
+  },
+}

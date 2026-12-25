@@ -1,0 +1,18 @@
+appId: io.github.lucas-andrade-barbosa.acai
+# the name people read. The program, its folder and the folder of its data stay `Acai`: with another name it would be another app beside the one installed
+productName: Açaí
+directories: { output: dist, buildResources: build }
+files: [out/**, package.json, '!**/*.map']
+extraResources:
+  - { from: resources, to: ., filter: ['**/*'] }
+  # licences that ask to travel with the app
+  - { from: ../THIRD_PARTY_NOTICES.md, to: THIRD_PARTY_NOTICES.md }
+asar: true
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  executableName: Acai
+  artifactName: Acai-windows-${arch}-${version}.${ext}
+# never change the guid: it identifies the installed app
+# the pictures are made by design/launch/render.mjs, in the exact size the installer shows: Windows enlarges the whole window on a dense screen
+nsis: { guid: 068ae9d8-25d5-5ba7-bddf-fecfaa1c9308, oneClick: false, installerLanguages: [en_US, pt_BR], allowToChangeInstallationDirectory: true, perMachine: false, deleteAppDataOnUninstall: false, shortcutName: Açaí, installerSidebar: installerSidebar.bmp, uninstallerSidebar: uninstallerSidebar.bmp, installerHeader: installerHeader.bmp }
+protocols: [{ name: Açaí, schemes: [acai] }]

@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/source-serif-4';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Açaí's own palette: neutrals with a trace of the fruit's purple. Use the roles below, never raw colours. */
+:root {
+  --bg: #faf8fb; --bg-side: #f3eff5; --raised: #ffffff; --elevated: #ffffff; --sunken: #efeaf1; --tint: #ede3f4; --chosen: #ffffff;
+  --ink: #231d29; --ink-2: #665d6e; --ink-3: #948b9b; --ink-inv: #ffffff;
+  --line: #231d2914; --line-strong: #231d2929;
+  --fill: #231d290d; --fill-hover: #231d2917; --primary: #231d29; --primary-hover: #3b3243;
+  --accent: #6d2e8c; --accent-soft: #6d2e8c1a; --danger: #b3263b; --danger-soft: #b3263b17; --warning: #8f5b00; --success: #2a7a4b; --rec: #d43d51;
+  --mark: #facc1566; --mark-raised: #facc1566;
+  --shadow: 0 1px 2px #1a122010, 0 8px 28px #1a12201f;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #262329; --bg-side: #1f1c22; --raised: #312d35; --elevated: #37333c; --sunken: #1c191f; --tint: #3b2c47; --chosen: #544e5b;
+  --ink: #f3eff5; --ink-2: #b1a8b8; --ink-3: #827a89; --ink-inv: #231d29;
+  --line: #f3eff517; --line-strong: #f3eff52b;
+  --fill: #f3eff512; --fill-hover: #f3eff51f; --primary: #f0ebf3; --primary-hover: #ffffff;
+  --accent: #c99be2; --accent-soft: #c99be226; --danger: #f2808f; --danger-soft: #f2808f1f; --warning: #e8b45a; --success: #7fce9e; --rec: #f0606f;
+  --mark: #facc1526; --mark-raised: #facc151a;
+  --shadow: 0 1px 2px #0005, 0 10px 32px #0007;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-side: var(--bg-side); --color-raised: var(--raised); --color-elevated: var(--elevated); --color-sunken: var(--sunken); --color-tint: var(--tint); --color-chosen: var(--chosen);
+  --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-ink-3: var(--ink-3); --color-ink-inv: var(--ink-inv);
+  --color-line: var(--line); --color-line-strong: var(--line-strong); --color-fill: var(--fill); --color-fill-hover: var(--fill-hover);
+  --color-primary: var(--primary); --color-primary-hover: var(--primary-hover); --color-accent: var(--accent); --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger); --color-danger-soft: var(--danger-soft); --color-warning: var(--warning); --color-success: var(--success); --color-rec: var(--rec);
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif; --font-serif: 'Source Serif 4 Variable', Georgia, serif;
+  --shadow-pop: var(--shadow);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
+@layer base {
+  * { border-color: var(--line); }
+  html, body, #root { height: 100%; }
+  /* text only for screen readers, far down a list, would otherwise make the whole window taller than itself and able to jump */
+  #root { position: relative; overflow: clip; }
+  body { margin: 0; color: var(--ink); font: 400 14px/20px var(--font-sans); -webkit-font-smoothing: antialiased; user-select: none; overflow: hidden; }
+  /* until the app says which theme it is in, the window's own colour is seen, or, in the small windows, what is behind them */
+  [data-theme] body { background: var(--bg); }
+  input, textarea, [contenteditable='true'], .selectable { user-select: text; }
+  button { cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  [data-pointer] :focus-visible:not(input, textarea, select, [contenteditable='true']) { outline: none; }
+  ::selection { background: var(--accent-soft); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border: 3px solid transparent; background-clip: content-box; border-radius: 8px; }
+}
+.drag { -webkit-app-region: drag; }
+.drag button, .drag a, .drag input, .no-drag { -webkit-app-region: no-drag; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* In a narrow window a panel covers the note and the bar under it, unless the bar has to be seen: then it gets a strip of its own under the
+   panel. When its warnings are too many for a low window they scroll, and the bar, which is the last of them, stays in sight. */
+@media (max-width: 860px) {
+  .under-panel:has([data-stays]) {
+    position: relative; bottom: 0; z-index: 20; order: 1; flex: none; max-height: 50%; padding: 8px 12px; overflow-y: auto; pointer-events: auto;
+    flex-direction: column-reverse; justify-content: flex-start; align-items: center; background: var(--bg); border-top: 1px solid var(--line);
+  }
+}
+
+/* rich text, shared by the editor and by read-only documents */
+.prose-note { font-size: 15px; line-height: 23px; outline: none; }
+.prose-note > * + * { margin-top: 8px; }
+.prose-note h1 { font: 600 20px/28px var(--font-sans); margin-top: 24px; }
+.prose-note h2 { font: 600 17px/25px var(--font-sans); margin-top: 22px; }
+.prose-note h3 { font: 600 15px/23px var(--font-sans); margin-top: 18px; }
+.prose-note > :first-child { margin-top: 0; }
+.prose-note ul { list-style: disc; padding-left: 20px; } .prose-note ol { list-style: decimal; padding-left: 22px; }
+.prose-note li { margin-top: 3px; } .prose-note li::marker { color: var(--ink-3); }
+.prose-note ul[data-type='taskList'] { list-style: none; padding-left: 2px; }
+.prose-note ul[data-type='taskList'] li { display: flex; gap: 8px; } .prose-note ul[data-type='taskList'] li > div { flex: 1; }
+.prose-note blockquote { border-left: 3px solid var(--line-strong); padding-left: 12px; color: var(--ink-2); }
+.prose-note code { background: var(--fill); border-radius: 4px; padding: 1px 4px; font-size: 13px; }
+.prose-note pre { background: var(--sunken); border-radius: 8px; padding: 12px; overflow-x: auto; } .prose-note pre code { background: none; padding: 0; }
+.prose-note mark { background: var(--mark); color: inherit; border-radius: 2px; box-decoration-break: clone; }
+.bg-raised > .prose-note { --mark: var(--mark-raised); }
+.prose-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.prose-note a[href^='acai:/person/'] { padding: 1px 4px; border-radius: 5px; background: var(--accent-soft); text-decoration: none; box-decoration-break: clone; cursor: pointer; }
+/* on a highlight, whose colour is enough to read against */
+.prose-note mark a[href^='acai:/person/'], .prose-note a[href^='acai:/person/']:has(mark) { background: none; }
+.prose-note a[href^='acai:/person/']:hover { text-decoration: underline; }
+.prose-note hr { border: 0; border-top: 1px solid var(--line-strong); margin: 18px 0; }
+.prose-note p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--ink-3); float: left; height: 0; pointer-events: none; }
+.prose-note ul[data-type='taskList'] li > label { padding-top: 1px; } .prose-note input[type='checkbox'] { accent-color: var(--accent); }
+.prose-note ul[data-type='taskList'] li[data-checked='true'] > div > p { color: var(--ink-3); text-decoration: line-through; }
+.prose-note img { max-width: 100%; border-radius: 8px; } .prose-note img.ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 2px; }
+.prose-note table { border-collapse: collapse; width: 100%; } .prose-note .tableWrapper { overflow-x: auto; }
+.prose-note th, .prose-note td { position: relative; border: 1px solid var(--line-strong); padding: 5px 9px; vertical-align: top; text-align: left; min-width: 60px; }
+.prose-note th { background: var(--fill); font-weight: 600; } .prose-note .selectedCell { background: var(--accent-soft); }
+.prose-note .column-resize-handle { position: absolute; top: 0; right: -2px; bottom: 0; width: 3px; background: var(--accent); pointer-events: none; } .prose-note.resize-cursor { cursor: col-resize; }
+.find-hit { background: color-mix(in srgb, var(--warning) 32%, transparent); border-radius: 2px; } .find-hit-current { background: color-mix(in srgb, var(--warning) 75%, transparent); }

@@ -1,0 +1,17 @@
+node_modules
+out
+dist
+.vite
+*.log
+*.tsbuildinfo
+test-results
+playwright-report
+coverage
+.env*
+*.sqlite*
+*.db
+target
+app/resources/bin/
+app/resources/models/
+app/native/whisper/.build/
+app/native/whisper/sample.wav

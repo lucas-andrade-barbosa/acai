@@ -1,0 +1,56 @@
+name: Something is not working / Algo não funciona
+description: Tell us what went wrong. / Conte o que deu errado.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Please leave out transcripts, names, e-mail addresses and keys.
+        Esta página é pública. Não coloque transcrições, nomes, e-mails nem chaves. Pode escrever em português.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / O que aconteceu?
+      description: Say also what you expected to happen. / Diga também o que você esperava.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too? / Como podemos ver também?
+      placeholder: |
+        1. I opened… / Abri…
+        2. I clicked… / Cliquei…
+  - type: input
+    id: version
+    attributes:
+      label: Açaí version / Versão do Açaí
+      description: It is in Settings → About. / Está em Configurações → Sobre.
+      placeholder: 0.2.0
+    validations: { required: true }
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options: [Windows 11, Windows 10, I do not know / Não sei]
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where? / Onde?
+      multiple: true
+      options:
+        - Installing or updating / Instalar ou atualizar
+        - Recording and sound / Gravação e som
+        - Transcription / Transcrição
+        - AI notes and chat / Notas da IA e conversa
+        - Calendar / Agenda
+        - Connections / Conexões
+        - Sharing and server / Compartilhamento e servidor
+        - Something else / Outra coisa
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else? / Mais alguma coisa?
+      description: |
+        Which headset or call app, which AI service, a screenshot. "Save diagnostics" in Settings → About makes a text file without your notes. Read it before attaching.
+        Qual fone ou programa de chamada, qual serviço de IA, uma captura de tela. "Salvar diagnóstico", em Configurações → Sobre, gera um arquivo de texto sem as suas notas. Leia antes de anexar.

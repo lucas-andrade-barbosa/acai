@@ -1,0 +1,13 @@
+{
+  "name": "acai-workspace",
+  "private": true,
+  "license": "MIT",
+  "workspaces": ["app", "server"],
+  "scripts": {
+    "dev": "npm run dev -w app",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build -w app",
+    "e2e": "npm run e2e -w app"
+  }
+}

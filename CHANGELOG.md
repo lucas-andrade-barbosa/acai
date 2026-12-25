@@ -1,0 +1,36 @@
+# Changelog
+
+What changed in each version of Açaí, newest first. Installers are on the [releases page](https://github.com/lucas-andrade-barbosa/acai/releases).
+
+## 0.2.1
+
+The first public version, for 64 bit Windows.
+
+**Recording and transcribing**
+- Hears the microphone and the computer's sound, with no bot in the call. It is off until you turn it on, and still being tested.
+- Transcribes on the computer with a model that Açaí picks and downloads. Deepgram or a service compatible with OpenAI can do it instead.
+- Asks if you want to record when a call starts.
+- Shows a small recording icon or bar over other windows.
+- Transcribes audio and video files of up to 6 hours.
+- Dictation into any program, off until you turn it on.
+
+**Notes**
+- AI notes and your own notes in separate tabs, with ten templates.
+- Folders, tags, search, people, companies and a page of tasks.
+- Import from files and from Granola. Export to Word, PDF, Markdown, text and subtitles.
+
+**AI**
+- Works with ChatGPT, Claude, OpenRouter, Gemini, Grok, DeepSeek, Muse, OpenAI, Qwen, Kimi, Mistral, Groq, Ollama and other servers compatible with OpenAI.
+- Chat about one note, a folder or everything, with links to where each answer came from.
+- Briefs before a meeting, follow-up messages after it, and recipes.
+
+**Connections**
+- Google Calendar, Microsoft 365, iCal addresses and `.ics` files.
+- Sends notes to other tools after a preview, and automations that you create.
+- An MCP server for assistants and a local API, both off until you turn them on.
+- An optional server, hosted by you, to share notes by link.
+
+**Known limits**
+- The installer is not signed, so Windows may show a warning.
+- Connections, newer AI services and signing in with an account were tested only with stand-ins, not yet with the real services.
+- The rest is in the [README](README.md#good-to-know-before-you-start).

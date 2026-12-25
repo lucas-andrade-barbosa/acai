@@ -1,0 +1,8 @@
+/* where a point came from: quiet next to the text, clear when looked for */
+.prose-note a[href^='acai:/note/'][href*='?'] { margin-left: 1px; padding: 0 4px; border-radius: 5px; color: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.prose-note a[href^='acai:/note/'][href*='?']:hover { background: var(--accent-soft); color: var(--accent); }
+/* points that came from the person's own notes */
+.prose-note li:has(> p > a[href$='view=mine']) > p { font-weight: 500; }
+/* their quiet colour cannot be read on a highlight */
+.prose-note mark a[href^='acai:/note/'][href*='?']:where(:not([href$='view=mine'], :hover)), .prose-note a[href^='acai:/note/'][href*='?']:where(:not([href$='view=mine'], :hover)):has(mark) { color: var(--ink-2); }
+.prose-note a[href$='view=mine'] { color: var(--accent); }
