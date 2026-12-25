@@ -60,6 +60,20 @@ function Assert-Quiet([int]$id, [string]$what) {
   if ($odd) { throw "$what started $($odd -join ', ')" }
   if (-not $names) { throw "${what}: no program was seen starting, so nothing was checked" }
 }
+# An update does all the work itself. The last check of this file proves that a program would have been seen
+function Assert-Alone([int]$id, [string]$what) {
+  $names = @(Get-Started $id)
+  if ($names) { throw "$what started $($names -join ', ')" }
+  "${what}: started nothing"
+}
+# nothing of the earlier version, and no copy of the installer, stays behind
+function Assert-Clean {
+  if (Test-Path "$folder\left-by-the-earlier-version.txt") { throw 'files of the earlier version were left' }
+  if (Test-Path "$folder\previous-version") { throw 'the folder used during the update was left' }
+  if (Test-Path "$env:LOCALAPPDATA\@acaiapp-updater") { throw 'a copy of the installer was left' }
+  $links = @(Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter '*.lnk' | Where-Object { $_.BaseName -in 'Acai', 'Açaí' })
+  if ($links.Count -ne 1) { throw "the start menu has the app $($links.Count) times" }
+}
 
 foreach ($for in '/currentuser', '/allusers') {
   $folder = if ($for -eq '/allusers') { "$env:ProgramFiles\Acai" } else { "$env:LOCALAPPDATA\Programs\Acai" }
@@ -67,17 +81,32 @@ foreach ($for in '/currentuser', '/allusers') {
 
   $id = Invoke-Setup $oldSetup '/S', $for
   Assert-Installed 'Acai'
+  Set-Content "$folder\left-by-the-earlier-version.txt" 'x'
   $open = Start-App
   $id = Invoke-Setup $setup '/S'
   if (-not $open.HasExited) { throw 'the update did not close the open app' }
   Assert-Installed 'Açaí'
-  Assert-Quiet $id "$for, over the earlier version"
+  Assert-Alone $id "$for, over the earlier version"
+  Assert-Clean
 
   $open = Start-App
   $id = Invoke-Setup $setup '/S'
   if (-not $open.HasExited) { throw 'installing again did not close the open app' }
   Assert-Installed 'Açaí'
-  Assert-Quiet $id "$for, over itself"
+  Assert-Alone $id "$for, over itself"
+  Assert-Clean
+
+  # a file that another program holds: the update gives up, and the version that was there is whole
+  $before = (Get-ChildItem $folder -Recurse -File).Count
+  $held = [System.IO.File]::Open("$folder\resources\app.asar", 'Open', 'Read', 'Read')
+  try {
+    $p = Start-Process $setup '/S' -PassThru
+    if (-not $p.WaitForExit(240000)) { throw 'the update did not end while a file was in use' }
+    if ($p.ExitCode -ne 2) { throw "the update ended with code $($p.ExitCode) while a file was in use" }
+  } finally { $held.Close() }
+  if ((Get-ChildItem $folder -Recurse -File).Count -ne $before) { throw 'an update that gave up left the app incomplete' }
+  Assert-Installed 'Açaí'
+  if (-not (Get-Entry)[0].UninstallString) { throw 'an update that gave up left the app without a way to remove it' }
 
   $open = Start-App
   $id = Invoke-Setup "$folder\Uninstall Acai.exe" '/S', $for
@@ -88,9 +117,20 @@ foreach ($for in '/currentuser', '/allusers') {
   Assert-Quiet $id "$for, uninstalling"
 }
 
+# from one person to all users: the version of that person goes away
+$folder = "$env:ProgramFiles\Acai"; $exe = "$folder\Acai.exe"
+$id = Invoke-Setup $oldSetup '/S', '/currentuser'
+$id = Invoke-Setup $setup '/S', '/allusers'
+Assert-Installed 'Açaí'
+if (Test-Path "$env:LOCALAPPDATA\Programs\Acai\Acai.exe") { throw 'the version of one person was left' }
+Assert-Quiet $id 'from one person to all users'
+$id = Invoke-Setup "$folder\Uninstall Acai.exe" '/S', '/allusers'
+for ($i = 0; $i -lt 60 -and ((Test-Path $exe) -or (Get-Entry).Count); $i++) { Start-Sleep 1 }
+if ((Test-Path $exe) -or (Get-Entry).Count) { throw 'the app was not removed' }
+
 # the watch itself: the earlier installer has to be caught starting PowerShell, or the checks above prove nothing
 $id = Invoke-Setup $oldSetup '/S', '/currentuser'
 $names = @(Get-Started $id)
 if ($names -notcontains 'powershell.exe') { throw "the earlier installer was seen starting only: $($names -join ', ')" }
 Unregister-Event starts
-'ok: the installer updates, installs again and removes the app, and starts nothing but its own uninstaller'
+'ok: the installer updates and installs again without starting any program, and removes the app with only its own uninstaller'

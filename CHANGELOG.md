@@ -2,6 +2,13 @@
 
 What changed in each version of Açaí, newest first. Installers are on the [releases page](https://github.com/lucas-andrade-barbosa/acai/releases).
 
+## 0.2.2
+
+**Installer**
+- An update takes the earlier version away by itself. It no longer starts a second program, which some antivirus programs stopped or took long to check.
+- It no longer keeps a copy of the installer on the computer, and removes the one that earlier versions left. That frees more than 100 MB.
+- If a file is in use, the update gives up and leaves the version that was there whole.
+
 ## 0.2.1
 
 The first public version, for 64 bit Windows.
