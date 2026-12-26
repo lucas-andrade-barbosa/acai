@@ -1,12 +1,14 @@
 // Makes the website: `node site/build.mjs <new folder>`. It needs nothing installed.
 // The home page is written here, and the meeting on it is invented: it comes from design/launch/content.mjs and meeting.pt.mjs.
 // The pictures in img/ are of the app with that same meeting, run with ACAI_FAKE=1.
+// The pages that compare Açaí with other apps are in guides.mjs.
 // The privacy policy and the terms come from the PRIVACY and TERMS files, so they say the same as the repository.
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import * as en from '../design/launch/content.mjs'
 import * as pt from './meeting.pt.mjs'
+import { GUIDES } from './guides.mjs'
 
 const here = import.meta.dirname, root = join(here, '..')
 const out = process.argv[2] && resolve(process.argv[2])
@@ -19,7 +21,7 @@ const SIGNATURE = readFileSync(join(root, 'app/src/renderer/src/modules/about/si
 
 const TEXT = {
   en: {
-    lang: 'en', meeting: en, phone: 1849, home: '/', policy: '/privacy/', terms: '/terms/', other: { lang: 'pt-BR', name: 'Português', home: '/pt/', policy: '/pt/privacy/', terms: '/pt/terms/' },
+    key: 'en', lang: 'en', meeting: en, phone: 1849, home: '/', policy: '/privacy/', terms: '/terms/', other: { lang: 'pt-BR', name: 'Português', home: '/pt/', policy: '/pt/privacy/', terms: '/pt/terms/' },
     files: { policy: 'PRIVACY.md', terms: 'TERMS.md' }, readme: `${REPO}#readme`,
     title: 'Açaí: AI meeting notes without a bot in the call', about: 'Açaí is a free, open source AI notetaker for Windows, with Mac and Linux in testing. It transcribes meetings on your computer, with no bot in the call, and the AI you choose writes the notes.',
     skip: 'Skip to the content', menu: 'Menu', nav: ['What it does', 'Your data', 'Google Calendar', 'Privacy policy'],
@@ -51,7 +53,7 @@ const TEXT = {
     source: ['This page is also in the', 'project on GitHub', 'where its history is kept.'],
   },
   pt: {
-    lang: 'pt-BR', meeting: pt, phone: 1638, home: '/pt/', policy: '/pt/privacy/', terms: '/pt/terms/', other: { lang: 'en', name: 'English', home: '/', policy: '/privacy/', terms: '/terms/' },
+    key: 'pt', lang: 'pt-BR', meeting: pt, phone: 1638, home: '/pt/', policy: '/pt/privacy/', terms: '/pt/terms/', other: { lang: 'en', name: 'English', home: '/', policy: '/privacy/', terms: '/terms/' },
     files: { policy: 'PRIVACY.pt-BR.md', terms: 'TERMS.pt-BR.md' }, readme: `${REPO}/blob/main/README.pt-BR.md`,
     title: 'Açaí: notas de reunião com IA, sem robô na chamada', about: 'O Açaí é um aplicativo gratuito e de código aberto para Windows, com Mac e Linux em teste. Transcreve as reuniões no seu computador, sem robô na chamada, e a IA que você escolher escreve as notas.',
     skip: 'Ir para o conteúdo', menu: 'Menu', nav: ['O que ele faz', 'Seus dados', 'Google Agenda', 'Política de privacidade'],
@@ -86,10 +88,13 @@ const TEXT = {
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** The little of Markdown that the policy and the terms use. Anything else stops the build, so that nothing comes out wrong in silence. */
+/** the pages of this website that a text links to. They are checked at the end */
+const inside = new Set()
+/** The little of Markdown that the policy, the terms and the guides use. Anything else stops the build, so that nothing comes out wrong in silence. */
 function markdown(text, t) {
   const link = (to) => {
     if (/^https:\/\//.test(to) || to === `mailto:${MAIL}`) return to
+    if (to.startsWith('/')) { inside.add(to.split('#')[0]); return to }
     const [file, hash] = to.split('#')
     const here = Object.keys(t.files).find((k) => t.files[k] === file)
     if (here && !hash) return t[here]
@@ -149,7 +154,7 @@ ${body}
 </main>
 <footer class="foot"><img class="fruit" src="/img/fruit-large.svg" alt="" width="100" height="100" loading="lazy"><div class="wrap">
 <img class="sign" src="/img/logo-dark.svg" alt="Açaí" width="129" height="50" loading="lazy">
-<nav><a href="${REPO}">${t.foot[0]}</a><a href="${REPO}/issues">${t.foot[1]}</a><a href="${t.policy}">${t.foot[2]}</a><a href="${t.terms}">${t.foot[3]}</a><a href="mailto:${MAIL}">${MAIL}</a></nav>
+<nav><a href="${REPO}">${t.foot[0]}</a><a href="${REPO}/issues">${t.foot[1]}</a><a href="${t.policy}">${t.foot[2]}</a><a href="${t.terms}">${t.foot[3]}</a>${GUIDES.map((g) => `<a href="${g[t.key].path}">${g[t.key].short}</a>`).join('')}<a href="mailto:${MAIL}">${MAIL}</a></nav>
 <p class="legal">${t.legal}</p>
 <div class="by"><span>${t.by}</span><svg viewBox="0 0 372 142" width="92" height="35" fill="currentColor" aria-hidden="true"><path d="${SIGNATURE}"/></svg><a href="https://github.com/lucas-andrade-barbosa">lucas-andrade-barbosa</a></div>
 </div></footer>
@@ -231,17 +236,36 @@ ${curve('across', '43 -79 28 23', 'rotate(-90)')}
 <div class="know"><h3>${t.know}</h3><p>${t.note} <a href="${t.readme}">${t.guide}</a></p></div></div>
 </div></section>`
 
+const made = []
 const write = (path, text) => { mkdirSync(join(out, path, '..'), { recursive: true }); writeFileSync(join(out, path), text) }
 for (const t of Object.values(TEXT)) {
+  made.push([t.home, t.other.home])
   write(`${t.home}index.html`, page(t, { path: t.home, other: t.other.home, title: t.title, about: t.about, body: home(t) }))
   for (const [name, file] of Object.entries(t.files)) {
     // the first line of the file only switches between the languages, which the page has at the top
     const text = readFileSync(join(root, file), 'utf8').replace(/\r\n/g, '\n').replace(/^.*\n/, '')
     const title = /^# (.+)$/m.exec(text)[1]
+    made.push([t[name], t.other[name]])
     write(`${t[name]}index.html`, page(t, { path: t[name], other: t.other[name], title, about: title,
       body: `<div class="wrap paper"><article>${markdown(text, t)}<p>${t.source[0]} <a href="${REPO}/blob/main/${file}">${t.source[1]}</a>, ${t.source[2]}</p></article></div>` }))
   }
 }
+for (const g of GUIDES) for (const t of Object.values(TEXT)) {
+  const { path, title, about, text } = g[t.key], other = g[t.key === 'en' ? 'pt' : 'en'].path
+  made.push([path, other])
+  write(`${path}index.html`, page(t, { path, other, title, about, body: `<div class="wrap paper guide"><article>${markdown(text, t)}\n<p>${get(t)}</p><p class="small">${t.small}</p></article></div>` }))
+}
+for (const to of inside) if (!made.some(([path]) => path === to)) throw new Error(`A page links to ${to}, which does not exist`)
+// tells search engines which pages there are, each with its twin in the other language
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${made.map(([path, other]) => {
+    const [en, pt] = path.startsWith('/pt/') ? [other, path] : [path, other]
+    return `<url><loc>${ORIGIN}${path}</loc><xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}${en}"/><xhtml:link rel="alternate" hreflang="pt-BR" href="${ORIGIN}${pt}"/></url>`
+  }).join('\n')}
+</urlset>
+`)
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
 // tells Google who the site belongs to. It has to stay for as long as Google shows Açaí's name when people sign in
 write('googleea93d7d88f0a2f94.html', 'google-site-verification: googleea93d7d88f0a2f94.html')
 // tells who finds a security problem where to report it (RFC 9116). The date has to be less than a year ahead, so publish the site again before it passes
