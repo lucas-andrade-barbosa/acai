@@ -2,11 +2,11 @@
 
 # Açaí privacy policy
 
-Last updated: December 25, 2026
+Last updated: December 26, 2026
 
-Açaí is a free, open source program for your computer that records, transcribes and writes the notes of your meetings. It has no account of its own, and we run no server that receives your data. Nobody in the project can see your notes, your recordings or your calendar.
+Açaí is a free, open source program that records, transcribes and writes the notes of your meetings, on your computer and on your phone. It has no account of its own, and we run no server that receives your data. Nobody in the project can see your notes, your recordings or your calendar.
 
-This page says what Açaí does with your data, and with the data it gets from Google when you connect your calendar.
+This page says what Açaí does with your data, and with the data it gets from Google when you connect your calendar. The app for iPhone and Android has a part of its own, "On your phone (iPhone and Android)", and the rest is about the computer.
 
 ## What Açaí keeps on your computer
 
@@ -65,6 +65,66 @@ We do not use data from Google for ads, do not sell it, and do not use it to tra
 ## Google Docs and Gmail
 
 These two work only with a Google registration that you create yourself. Açaí creates documents, and reaches only the files it created or that you opened with it. In Gmail it creates drafts, which you send yourself.
+
+## On your phone (iPhone and Android)
+
+This part is about the Açaí app for iPhone and Android. What the other parts of this page say about the computer does not apply to it.
+
+### What stays on the phone
+
+Notes, transcripts, tasks, people, chats, calendars and settings. We have no account, server or usage statistics that receive this data, and nobody in the project has access to it.
+
+Speech is transcribed on the device itself. Transcription needs Android 13 or newer, or an iPhone with iOS 17 or newer, and a language the device can transcribe. On Android 10, 11 and 12, Açaí records the sound and keeps it in the note, without text. The sound is deleted once it becomes text, unless you choose to keep it, or while its text is still to be written.
+
+The keys of AI services, the access to calendars and the addresses of calendars are encrypted in the system's safe.
+
+The iPhone backup, when it is on, includes the notes, without the sound and without the keys. On Android, the notes do not go into the cloud backup. When you move your data straight to a new phone, the notes and the sound you kept go along, without the keys.
+
+### Permissions
+
+Microphone, to record when you ask. Speech recognition, on the iPhone, to transcribe on the device. Calendar, optional and only read. Notifications and microphone in the background, on Android, so that a recording goes on with the screen off and shows that it is going on.
+
+### What leaves the phone, and when
+
+**An AI service you connect.** With no service connected, no text goes to an AI service. With one connected, the text goes straight from the phone to it, under that service's privacy rules:
+
+- To write the notes: the transcript, what you typed, the title, the date and time of the meeting, the names of people, the instructions you gave (there and then, in the folder and in the note template), the tasks the note already has, with who has each, and the name and the text about yourself that you filled in your profile.
+- To name a note that has no title: the beginning of the written notes.
+- When you chat: the question, the earlier questions and answers of the chat, the text of the notes the question is about (what you typed, the written notes and the transcript), the titles, dates and names of people of other notes, your profile and today's date.
+- When you connect or change the model: the key, to list the models, and a test question with nothing of yours.
+
+A guest with no name goes only by the part of the address before the @. The sound is never sent. The place, description and link of calendar events are not sent. While a service is connected, notes are written on their own at the end of each recording: you can turn this off in Settings, Artificial intelligence, "Write when a recording ends".
+
+**Signing in with ChatGPT.** OpenAI receives the name of the app and a random number that identifies this installation.
+
+**Gemini Nano, on some Android phones, only after you agree.** The text stays on the device, and Google receives technical data about the use, such as the phone model, the app version, an identifier of the installation, the size of the text, the time taken and errors.
+
+**Language and on-device model.** If they are missing, the phone's system downloads them.
+
+**What you share** goes to the app you choose. Links you tap open in the browser or in the e-mail app.
+
+### Calendars
+
+The calendar is optional, and Açaí only reads it: it creates, changes and deletes no events.
+
+- **The phone's own calendar:** read as it is shown, on the device.
+- **Google Calendar:** Açaí asks to see the list of your calendars (`calendar.calendarlist.readonly`) and your events (`calendar.events.readonly`).
+- **Outlook:** it asks for `User.Read`, `Calendars.Read` and `offline_access`.
+- **The address of a calendar:** the phone downloads the file at that address.
+
+The requests go straight from the phone to Google, Microsoft or the address you pasted, when you open the app and the last reading is more than five minutes old. From connected calendars, the phone keeps the account's address, the name and colour of the calendars and, for the events from yesterday to two weeks ahead, the title, start and end, place, and the name, address and reply of each guest. The description of an event comes in the service's answer, but is not kept.
+
+When you start a note from an event, its title goes to the note and its guests go to your list of people. From there they can go to the AI service, as described above.
+
+### Data received from Google
+
+Açaí's use and transfer to any other app of information received from Google APIs will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. We do not use this data for ads, do not sell it and do not use it to train AI models.
+
+### How to disconnect and delete
+
+- **A calendar:** Settings, Calendars, tap the calendar and then "Remove from Açaí". Its events and its sign-in leave the phone. For Google, Açaí also asks to end the access: check [your account's connections](https://myaccount.google.com/connections) and remove Açaí there if it is still listed. Google treats the phone and the computer as one grant: if Açaí on your computer uses the same account, it loses access to the calendar too, and you will need to connect again there. The same goes for “Delete everything”. For Microsoft, remove the access in [your account's permissions](https://account.live.com/consent/Manage) (work or school accounts: [myapps.microsoft.com](https://myapps.microsoft.com)). The notes you made stay.
+- **An AI service:** Settings, Artificial intelligence, "Disconnect". The key or the sign-in leaves the phone. To delete what was already sent, ask the service.
+- **Everything:** in Settings, "Delete everything" removes the data from the device. So does uninstalling the app. Copies in an iPhone backup stay in the backup.
 
 ## Other things that can leave your computer
 

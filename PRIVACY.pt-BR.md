@@ -2,11 +2,11 @@
 
 # Política de privacidade do Açaí
 
-Última atualização: 25 de dezembro de 2026
+Última atualização: 26 de dezembro de 2026
 
-O Açaí é um programa gratuito e de código aberto que grava, transcreve e escreve as notas das suas reuniões no seu computador. Ele não tem conta própria, e nós não temos nenhum servidor que receba os seus dados. Ninguém do projeto vê as suas notas, as suas gravações nem a sua agenda.
+O Açaí é um programa gratuito e de código aberto que grava, transcreve e escreve as notas das suas reuniões, no computador e no celular. Ele não tem conta própria, e nós não temos nenhum servidor que receba os seus dados. Ninguém do projeto vê as suas notas, as suas gravações nem a sua agenda.
 
-Esta página diz o que o Açaí faz com os seus dados, e com os dados que recebe do Google quando você conecta a sua agenda. Se houver diferença entre os dois idiomas, vale o texto em inglês.
+Esta página diz o que o Açaí faz com os seus dados, e com os dados que recebe do Google quando você conecta a sua agenda. O aplicativo de iPhone e Android tem uma parte própria, "No celular (iPhone e Android)", e o resto fala do computador. Se houver diferença entre os dois idiomas, vale o texto em inglês.
 
 ## O que o Açaí guarda no seu computador
 
@@ -65,6 +65,66 @@ Não usamos dados do Google para anúncios, não os vendemos e não os usamos pa
 ## Google Docs e Gmail
 
 Esses dois só funcionam com um registro no Google feito por você. O Açaí cria documentos, e só alcança os arquivos que ele criou ou que você abriu com ele. No Gmail ele cria rascunhos, e quem envia é você.
+
+## No celular (iPhone e Android)
+
+Esta parte vale para o aplicativo Açaí de iPhone e Android. O que está nas outras partes desta página sobre o computador não vale para ele.
+
+### O que fica no celular
+
+Notas, transcrições, tarefas, pessoas, conversas, agendas e configurações. Nós não temos conta, servidor nem estatística de uso que receba esses dados, e ninguém do projeto tem acesso a eles.
+
+A fala é transcrita no próprio aparelho. A transcrição precisa de Android 13 ou mais novo, ou de um iPhone com iOS 17 ou mais novo, e de um idioma que o aparelho saiba transcrever. No Android 10, 11 e 12 o Açaí grava o som e o guarda na nota, sem texto. O som é apagado depois de virar texto, a não ser que você escolha guardar, ou enquanto o texto não saiu.
+
+As chaves dos serviços de IA, o acesso às agendas e os endereços de agenda ficam cifrados no cofre do sistema.
+
+O backup do iPhone, se estiver ligado, inclui as notas, sem o som e sem as chaves. No Android, as notas não entram no backup na nuvem. Ao passar os dados direto para um celular novo, as notas e o som guardado vão junto, sem as chaves.
+
+### Permissões
+
+Microfone, para gravar quando você pede. Reconhecimento de fala, no iPhone, para transcrever no aparelho. Agenda, opcional e só para leitura. Notificações e microfone em segundo plano, no Android, para a gravação continuar com a tela apagada e mostrar que está em andamento.
+
+### O que sai do celular, e quando
+
+**Serviço de IA que você conectar.** Sem um serviço conectado, nenhum texto vai para um serviço de IA. Com um conectado, o texto vai direto do celular para ele, e valem as regras de privacidade desse serviço:
+
+- Para escrever as notas: a transcrição, o que você anotou, o título, a data e a hora da reunião, os nomes das pessoas, as instruções que você deu (na hora, na pasta e no modelo de nota), as tarefas que a nota já tem, com o responsável, e o nome e o texto sobre você que preencheu no perfil.
+- Para dar um título a uma nota sem nome: o começo das notas escritas.
+- Quando você conversa: a pergunta, as perguntas e respostas anteriores da conversa, o texto das notas a que a pergunta se refere (o que você anotou, as notas escritas e a transcrição), os títulos, datas e nomes de participantes de outras notas, o seu perfil e a data de hoje.
+- Ao conectar ou trocar o modelo: a chave, para listar os modelos, e uma pergunta de teste sem nada seu.
+
+Um convidado sem nome vai só pela parte do e-mail antes do @. O som nunca é enviado. O local, a descrição e o link dos eventos da agenda não são enviados. As notas são escritas sozinhas ao fim de cada gravação enquanto houver um serviço conectado: dá para desligar em Configurações, Inteligência artificial, "Escrever ao encerrar a gravação".
+
+**Entrada com o ChatGPT.** A OpenAI recebe o nome do aplicativo e um número aleatório que identifica esta instalação.
+
+**Gemini Nano, em alguns Android, só depois do seu aceite.** O texto fica no aparelho, e o Google recebe dados técnicos do uso, como o modelo do aparelho, a versão do app, um identificador da instalação, o tamanho do texto, o tempo e os erros.
+
+**Idioma e modelo do aparelho.** Se faltarem, o próprio sistema do celular os baixa.
+
+**O que você compartilha** vai para o aplicativo que você escolher. Os links que você toca abrem no navegador ou no aplicativo de e-mail.
+
+### Agendas
+
+A agenda é opcional, e o Açaí só a lê: não cria, não muda e não apaga eventos.
+
+- **Agenda do próprio celular:** é lida na hora, no aparelho.
+- **Google Agenda:** o Açaí pede para ver a lista das suas agendas (`calendar.calendarlist.readonly`) e os eventos (`calendar.events.readonly`).
+- **Outlook:** pede `User.Read`, `Calendars.Read` e `offline_access`.
+- **Endereço de uma agenda:** o celular baixa o arquivo desse endereço.
+
+Os pedidos vão direto do celular ao Google, à Microsoft ou ao endereço colado, ao abrir o app, quando a última leitura tem mais de cinco minutos. Das agendas conectadas, ficam no celular o endereço da conta, o nome e a cor das agendas e, para os eventos de ontem até duas semanas à frente, o título, o início e o fim, o local, e o nome, o e-mail e a resposta de cada participante. A descrição do evento vem na resposta do serviço, mas não é guardada.
+
+Quando você começa uma nota a partir de um evento, o título vai para a nota e os participantes vão para a sua lista de pessoas. Dali eles podem ir ao serviço de IA, como descrito acima.
+
+### Dados recebidos do Google
+
+O uso e a transferência, para qualquer outro app, de informações que o Açaí recebe das APIs do Google seguem a [Política de Dados do Usuário dos Serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy), inclusive os requisitos de Uso Limitado. Não usamos esses dados para anúncios, não os vendemos e não os usamos para treinar modelos de IA.
+
+### Como desconectar e apagar
+
+- **Uma agenda:** Configurações, Agendas, toque na agenda e em "Remover do Açaí". Os eventos e o acesso saem do celular. No Google, o Açaí também pede o fim do acesso: confira em [conexões da sua conta](https://myaccount.google.com/connections) e remova o Açaí ali se ele ainda aparecer. O Google trata o celular e o computador como um acesso só: se o Açaí do computador usa a mesma conta, ele também perde o acesso à agenda, e será preciso conectar de novo lá. O mesmo vale para “Apagar tudo”. Na Microsoft, retire o acesso nas [permissões da sua conta](https://account.live.com/consent/Manage) (contas do trabalho ou da escola: [myapps.microsoft.com](https://myapps.microsoft.com)). As notas que você fez continuam.
+- **Um serviço de IA:** em Configurações, Inteligência artificial, "Desconectar". A chave ou o acesso sai do celular. Para apagar o que já foi enviado, peça ao serviço.
+- **Tudo:** em Configurações, "Apagar tudo" remove os dados do aparelho. Desinstalar o app também. Cópias em um backup do iPhone ficam no backup.
 
 ## O que mais pode sair do seu computador
 
