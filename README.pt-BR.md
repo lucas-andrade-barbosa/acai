@@ -10,6 +10,8 @@
 
 O Açaí é um aplicativo gratuito e de código aberto para Windows, Mac e Linux que faz as notas das suas reuniões. É uma alternativa ao Granola. Ele ouve o seu microfone e o som do computador, então ninguém a mais entra na chamada. A conversa vira texto no seu próprio computador, e o serviço de IA que você escolher escreve as notas.
 
+Para conversas presenciais, existe o [Açaí para Android no Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app). O aplicativo para iPhone chega em breve.
+
 <p align="center">
   <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Baixar o Açaí</strong></a> ·
   <a href="#instalar">Como instalar</a> ·
@@ -103,6 +105,8 @@ Abra a [versão mais recente](https://github.com/lucas-andrade-barbosa/acai/rele
 | Mac, **em teste** | `Acai-mac-arm64`, que termina em `.dmg` | Chip da Apple (M1 ou mais novo) e macOS 13 ou mais novo. Para ouvir o som do computador e perceber chamadas, macOS 14.2 ou mais novo |
 | Linux, **em teste** | `Acai-linux-x64`, que termina em `.deb` | Ubuntu 22.04 ou mais novo, ou Debian 12 ou mais novo, de 64 bits (x64) |
 | Outro Linux, **em teste** | `Acai-linux-x64`, que termina em `.AppImage` | glibc 2.35 ou mais nova, de 64 bits (x64). No Ubuntu 24.04 ou mais novo, use o `.deb` |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app) | Android 10 ou mais novo. Para a fala virar texto, Android 13 ou mais novo |
+| iPhone, **em breve** | | Esperando a análise da Apple |
 
 **No Windows**
 
@@ -220,6 +224,7 @@ Avise as pessoas quando for gravar. O Açaí tem um texto pronto para isso. A le
 - Com caixas de som, o microfone pode ouvir também as outras pessoas. Fones evitam isso.
 - Se a reunião tem mais de um idioma, falas curtas podem sair no idioma errado.
 - As notas não são sincronizadas entre computadores. Use o backup para levar tudo a outro.
+- O aplicativo de celular é um programa separado, e o código dele não está publicado. Ele grava a conversa ao redor do celular, e não as chamadas de outros aplicativos. As notas dele não passam para o computador.
 - A agenda mostra os últimos 30 dias e os próximos 60.
 - A IA lê imagens, texto, PDF e Word anexados a uma conversa com ela. Não lê os arquivos anexados a uma nota nem PDF escaneado.
 - As conexões e a importação do Granola foram testadas com imitações feitas a partir da documentação de cada serviço. Ainda não foram testadas com os serviços de verdade. O mesmo vale para os serviços de IA mais novos e para o login com conta.

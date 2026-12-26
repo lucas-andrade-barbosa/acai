@@ -8,6 +8,8 @@
 
 Açaí is a free, open source AI notetaker for Windows, Mac and Linux, and an alternative to Granola. It listens to your microphone and to your computer's sound, so nobody extra joins the call. It turns the conversation into text on your own computer. Then the AI service you choose writes the notes.
 
+For conversations in person, there is [Açaí for Android on Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app). The iPhone app is coming soon.
+
 <p align="center">
   <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Download Açaí</strong></a> ·
   <a href="#install">How to install</a> ·
@@ -101,6 +103,8 @@ Open the [latest release](https://github.com/lucas-andrade-barbosa/acai/releases
 | Mac, **in testing** | `Acai-mac-arm64`, ending in `.dmg` | Apple silicon (M1 or newer) and macOS 13 or newer. To hear the computer's sound and notice calls, macOS 14.2 or newer |
 | Linux, **in testing** | `Acai-linux-x64`, ending in `.deb` | Ubuntu 22.04 or newer, or Debian 12 or newer, 64 bit (x64) |
 | Other Linux, **in testing** | `Acai-linux-x64`, ending in `.AppImage` | glibc 2.35 or newer, 64 bit (x64). On Ubuntu 24.04 or newer, use the `.deb` |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app) | Android 10 or newer. To turn speech into text, Android 13 or newer |
+| iPhone, **coming soon** | | Waiting for Apple's review |
 
 **On Windows**
 
@@ -218,6 +222,7 @@ Tell people when you record them. Açaí has a ready text for that. The law on r
 - With loudspeakers, the microphone may hear the other people too. Headphones avoid that.
 - If you speak more than one language in a meeting, short lines may come out in the wrong one.
 - Notes do not sync between computers. Use the backup to move them.
+- The phone app is a separate program, and its code is not published. It records the conversation around the phone, not the calls in other apps. Its notes do not go to the computer.
 - The calendar shows the last 30 days and the next 60.
 - The AI reads images, text, PDF and Word files attached to a chat. It does not read files attached to a note, nor scanned PDFs.
 - The connections and the Granola import were tested with stand-ins built from each service's documentation. They have not been tested with the real services yet. The same goes for the newer AI services and for signing in with an account.

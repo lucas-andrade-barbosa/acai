@@ -17,18 +17,19 @@ if (!out || existsSync(out)) throw new Error('Give the path of a folder that doe
 const ORIGIN = 'https://acainotes.com.br'
 const MAIL = 'help@acainotes.com.br'
 const REPO = 'https://github.com/lucas-andrade-barbosa/acai'
+const PLAY = 'https://play.google.com/store/apps/details?id=br.com.acai.app'
 const SIGNATURE = readFileSync(join(root, 'app/src/renderer/src/modules/about/signature.tsx'), 'utf8').match(/<path d="([^"]+)"/)[1]
 
 const TEXT = {
   en: {
     key: 'en', lang: 'en', meeting: en, phone: 1849, home: '/', policy: '/privacy/', terms: '/terms/', other: { lang: 'pt-BR', name: 'Português', home: '/pt/', policy: '/pt/privacy/', terms: '/pt/terms/' },
     files: { policy: 'PRIVACY.md', terms: 'TERMS.md' }, readme: `${REPO}#readme`,
-    title: 'Açaí: AI meeting notes without a bot in the call', about: 'Açaí is a free, open source AI notetaker for Windows, with Mac and Linux in testing. It transcribes meetings on your computer, with no bot in the call, and the AI you choose writes the notes.',
+    title: 'Açaí: AI meeting notes without a bot in the call', about: 'Açaí is a free, open source AI notetaker for Windows, with Mac and Linux in testing. It transcribes meetings on your computer, with no bot in the call, and the AI you choose writes the notes. Also on Android.',
     skip: 'Skip to the content', menu: 'Menu', nav: ['What it does', 'Your data', 'Google Calendar', 'Privacy policy'],
     slogan: ['Do you like Açaí with granola?', 'It’s delicious.'], lead: 'AI meeting notes. No bots invited.',
     intro: 'Açaí is a free and open source notepad for meetings. It hears your microphone and your computer’s sound, turns the conversation into text on your computer, and the AI service you choose writes the notes.',
-    get: 'Download Açaí', small: 'Early version, for Windows. Mac and Linux are in testing.',
-    systems: [['Windows', '', 'Windows 10 or newer, 64 bit. The file ends in .exe.'], ['Mac', 'in testing', 'Apple silicon and macOS 13 or newer. To hear the computer’s sound, macOS 14.2. The file ends in .dmg.'], ['Linux', 'in testing', 'Ubuntu 22.04 or Debian 12, or newer, 64 bit: the .deb file. For others, the AppImage.']],
+    get: 'Download Açaí', small: `Early version, for Windows. Mac and Linux are in testing. There is an <a href="${PLAY}">Android app</a> too, and the iPhone one is coming.`,
+    systems: [['Windows', '', 'Windows 10 or newer, 64 bit. The file ends in .exe.'], ['Mac', 'in testing', 'Apple silicon and macOS 13 or newer. To hear the computer’s sound, macOS 14.2. The file ends in .dmg.'], ['Linux', 'in testing', 'Ubuntu 22.04 or Debian 12, or newer, 64 bit: the .deb file. For others, the AppImage.'], ['Android', '', `On <a href="${PLAY}">Google Play</a>, for Android 10 or newer. It records the conversation around the phone, not the calls in other apps. Turning speech into text needs Android 13. Notes do not go from the phone to the computer.`], ['iPhone', 'coming soon', 'Waiting for Apple’s review.']],
     alt: { hero: 'A meeting note in Açaí beside its transcript', chat: 'An answer in Açaí with the list of notes it came from', panel: 'The small recording window with the live transcript' },
     demo: { title: 'See where each line came from', text: 'The notes keep the time of what was said. Choose a line and find that moment in the transcript.', legend: 'Lines of the note', talk: 'Transcript', me: 'Me', made: 'The meeting is invented, to show how it works.' },
     does: {
@@ -55,12 +56,12 @@ const TEXT = {
   pt: {
     key: 'pt', lang: 'pt-BR', meeting: pt, phone: 1638, home: '/pt/', policy: '/pt/privacy/', terms: '/pt/terms/', other: { lang: 'en', name: 'English', home: '/', policy: '/privacy/', terms: '/terms/' },
     files: { policy: 'PRIVACY.pt-BR.md', terms: 'TERMS.pt-BR.md' }, readme: `${REPO}/blob/main/README.pt-BR.md`,
-    title: 'Açaí: notas de reunião com IA, sem robô na chamada', about: 'O Açaí é um aplicativo gratuito e de código aberto para Windows, com Mac e Linux em teste. Transcreve as reuniões no seu computador, sem robô na chamada, e a IA que você escolher escreve as notas.',
+    title: 'Açaí: notas de reunião com IA, sem robô na chamada', about: 'O Açaí é um aplicativo gratuito e de código aberto para Windows, com Mac e Linux em teste. Transcreve as reuniões no seu computador, sem robô na chamada, e a IA que você escolher escreve as notas. Também no Android.',
     skip: 'Ir para o conteúdo', menu: 'Menu', nav: ['O que ele faz', 'Seus dados', 'Google Agenda', 'Política de privacidade'],
     slogan: ['Você gosta de açaí com granola?', 'É uma delícia.'], lead: 'Notas de reunião com IA, sem robô na chamada.',
     intro: 'O Açaí é um bloco de notas para reuniões, gratuito e de código aberto. Ele ouve o seu microfone e o som do computador, transforma a conversa em texto no seu computador, e o serviço de IA que você escolher escreve as notas.',
-    get: 'Baixar o Açaí', small: 'Uma das primeiras versões, para Windows. Mac e Linux estão em teste.',
-    systems: [['Windows', '', 'Windows 10 ou mais novo, de 64 bits. O arquivo termina em .exe.'], ['Mac', 'em teste', 'Chip da Apple e macOS 13 ou mais novo. Para ouvir o som do computador, macOS 14.2. O arquivo termina em .dmg.'], ['Linux', 'em teste', 'Ubuntu 22.04 ou Debian 12, ou mais novo, de 64 bits: o arquivo .deb. Para os outros, o AppImage.']],
+    get: 'Baixar o Açaí', small: `Uma das primeiras versões, para Windows. Mac e Linux estão em teste. Também há um <a href="${PLAY}">aplicativo para Android</a>, e o de iPhone está chegando.`,
+    systems: [['Windows', '', 'Windows 10 ou mais novo, de 64 bits. O arquivo termina em .exe.'], ['Mac', 'em teste', 'Chip da Apple e macOS 13 ou mais novo. Para ouvir o som do computador, macOS 14.2. O arquivo termina em .dmg.'], ['Linux', 'em teste', 'Ubuntu 22.04 ou Debian 12, ou mais novo, de 64 bits: o arquivo .deb. Para os outros, o AppImage.'], ['Android', '', `No <a href="${PLAY}">Google Play</a>, para Android 10 ou mais novo. Ele grava a conversa ao redor do celular, e não as chamadas de outros aplicativos. Para a fala virar texto, precisa do Android 13. As notas não passam do celular para o computador.`], ['iPhone', 'em breve', 'Esperando a análise da Apple.']],
     alt: { hero: 'Uma nota de reunião no Açaí ao lado da transcrição', chat: 'Uma resposta no Açaí com a lista das notas de onde ela veio', panel: 'A janelinha de gravação com a transcrição ao vivo' },
     demo: { title: 'Veja de onde saiu cada frase', text: 'As notas guardam a hora do que foi dito. Escolha uma frase e encontre aquele momento na transcrição.', legend: 'Frases da nota', talk: 'Transcrição', me: 'Eu', made: 'A reunião é inventada, para mostrar como funciona.' },
     does: {

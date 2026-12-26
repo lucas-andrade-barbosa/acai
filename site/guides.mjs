@@ -27,14 +27,14 @@ The difference is where things happen. Granola transcribes in the cloud and keep
 | Who writes the notes | The AI you connect: ChatGPT, Claude, Gemini, Ollama and others | The AI that Granola provides. You cannot bring your own model |
 | Account | None for Açaí | Google or Microsoft sign-in |
 | Computers | Windows. Mac and Linux are in testing | Mac and Windows |
-| Phones | Not yet | iPhone and Android |
+| Phones | [Android](https://play.google.com/store/apps/details?id=br.com.acai.app), with the iPhone coming soon. Its code is not published | iPhone and Android |
 | Language of the app | English and Brazilian Portuguese | English. It transcribes Portuguese too |
 
 We read Granola’s side on its [pricing](https://www.granola.ai/pricing), [security](https://www.granola.ai/security) and [help](https://docs.granola.ai/help-center/taking-notes/transcription) pages on ${CHECKED.en}. Prices and plans change, so check them there.
 
 ## When Granola is the better choice
 
-- You need it on your phone, or the same notes on more than one device.
+- You want the same notes on your phone and on your computer, or an app for the iPhone today.
 - You want something ready to use, with nothing to connect.
 - Your company asks for a supplier with a security certificate and a contract.
 - You use a Mac every day and cannot deal with a version that is still in testing.
@@ -48,7 +48,7 @@ We read Granola’s side on its [pricing](https://www.granola.ai/pricing), [secu
 
 ## What Açaí still does not do well
 
-This is an early version. The Windows installer is not signed, so Windows may show a warning. Recording is still being tested and stays off until you turn it on. Notes do not sync between computers. On your computer, the transcript separates you from everyone else, but it does not tell the others apart.
+This is an early version. The Windows installer is not signed, so Windows may show a warning. Recording is still being tested and stays off until you turn it on. Notes do not sync between computers, nor between the phone and the computer. On your computer, the transcript separates you from everyone else, but it does not tell the others apart.
 
 If you connect an online AI, the text of the meeting goes to that service. With Ollama on your own computer, it stays there. The [privacy policy](/privacy/) says everything that can go out.
 
@@ -85,14 +85,14 @@ A diferença é onde as coisas acontecem. O Granola transcreve na nuvem e guarda
 | Quem escreve as notas | A IA que você conecta: ChatGPT, Claude, Gemini, Ollama e outras | A IA que o Granola oferece. Não dá para usar um modelo seu |
 | Conta | Nenhuma no Açaí | Entrada com Google ou Microsoft |
 | Computador | Windows. Mac e Linux estão em teste | Mac e Windows |
-| Celular | Ainda não | iPhone e Android |
+| Celular | [Android](https://play.google.com/store/apps/details?id=br.com.acai.app), com o iPhone em breve. O código dele não está publicado | iPhone e Android |
 | Idioma do aplicativo | Português do Brasil e inglês | Inglês. Ele também transcreve português |
 
 Lemos o lado do Granola nas páginas de [preços](https://www.granola.ai/pricing), [segurança](https://www.granola.ai/security) e [ajuda](https://docs.granola.ai/help-center/taking-notes/transcription) dele em ${CHECKED.pt}. Preços e planos mudam, então confira por lá.
 
 ## Quando o Granola é a melhor escolha
 
-- Você precisa dele no celular, ou das mesmas notas em mais de um aparelho.
+- Você quer as mesmas notas no celular e no computador, ou um aplicativo para iPhone hoje.
 - Você quer algo pronto, sem conectar nada.
 - A sua empresa exige um fornecedor com certificado de segurança e contrato.
 - Você usa Mac todos os dias e não pode depender de uma versão em teste.
@@ -106,7 +106,7 @@ Lemos o lado do Granola nas páginas de [preços](https://www.granola.ai/pricing
 
 ## O que o Açaí ainda não faz bem
 
-Esta é uma das primeiras versões. O instalador do Windows não é assinado, então o Windows pode mostrar um aviso. A gravação ainda está em teste e vem desligada até você ligar. As notas não passam sozinhas de um computador para outro. No seu computador, a transcrição separa você dos outros, mas não diferencia os outros entre si.
+Esta é uma das primeiras versões. O instalador do Windows não é assinado, então o Windows pode mostrar um aviso. A gravação ainda está em teste e vem desligada até você ligar. As notas não passam sozinhas de um computador para outro, nem do celular para o computador. No seu computador, a transcrição separa você dos outros, mas não diferencia os outros entre si.
 
 Se você conectar uma IA online, o texto da reunião vai para esse serviço. Com o Ollama no seu próprio computador, ele fica nele. A [política de privacidade](/pt/privacy/) diz tudo o que pode sair.
 
@@ -142,7 +142,7 @@ They differ in what comes for free. Meetily has a free Community edition and a p
 | Transcription on your computer | Yes, with Whisper | Yes, with Whisper or Parakeet |
 | Who writes the notes | ChatGPT, Claude, Gemini, OpenRouter, Ollama and others | Ollama, Claude, Groq, OpenRouter, OpenAI and compatible services |
 | Computers | Windows. Mac and Linux are in testing | Windows, Mac with Apple silicon, and Linux. PRO is for Windows and Mac |
-| Phones | Not yet | iPhone |
+| Phones | [Android](https://play.google.com/store/apps/details?id=br.com.acai.app), with the iPhone coming soon. Its code is not published | iPhone |
 | Calendar | Google, Microsoft 365, iCal | Announced, not available yet |
 | Questions about past meetings | Yes | Announced, not available yet |
 | Your own note templates | Yes | In PRO |
@@ -155,7 +155,7 @@ We read Meetily’s side on its [website](https://meetily.ai), its [pricing page
 
 - You use a Mac or Linux and want versions that are not marked as in testing.
 - You need the transcript to tell several people apart without sending the sound out, and PRO fits your budget.
-- You want to record on an iPhone.
+- You want to record on an iPhone today.
 
 ## When Açaí makes more sense
 
@@ -193,7 +193,7 @@ A diferença está no que vem de graça. O Meetily tem uma edição gratuita, a 
 | Transcrição no computador | Sim, com Whisper | Sim, com Whisper ou Parakeet |
 | Quem escreve as notas | ChatGPT, Claude, Gemini, OpenRouter, Ollama e outros | Ollama, Claude, Groq, OpenRouter, OpenAI e serviços compatíveis |
 | Computador | Windows. Mac e Linux estão em teste | Windows, Mac com chip da Apple e Linux. A PRO é para Windows e Mac |
-| Celular | Ainda não | iPhone |
+| Celular | [Android](https://play.google.com/store/apps/details?id=br.com.acai.app), com o iPhone em breve. O código dele não está publicado | iPhone |
 | Agenda | Google, Microsoft 365, iCal | Anunciada, ainda não disponível |
 | Perguntas sobre reuniões passadas | Sim | Anunciadas, ainda não disponíveis |
 | Modelos de nota criados por você | Sim | Na PRO |
@@ -206,7 +206,7 @@ Lemos o lado do Meetily no [site](https://meetily.ai), na [página de preços](h
 
 - Você usa Mac ou Linux e quer versões que não estejam marcadas como em teste.
 - Você precisa que a transcrição diferencie várias pessoas sem o som sair do computador, e a PRO cabe no seu bolso.
-- Você quer gravar no iPhone.
+- Você quer gravar no iPhone hoje.
 
 ## Quando o Açaí faz mais sentido
 
@@ -253,6 +253,10 @@ Yes. Açaí hears what your computer plays, so it does not depend on the program
 ## Can I transcribe a recording I already have?
 
 Yes. Açaí opens audio and video files of up to 6 hours.
+
+## And with a phone?
+
+A phone does not let an app hear the calls of other apps, so for Zoom, Meet or Teams use the computer. For a conversation in person, there is [Açaí for Android](https://play.google.com/store/apps/details?id=br.com.acai.app). It records what is said around the phone and turns it into text on the phone itself, on Android 13 or newer. The iPhone app is waiting for Apple’s review.
 
 ## Does the sound leave my computer?
 
@@ -301,6 +305,10 @@ Funciona. O Açaí ouve o que o computador toca, então não depende do programa
 ## Dá para transcrever uma gravação que eu já tenho?
 
 Dá. O Açaí abre arquivos de áudio e vídeo de até 6 horas.
+
+## E no celular?
+
+O celular não deixa um aplicativo ouvir as chamadas de outros, então para Zoom, Meet ou Teams use o computador. Para uma conversa presencial, existe o [Açaí para Android](https://play.google.com/store/apps/details?id=br.com.acai.app). Ele grava o que é dito ao redor do celular e transforma em texto no próprio aparelho, no Android 13 ou mais novo. O aplicativo para iPhone está esperando a análise da Apple.
 
 ## O som sai do meu computador?
 
