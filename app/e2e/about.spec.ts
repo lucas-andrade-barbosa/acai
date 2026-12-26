@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Page } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
 import { expect, test } from './app'
 import { shots } from './shots'
 
@@ -95,12 +95,27 @@ test('saves a diagnostics file without personal things', async ({ electronApp, p
   rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
 })
 
+/** The browser of the computer is not opened: the addresses it would open are kept. */
+const keepLinks = (app: ElectronApplication) => app.evaluate(({ shell }) => { const g = globalThis as unknown as { opened: string[] }; g.opened = []; shell.openExternal = async (url) => { g.opened.push(url) } })
+const opened = (app: ElectronApplication) => app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened)
+
 test('says who made it, signed, with the way to their page', async ({ page, electronApp }) => {
-  // the browser of the computer is not opened
-  await electronApp.evaluate(({ shell }) => { const g = globalThis as unknown as { opened: string[] }; g.opened = []; shell.openExternal = async (url) => { g.opened.push(url) } })
+  await keepLinks(electronApp)
   await open(page)
   await expect(page.getByText('Criado por')).toBeVisible()
   await shots(electronApp, page, 'about-author')
   await page.getByRole('button', { name: 'lucas-andrade-barbosa' }).click()
-  await expect.poll(() => electronApp.evaluate(() => (globalThis as unknown as { opened: string[] }).opened)).toEqual(['https://github.com/lucas-andrade-barbosa'])
+  await expect.poll(() => opened(electronApp)).toEqual(['https://github.com/lucas-andrade-barbosa'])
+})
+
+test('opens the website, the privacy policy and the terms in the language of the app', async ({ page, electronApp }) => {
+  await keepLinks(electronApp)
+  await open(page)
+  for (const name of ['Abrir acainotes.com.br', 'Política de privacidade', 'Termos de uso']) await page.getByRole('main').getByRole('button', { name }).click()
+  const portuguese = ['https://acainotes.com.br/pt/', 'https://acainotes.com.br/pt/privacy/', 'https://acainotes.com.br/pt/terms/']
+  await expect.poll(() => opened(electronApp)).toEqual(portuguese)
+  await shots(electronApp, page, 'about-site')
+  await page.evaluate(() => window.acai.invoke('app.setSetting', { key: 'app.language', value: 'en' }))
+  for (const name of ['Open acainotes.com.br', 'Privacy policy', 'Terms of use']) await page.getByRole('main').getByRole('button', { name }).click()
+  await expect.poll(() => opened(electronApp)).toEqual([...portuguese, 'https://acainotes.com.br/', 'https://acainotes.com.br/privacy/', 'https://acainotes.com.br/terms/'])
 })

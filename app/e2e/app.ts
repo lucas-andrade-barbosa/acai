@@ -3,17 +3,26 @@ import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test'
+import { _electron, test as base, type ElectronApplication, type Locator, type Page } from '@playwright/test'
 import { keyLabel } from '../src/shared/accelerator'
 
 export const newProfile = (): string => mkdtempSync(join(tmpdir(), 'acai-e2e-'))
 export const removeProfile = (profile: string): void => rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
 const quits = new WeakMap<ElectronApplication, Promise<void>>()
+/** Playwright turns the key store of Linux off, and without one the app saves no key: Electron's own stand-in takes its place. */
+export const keepKeys = async (app: ElectronApplication): Promise<void> => {
+  if (process.platform === 'linux') await app.evaluate(({ safeStorage }) => safeStorage.setUsePlainTextEncryption(true))
+}
+/** Presses a button that closes its own window, which can be gone before Playwright hears that the press ended. */
+export const pressLast = (button: Locator): Promise<void> => button.click().catch((e: unknown) => { if (!/has been closed/.test(String(e))) throw e })
+/** Linux has no way to keep a window out of screen sharing. */
+export const canHide = process.platform !== 'linux'
 /** Starts the built app in fake mode on `profile`. */
 export async function launch(profile: string, args: string[] = []): Promise<ElectronApplication> {
   const env = { ...process.env, ACAI_FAKE: '1', ACAI_BACKGROUND: '1', ACAI_USER_DATA: profile } as Record<string, string>
   const since = Date.now()
   const app = await _electron.launch({ args: ['.', '--lang=pt-BR', ...args], cwd: join(import.meta.dirname, '..'), env })
+  await keepKeys(app)
   const child = app.process()
   // kept for the report of an app that does not close
   const said: string[] = []

@@ -1,6 +1,7 @@
 export const strings = {
   'pt-BR': {
     'about.page': 'Sobre', 'about.app': 'Açaí', 'about.version': 'Versão', 'about.license': 'Licença', 'about.license.hint': 'Código aberto, licença MIT.',
+    'about.site': 'Site', 'about.site.open': 'Abrir acainotes.com.br', 'about.legal': 'Privacidade e termos', 'about.legal.privacy': 'Política de privacidade', 'about.legal.terms': 'Termos de uso',
     'about.repository': 'Código-fonte', 'about.repository.open': 'Abrir no GitHub', 'about.author': 'Criado por',
     'about.updates': 'Atualizações', 'about.updates.auto': 'Procurar atualizações automaticamente', 'about.updates.auto.hint': 'Consulta o GitHub ao abrir e uma vez por dia. Nada das suas notas é enviado.',
     'about.updates.beta': 'Receber versões beta', 'about.updates.beta.hint': 'Versões de teste, publicadas antes das normais, que podem ter defeitos. Desligar não desinstala nada: você fica na versão que tem até sair uma normal mais nova.',
@@ -18,6 +19,7 @@ export const strings = {
   },
   en: {
     'about.page': 'About', 'about.app': 'Açaí', 'about.version': 'Version', 'about.license': 'Licence', 'about.license.hint': 'Open source, MIT licence.',
+    'about.site': 'Website', 'about.site.open': 'Open acainotes.com.br', 'about.legal': 'Privacy and terms', 'about.legal.privacy': 'Privacy policy', 'about.legal.terms': 'Terms of use',
     'about.repository': 'Source code', 'about.repository.open': 'Open on GitHub', 'about.author': 'Created by',
     'about.updates': 'Updates', 'about.updates.auto': 'Check for updates automatically', 'about.updates.auto.hint': 'Asks GitHub at start and once a day. Nothing from your notes is sent.',
     'about.updates.beta': 'Get beta versions', 'about.updates.beta.hint': 'Test versions, released before the normal ones, which may have faults. Turning this off uninstalls nothing: you keep the version you have until a newer normal one is out.',

@@ -1,5 +1,5 @@
 import type { ElectronApplication, Page } from '@playwright/test'
-import { drawn, expect, launch, mac, newProfile, removeProfile, test } from './app'
+import { canHide, drawn, expect, launch, mac, newProfile, pressLast, removeProfile, test } from './app'
 
 const using = (app: ElectronApplication, name: string | null) => app.evaluate((_e, n) => { (globalThis as { acaiMicUsers?: unknown }).acaiMicUsers = n ? [{ app: n, since: Date.now() }] : [] }, name)
 /** The small window over the other programs, once it is drawn and takes a press. */
@@ -28,7 +28,7 @@ test('a small card over the other programs asks about a call, without taking the
   await expect(card.getByText('Avise as outras pessoas.')).toBeVisible()
   await expect.poll(async () => (await windowOf(electronApp))?.visible).toBe(true)
   const at = await windowOf(electronApp)
-  expect(at).toMatchObject({ focused: false, canFocus: false, top: true, hidden: process.platform !== 'linux', inside: true, width: 344 })
+  expect(at).toMatchObject({ focused: false, canFocus: false, top: true, hidden: canHide, inside: true, width: 344 })
   // up to 3 dots more, so that it is a whole number of them at every scale of the screen
   for (const gap of [at!.right - 16, 16 - at!.fromTop]) { expect(gap).toBeGreaterThanOrEqual(0); expect(gap).toBeLessThan(4) }
   // all of what it says fits, with nothing left over
@@ -44,7 +44,7 @@ test('a small card over the other programs asks about a call, without taking the
     await expect(card.locator('html')).toHaveAttribute('data-theme', theme)
     await card.screenshot({ path: test.info().outputPath(`card-${theme}.png`), animations: 'disabled' })
   }
-  await card.getByRole('button', { name: 'Gravar', exact: true }).click()
+  await pressLast(card.getByRole('button', { name: 'Gravar', exact: true }))
   await gone(electronApp)
   await expect(page.getByRole('group', { name: 'Gravação' })).toContainText('Gravando')
 })
@@ -65,7 +65,7 @@ test('the card and the recording icon never cover each other', async ({ page, el
   const { '/call-card': c, '/widget': w } = await boxes()
   expect(c!.x >= w!.x + w!.width || w!.x >= c!.x + c!.width || c!.y >= w!.y + w!.height || w!.y >= c!.y + c!.height).toBe(true)
   // recording: the card has gone, and the icon is alone there
-  await card.getByRole('button', { name: 'Gravar', exact: true }).click()
+  await pressLast(card.getByRole('button', { name: 'Gravar', exact: true }))
   await expect(page.getByRole('group', { name: 'Gravação' })).toContainText('Gravando')
   await expect.poll(async () => { const now = await boxes(); return [now['/call-card'], now['/widget'] !== null] }).toEqual([null, true])
 })
@@ -74,7 +74,7 @@ test('“Agora não” closes both questions and holds for that call', async ({ 
   await using(electronApp, 'zoom.exe')
   const card = await cardOf(electronApp), inside = page.getByRole('complementary', { name: 'Chamada em andamento' })
   await expect(inside).toBeVisible()
-  await card.getByRole('button', { name: 'Agora não' }).click()
+  await pressLast(card.getByRole('button', { name: 'Agora não' }))
   await gone(electronApp)
   await expect(inside).toHaveCount(0)
   await using(electronApp, null)
@@ -92,12 +92,12 @@ test('“Agora não” closes both questions and holds for that call', async ({ 
 test('silences a program from the card and takes it back', async ({ page, electronApp }) => {
   await using(electronApp, 'whatsapp.exe')
   const card = await cardOf(electronApp)
-  await card.getByRole('button', { name: 'Não perguntar mais para o WhatsApp' }).click()
+  await pressLast(card.getByRole('button', { name: 'Não perguntar mais para o WhatsApp' }))
   const said = await cardOf(electronApp)
   await expect(said.getByText('O Açaí não pergunta mais sobre chamadas no WhatsApp.')).toBeVisible()
   const silenced = () => page.evaluate(async () => ((await window.acai.invoke('app.settings', undefined)) as { value: Record<string, unknown> }).value['calls.silenced'])
   expect(await silenced()).toEqual(['WhatsApp'])
-  await said.getByRole('button', { name: 'Desfazer' }).click()
+  await pressLast(said.getByRole('button', { name: 'Desfazer' }))
   await gone(electronApp)
   expect(await silenced()).toEqual([])
 })
@@ -110,7 +110,7 @@ test('in a browser, says what the calendar knows and otherwise only which browse
   await card.screenshot({ path: test.info().outputPath('card-browser.png'), animations: 'disabled' })
   const inside = page.getByRole('complementary', { name: 'Chamada em andamento' })
   await expect(inside).toContainText('navegador (Chrome)')
-  await card.getByRole('button', { name: 'Agora não' }).click()
+  await pressLast(card.getByRole('button', { name: 'Agora não' }))
   await gone(electronApp)
 
   // the invented calendar has a Meet call that starts in a few minutes
@@ -128,7 +128,7 @@ test('before recording was ever turned on, a yes explains it and the person turn
   await using(electronApp, 'discord.exe')
   const card = await cardOf(electronApp)
   await expect(card.getByText('A gravação ainda está desligada')).toBeVisible()
-  await card.getByRole('button', { name: 'Gravar', exact: true }).click()
+  await pressLast(card.getByRole('button', { name: 'Gravar', exact: true }))
   await gone(electronApp)
   const setup = page.getByRole('dialog', { name: 'Ligar a gravação' })
   await expect(setup).toContainText('o Açaí ouve o seu microfone e o som do computador')
@@ -145,7 +145,7 @@ test('with everything else ready, turning recording on starts it', async ({ page
   await electronApp.evaluate(() => { (globalThis as { acaiRecordingOff?: boolean }).acaiRecordingOff = true })
   await page.evaluate(() => window.acai.invoke('transcribe.download', { id: 'balanced' }))
   await using(electronApp, 'discord.exe')
-  await (await cardOf(electronApp)).getByRole('button', { name: 'Gravar', exact: true }).click()
+  await pressLast((await cardOf(electronApp)).getByRole('button', { name: 'Gravar', exact: true }))
   await page.getByRole('dialog', { name: 'Ligar a gravação' }).getByRole('button', { name: 'Ligar e gravar' }).click()
   await expect(page.getByRole('group', { name: 'Gravação' })).toContainText('Gravando')
 })

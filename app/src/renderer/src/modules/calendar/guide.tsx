@@ -12,8 +12,10 @@ import { client } from '../../core/api'
 import { useT } from '../../core/i18n'
 import { Button, cx, Dialog, Input, Spinner, toast, toastError } from '../../ui'
 import { WeakKeys } from '../privacy/weak-keys'
+import { ServiceButton } from './service-button'
 import { dayLabel } from './when'
-import type { Service } from './sign-in-state'
+import { Progress, useSignInStatus, Warning } from './sign-in'
+import { NAME, signIn, useSignIn, type Service } from './sign-in-state'
 
 const calendar = client(calendarContract)
 const app = client(appContract)
@@ -88,11 +90,14 @@ export function CalendarGuide({ service, onClose }: { service: Service; onClose:
   const [typed, setTyped] = useState('')
   /** the company does not give the address */
   const [hidden, setHidden] = useState(false)
+  const status = useSignInStatus().data
+  const signing = useSignIn((s) => !!s.waiting)
   const file = useRef<HTMLInputElement>(null)
   const last = step === 4
   const waiting = last && !hidden && end.at === 'waiting'
   const alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+  const signedIn = (): void => { if (alive.current) onClose() }
 
   /** what was taken last, so that coming back with the same clipboard says nothing again */
   const seen = useRef<string | null>(null)
@@ -171,6 +176,14 @@ export function CalendarGuide({ service, onClose }: { service: Service; onClose:
           <p className="font-medium text-danger">{t('calendar.guide.public')}</p>
           <p>{t('calendar.guide.ways')}</p>
           <ol className="list-decimal space-y-3 pl-5">
+            {status?.[service].ready && (
+              <li>
+                {t('calendar.guide.signIn', { name: NAME[service], of: t(`calendar.of.${service}`) })}
+                <div className="my-1.5"><ServiceButton service={service} disabled={signing} onClick={() => void signIn(service).then((account) => { if (account) signedIn() })}>{t('calendar.signIn', { name: NAME[service] })}</ServiceButton></div>
+                <Progress account={null} service={service} onSignedIn={signedIn} />
+                {service === 'google' && <Warning status={status} />}
+              </li>
+            )}
             <li>
               {t(`calendar.guide.${service}.ask`)}
               <blockquote className="my-2 max-h-40 overflow-y-auto rounded-lg border border-line bg-bg px-3 py-2 text-ink-2 select-text" tabIndex={0}>{t(`calendar.guide.${service}.message`)}</blockquote>
@@ -205,17 +218,20 @@ export function CalendarGuide({ service, onClose }: { service: Service; onClose:
       {waiting && (
         <div className="mt-3 space-y-2">
           <p role={end.wrong ? 'alert' : 'status'} className="text-[13px] font-medium">{t(end.wrong === 'public' ? 'calendar.guide.fail.public' : end.wrong === 'page' ? 'calendar.guide.page' : 'calendar.guide.waiting')}</p>
-          <Button size="sm" onClick={() => look(false)}>{t('calendar.guide.copied')}</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => look(false)}>{t('calendar.guide.copied')}</Button>
+            <Button size="sm" variant={end.wrong === 'public' ? 'primary' : 'soft'} onClick={() => setHidden(true)}>{t('calendar.guide.missing')}</Button>
+          </div>
           <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); pasted() }}>
             <Input type="password" autoComplete="off" className="min-w-40 flex-1" aria-label={t('calendar.guide.paste')} placeholder={t('calendar.guide.paste')} value={typed} onChange={(e) => setTyped(e.target.value)} />
             <Button type="submit" disabled={typed.trim().length < 8}>{t('calendar.guide.connect')}</Button>
             {/^\s*http:\/\//i.test(typed) && <p role="note" className="w-full text-[12px] text-ink-2">{t('calendar.link.plain')}</p>}
           </form>
-          <p className="text-[12px] text-ink-2">{t(`calendar.guide.${service}.secret`)}</p>
+          <p className="text-[12px] text-ink-2">{t(`calendar.guide.${service}.secret`)}{service === 'google' && end.wrong !== 'public' && ` ${t('calendar.guide.google.only')}`}</p>
           <WeakKeys />
         </div>
       )}
-      {(last || (service === 'microsoft' && step === 3)) && end.at === 'waiting' && <Button variant="ghost" size="sm" className="mt-2" onClick={() => setHidden(true)}>{t('calendar.guide.missing')}</Button>}
+      {service === 'microsoft' && step === 3 && <Button variant="ghost" size="sm" className="mt-2" onClick={() => setHidden(true)}>{t('calendar.guide.missing')}</Button>}
       {last && end.at === 'found' && (
         <div className="mt-4 flex flex-col items-start gap-3 rounded-xl border border-line bg-bg px-4 py-4">
           <p role="status" className="flex items-center gap-2 text-[14px] font-medium"><Check size={18} className="shrink-0 text-success" aria-hidden />{t('calendar.guide.found')}</p>

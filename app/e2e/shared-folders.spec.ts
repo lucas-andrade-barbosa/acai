@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { _electron, type Page } from '@playwright/test'
 import { docText, markdownToDoc } from '../src/shared/doc'
 import { accept, localServer, type LocalServer } from '../test/server'
-import { expect, test } from './app'
+import { expect, keepKeys, test } from './app'
 import { shots } from './shots'
 
 const PASSWORD = 'test-password-only'
@@ -17,6 +17,7 @@ async function secondApp() {
   const profile = mkdtempSync(join(tmpdir(), 'acai-e2e-b-'))
   const env = { ...process.env, ACAI_FAKE: '1', ACAI_BACKGROUND: '1', ACAI_USER_DATA: profile } as Record<string, string>
   const app = await _electron.launch({ args: ['.', '--lang=pt-BR'], cwd: join(import.meta.dirname, '..'), env })
+  await keepKeys(app)
   return { app, page: await app.firstWindow(), async close() { await app.close(); rmSync(profile, { recursive: true, force: true, maxRetries: 5 }) } }
 }
 

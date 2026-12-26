@@ -1,5 +1,5 @@
 import type { ElectronApplication, Page } from '@playwright/test'
-import { drawn, expect, launch, mac, newProfile, removeProfile, test } from './app'
+import { canHide, drawn, expect, launch, mac, newProfile, pressLast, removeProfile, test } from './app'
 
 const setting = (page: Page, key: string, value: unknown) => page.evaluate((s) => window.acai.invoke('app.setSetting', s), { key, value })
 /** The page of one of the small windows; the panel's is made hidden, a little after the icon. */
@@ -22,8 +22,6 @@ const point = (app: ElectronApplication, to: { x: number; y: number }) => app.ev
     w.webContents.emit('input-event', {}, { type: inside ? 'mouseMove' : 'mouseLeave' })
   }
 }, to)
-/** Linux has no way to keep a window out of screen sharing. */
-const hides = process.platform !== 'linux'
 const middle = (b: Box) => ({ x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) })
 const AWAY = { x: -9999, y: -9999 }
 /** The pointer comes over the icon: the page hears it and the app sees where it is. */
@@ -43,7 +41,7 @@ test('the recording bar can be shown to be placed, never takes the focus and hid
   await page.getByRole('combobox', { name: 'Formato' }).click()
   await page.getByRole('option', { name: 'Barra completa' }).click()
   const hide = page.getByRole('switch', { name: 'Esconder ao compartilhar a tela' })
-  await (hides ? expect(hide).toBeChecked() : expect(hide).toHaveCount(0))
+  await (canHide ? expect(hide).toBeChecked() : expect(hide).toHaveCount(0))
   const [bar] = await Promise.all([electronApp.waitForEvent('window'), page.getByRole('button', { name: 'Mostrar agora' }).click()])
   await expect(bar.getByRole('toolbar', { name: 'Barra de gravação' })).toBeVisible()
   await expect(bar.getByText('Exemplo')).toBeVisible()
@@ -53,7 +51,7 @@ test('the recording bar can be shown to be placed, never takes the focus and hid
   })
   expect(flags).toEqual({ onTop: true, focusable: false, focused: false })
   await bar.screenshot({ path: 'test-results/shots/widget.png' })
-  await bar.getByRole('button', { name: 'Esconder até a próxima gravação' }).click()
+  await pressLast(bar.getByRole('button', { name: 'Esconder até a próxima gravação' }))
   await expect.poll(() => electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
 })
 
@@ -193,7 +191,7 @@ test('the panel says what is wrong, hides from screen sharing with the icon, and
   await icon.getByRole('button').click()
   await expect(panel.getByRole('article').first()).toBeVisible({ timeout: 20_000 })
   const hidden = () => electronApp.evaluate(({ BrowserWindow }) => ['#/widget', '#/widget-panel'].map((end) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith(end))!.isContentProtected()))
-  expect(await hidden()).toEqual([hides, hides])
+  expect(await hidden()).toEqual([canHide, canHide])
   await setting(page, 'widget.hideFromSharing', false)
   await expect.poll(hidden).toEqual([false, false])
 
@@ -230,7 +228,7 @@ test('the panel is seen again only once it has drawn what it has now, and stays 
     const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith('#/widget-panel'))!
     return { id: win.id, visible: win.isVisible(), opacity: win.getOpacity(), hidden: win.isContentProtected() }
   })
-  const seen = { visible: true, opacity: 1, hidden: hides }
+  const seen = { visible: true, opacity: 1, hidden: canHide }
   await icon.getByRole('button').click()
   await expect.poll(now).toMatchObject(seen)
   await expect(panel.getByRole('article').first()).toBeVisible({ timeout: 20_000 })
@@ -340,12 +338,13 @@ for (const scale of [1, 1.25, 1.5, 2]) {
         await icon.getByRole('button', { name: 'Exemplo. Transcrição e controles' }).click()
         await expect.poll(async () => (await at(app, '#/widget-panel')).visible).toBe(true)
         const i = await at(app, '#/widget'), p = await at(app, '#/widget-panel')
-        expect(i, name).toMatchObject(place)
+        // Linux counts in whole dots of the screen, and can be one off at 125 and 150%
+        expect([i.x - place.x, i.y - place.y].every((d) => Math.abs(d) <= (process.platform === 'linux' ? 1 : 0)), `${name} ${JSON.stringify({ i, place })}`).toBe(true)
         expect(p.x >= area.x && p.y >= area.y && p.x + p.width <= area.x + area.width && p.y + p.height <= area.y + area.height, `${name} ${JSON.stringify({ area, i, p })}`).toBe(true)
         // whole, and of the size meant for it: a window that grows with the scale ends outside the screen
         expect([i.width, i.height, p.width, p.height].map((v, n) => Math.abs(v - [44, 72, 292, 340][n]!) <= 1), `${name} ${JSON.stringify({ i, p })}`).toEqual([true, true, true, true])
         expect(fx ? p.x + p.width <= i.x : p.x >= i.x + i.width, `${name} ${JSON.stringify({ i, p })}`).toBe(true)
-        await panel.getByRole('button', { name: 'Esconder até a próxima gravação' }).click()
+        await pressLast(panel.getByRole('button', { name: 'Esconder até a próxima gravação' }))
         await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
       }
     } finally { await app.close().catch(() => {}); removeProfile(profile) }

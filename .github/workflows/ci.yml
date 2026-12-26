@@ -50,17 +50,19 @@ jobs:
   e2e:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { shard: [1, 2] } }
+    strategy: { fail-fast: false, matrix: { shard: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: npx install-electron
-      - run: npm test
-        if: matrix.shard == 1
+      # the parts together run every test once: here `npm test` is slower than the end to end tests, so it is shared out too
+      - run: npm run test --workspaces --if-present -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        # PowerShell can keep the `--` for itself
+        shell: bash
       - run: npm run build
-      - run: npx playwright test --shard=${{ matrix.shard }}/2
+      - run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
         working-directory: app
         # these machines are nobody's: the test that opens sound devices runs here
         env: { ACAI_TEST_DEVICES: '1' }

@@ -4,6 +4,8 @@ import { expect, newProfile, removeProfile, test } from './app'
 
 /** What the app invents in a demo run, and names that stay as they are in every language. */
 const OWN = /Açaí|demonstração|Português|português|Aniversário da Bia|Revisão semanal|Almoço|Reunião cancelada/g
+/** A web address, which is the same in every language: the "com" of acainotes.com.br is not the Portuguese word. */
+const ADDRESS = /\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+com(?:\.br)?(?![\p{L}\p{N}])(?:\/[\w./-]*)?/giu
 /** Letters and words that only Portuguese has. */
 const PORTUGUESE = /[ãõçáéíóúâêôà]|\b(não|você|para|com|uma|das|dos|notas?|gravar|conectar|excluir|salvar|abrir|fechar|seu|sua|esta|este|pastas?|pessoas?|nenhum|nenhuma|ainda|arquivos?|enviar|escolha|computador|texto|hoje|ontem|amanhã|dezembro|janeiro)\b/i
 
@@ -20,7 +22,7 @@ async function leftOver(page: Page, where: string): Promise<string[]> {
     return [...out]
   })
   expect(texts.length, where).toBeGreaterThan(3)
-  return texts.filter((text) => PORTUGUESE.test(text.replace(OWN, ''))).map((text) => `${where}: ${text}`)
+  return texts.filter((text) => PORTUGUESE.test(text.replace(ADDRESS, '').replace(OWN, ''))).map((text) => `${where}: ${text}`)
 }
 /** A computer in English, whose owner never opened the settings. */
 const start = (profile: string, first: boolean) => {

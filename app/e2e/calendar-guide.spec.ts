@@ -54,6 +54,7 @@ test('the guide goes from the first step to a connected Google calendar, with th
   await comeBack(page)
   await expect(guide.getByRole('alert')).toContainText('Esse é o endereço público')
   await expect(hidden).toHaveCount(0)
+  await expect(guide.getByRole('alert')).toContainText('Se não há nada abaixo')
   await expect(guide.getByRole('button', { name: 'Não aparece para mim' })).toBeVisible()
   await shots(app, page, 'google-public')
   // the same text still there says nothing again
@@ -78,6 +79,8 @@ test('the guide goes from the first step to a connected Google calendar, with th
   await guide.getByRole('button', { name: 'Não aparece para mim' }).click()
   await expect(hidden).toBeVisible()
   await expect(guide.getByText('Não torne sua agenda pública', { exact: false })).toBeVisible()
+  // this build cannot sign in, so nothing offers it
+  await expect(guide.getByRole('button', { name: 'Entrar com Google' })).toHaveCount(0)
   await expect(guide.locator('blockquote')).toContainText('Compartilhar todas as informações sem que usuários externos possam alterar agendas')
   await shots(app, page, 'google-hidden')
   await guide.getByRole('button', { name: 'Voltar' }).click()
@@ -160,4 +163,33 @@ test('no way back while the address is tried, and an all-day event is told witho
   await expect(guide.getByText('Testando o endereço…')).toBeVisible()
   await expect(guide.getByRole('button', { name: 'Voltar' })).toHaveCount(0)
   await expect(guide.getByText('Próximo compromisso: Feriado. Amanhã.')).toBeVisible()
+})
+
+test('a company that hides the address is offered the sign-in first, where the app has one', async ({ electronApp: app, page }) => {
+  await page.getByRole('button', { name: 'Conexões' }).click()
+  await page.getByRole('button', { name: 'Conectar Google Agenda' }).click()
+  await page.getByText('Outro jeito: pelo endereço da agenda').click()
+  await page.getByRole('button', { name: 'Conectar Google Agenda passo a passo' }).click()
+  const guide = page.getByRole('dialog', { name: 'Conectar o Google Agenda' })
+  for (let n = 1; n < 4; n++) await guide.getByRole('button', { name: 'Próximo' }).click()
+  await guide.getByRole('button', { name: 'Não aparece para mim' }).click()
+  await expect(guide.getByRole('listitem').first()).toContainText('Entre com a sua conta do Google. É o jeito mais simples e não precisa do endereço.')
+  await shots(app, page, 'google-hidden-sign-in')
+  // refused the first time: the guide says so, and closes once another try works
+  await app.evaluate(({ ipcMain }) => {
+    const handlers = (ipcMain as unknown as { _invokeHandlers: Map<string, (...args: unknown[]) => Promise<unknown>> })._invokeHandlers
+    const real = handlers.get('acai:invoke')!
+    let refused = false
+    ipcMain.removeHandler('acai:invoke')
+    ipcMain.handle('acai:invoke', async (event, channel: string, input: unknown) => {
+      if (channel !== 'calendar.connect' || refused) return real(event, channel, input)
+      refused = true
+      return { ok: false, error: { code: 'oauth_denied', message: '' } }
+    })
+  })
+  await guide.getByRole('button', { name: 'Entrar com Google' }).click()
+  await expect(guide.getByRole('alert')).toContainText('a permissão não foi dada na página do Google')
+  await guide.getByRole('button', { name: 'Tentar de novo' }).click()
+  await expect(guide).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Gerenciar Google Agenda' })).toBeVisible()
 })

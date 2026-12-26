@@ -2,6 +2,17 @@
 
 What changed in each version of Açaí, newest first. Installers are on the [releases page](https://github.com/lucas-andrade-barbosa/acai/releases).
 
+## 0.2.5
+
+**Calendar**
+- When a company hides the calendar's address, the guide says so and offers to sign in with Google or Microsoft instead.
+
+**About**
+- The About page opens the website, the privacy policy and the terms of use.
+
+**Fixes**
+- Letters typed fast into a setting are no longer lost on a slow computer.
+
 ## 0.2.4
 
 **Calendar**

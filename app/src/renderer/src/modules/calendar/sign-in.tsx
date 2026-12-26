@@ -32,20 +32,20 @@ function Waiting({ attempt }: { attempt: Attempt }) {
     </div>
   )
 }
-function Failed({ attempt }: { attempt: Attempt & { code: string } }) {
+function Failed({ attempt, onSignedIn }: { attempt: Attempt & { code: string }; onSignedIn?: () => void }) {
   const { t } = useT()
   return (
     <div className="space-y-2.5">
       <p role="alert" className="flex items-start gap-2 text-[13px]"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warning" aria-hidden />{t(SAID.has(attempt.code) ? `calendar.failed.${attempt.code}` : 'calendar.failed.other', { name: NAME[attempt.service], of: t(`calendar.of.${attempt.service}`) })}</p>
-      {attempt.code !== 'oauth_no_client' && <Button size="sm" onClick={() => void signIn(attempt.service, attempt)}>{t('calendar.again')}</Button>}
+      {attempt.code !== 'oauth_no_client' && <Button size="sm" onClick={() => void signIn(attempt.service, attempt).then((account) => { if (account) onSignedIn?.() })}>{t('calendar.again')}</Button>}
     </div>
   )
 }
-/** How the sign-in of `account` stands, or of a new one when there is none; nothing when none is under way. */
-export function Progress({ account, write }: { account: string | null; write?: boolean }) {
+/** How the sign-in of `account` stands, or of a new one when there is none; nothing when none is under way. With `service`, what went wrong with the other one is not told. */
+export function Progress({ account, write, service, onSignedIn }: { account: string | null; write?: boolean; service?: Service; onSignedIn?: () => void }) {
   const { waiting, failed } = useSignIn()
   const here = (a: Attempt | null): boolean => !!a && (a.account?.id ?? null) === account && (write === undefined || a.write === write)
-  return here(waiting) ? <Waiting attempt={waiting!} /> : here(failed) ? <Failed attempt={failed!} /> : null
+  return here(waiting) ? <Waiting attempt={waiting!} /> : here(failed) && (!service || failed!.service === service) ? <Failed attempt={failed!} onSignedIn={onSignedIn} /> : null
 }
 
 /** The one line about Google's warning, only while this build has not been verified. */
