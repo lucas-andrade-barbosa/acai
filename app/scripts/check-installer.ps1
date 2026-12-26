@@ -96,6 +96,22 @@ foreach ($for in '/currentuser', '/allusers') {
   Assert-Alone $id "$for, over itself"
   Assert-Clean
 
+  # the way the app starts it, with its window: it asks nothing, waits for the app to quit by itself, and opens it again
+  $open = Start-App
+  $setupRun = Start-Process $setup '--updated' -PassThru
+  Start-Sleep 2
+  if ($open.HasExited) { throw 'the update closed the app without giving it time to save' }
+  Get-Process Acai -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force -ErrorAction SilentlyContinue
+  if (-not $setupRun.WaitForExit(240000)) { throw 'the update started by the app waited for an answer' }
+  if ($setupRun.ExitCode) { throw "the update started by the app ended with code $($setupRun.ExitCode)" }
+  Assert-Installed 'Açaí'
+  Assert-Clean
+  for ($i = 0; $i -lt 30 -and -not ($again = @(Get-Process Acai -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })); $i++) { Start-Sleep 1 }
+  if (-not $again) { throw 'the update did not open the app again' }
+  $again | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep 3
+  "$for, started by the app: asked nothing and opened the app again"
+
   # a file that another program holds: the update gives up, and the version that was there is whole
   $before = (Get-ChildItem $folder -Recurse -File).Count
   $held = [System.IO.File]::Open("$folder\resources\app.asar", 'Open', 'Read', 'Read')

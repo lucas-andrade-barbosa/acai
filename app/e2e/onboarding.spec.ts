@@ -26,6 +26,9 @@ test('a first run walks through the introduction and opens the sample note', asy
     await page.reload()
     await expect(intro.getByRole('heading', { name: 'Teste o som' })).toBeVisible()
     for (let i = 0; i < 3; i++) await intro.getByRole('button', { name: 'Continuar' }).click()
+    // the look for new versions comes turned on, and this is where the person is told
+    await expect(intro.getByRole('switch', { name: 'Procurar atualizações automaticamente' })).toBeChecked()
+    await page.screenshot({ path: test.info().outputPath('updates-switch.png'), animations: 'disabled' })
     await intro.getByRole('button', { name: 'Abrir a nota de exemplo' }).click()
     await expect(page.getByLabel('Título da nota')).toHaveValue('Exemplo: lançamento do site novo')
     await expect(intro).toHaveCount(0)

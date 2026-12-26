@@ -83,8 +83,17 @@ Var acaiTries
   !insertmacro acaiPrograms 0
   ${If} $acaiOpen > 0
     ${If} ${isUpdated}
-      ; an update has just asked the app to quit
-      Sleep 1300
+      ; an update that the app itself started: the app is quitting, and gets up to ten seconds to save what it has to
+      StrCpy $acaiTries 0
+      ${Do}
+        Sleep 500
+        !insertmacro acaiPrograms 0
+        IntOp $acaiTries $acaiTries + 1
+        ${If} $acaiOpen = 0
+        ${OrIf} $acaiTries >= 20
+          ${ExitDo}
+        ${EndIf}
+      ${Loop}
     ${Else}
       MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "$(appRunning)" /SD IDOK IDOK +2
       Quit
@@ -141,6 +150,44 @@ Var acaiKeep
     FindNext $R1 $R2
   ${EndWhile}
   FindClose $R1
+!macroend
+
+; An update that the app started has nothing to ask: it goes where the app is, shows how far it is, and opens the app again.
+; electron-builder already leaves out the choice of the folder. The other two pages are left out here.
+!macro customInstallMode
+  ${If} ${isUpdated}
+    ${If} $hasPerUserInstallation == "1"
+    ${AndIf} $hasPerMachineInstallation == "0"
+      StrCpy $isForceCurrentInstall "1"
+    ${ElseIf} $hasPerUserInstallation == "0"
+    ${AndIf} $hasPerMachineInstallation == "1"
+      StrCpy $isForceMachineInstall "1"
+    ${EndIf}
+  ${EndIf}
+!macroend
+
+!macro customFinishPage
+  Function StartApp
+    ${If} ${isUpdated}
+      StrCpy $1 "--updated"
+    ${Else}
+      StrCpy $1 ""
+    ${EndIf}
+    ; as the person, also when the installer runs as administrator
+    ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "$1"
+  FunctionEnd
+  Function acaiSkipFinish
+    ${If} ${isUpdated}
+      HideWindow
+      Call StartApp
+      SetErrorLevel 0
+      Quit
+    ${EndIf}
+  FunctionEnd
+  !define MUI_FINISHPAGE_RUN
+  !define MUI_FINISHPAGE_RUN_FUNCTION "StartApp"
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE acaiSkipFinish
+  !insertmacro MUI_PAGE_FINISH
 !macroend
 
 !macro customHeader

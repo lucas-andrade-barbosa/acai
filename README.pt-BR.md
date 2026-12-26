@@ -200,7 +200,7 @@ O que o Açaí envia vai direto do seu computador para o serviço. Não temos ne
 - **Assistentes do seu computador:** as notas e transcrições que eles pedirem, se você permitir. O que eles leem segue para o serviço de IA que cada um usa.
 - **Granola:** a sua chave de lá e os pedidos das suas notas, se você importar. Nada das suas notas do Açaí.
 - **Downloads:** o modelo de transcrição vem da Hugging Face. Se faltar no Windows o dicionário de português ou de inglês, ele vem do Google. O que você escreve não é enviado.
-- **Atualizações:** o Açaí pergunta ao GitHub se há uma versão nova. A busca automática vem desligada.
+- **Atualizações:** uma vez por dia, o Açaí pergunta ao GitHub se há uma versão nova. O GitHub vê o endereço da sua internet, como qualquer site, e nada sobre você ou suas notas é enviado. A versão nova só é baixada se você pedir. Dá para desligar em **Configurações > Sobre**.
 
 </details>
 

@@ -51,7 +51,7 @@ function app(...more: MainModule[]) {
       pickFolder: async () => null, openFolder: async () => {}, clearWebData: async () => {}, relaunch: () => {}, idleSeconds: () => 0, onScreenLock: () => () => {}, now: () => Date.now(),
     })),
     transferModule({ open: async () => open.shift() ?? [], save: async () => save.shift() ?? null }), writer,
-    updatesModule((ctx) => ({ api: null, fetch, version: '0.1.0', platform: 'win32', dir: join(ctx.paths.userData, 'updates'), runInstaller: async () => {}, quit: () => {}, openPage: async () => {}, now: () => Date.now() })),
+    updatesModule((ctx) => ({ api: null, fetch, version: '0.1.0', platform: 'win32', dir: join(ctx.paths.userData, 'updates'), runInstaller: async () => {}, quit: () => {}, openPage: async () => {}, firstLook: 0, now: () => Date.now() })),
     ...more,
   ])
   return { ...t, open, save, db: t.host.db, notes: t.host.ctx('test').use('notes'), api: t.client(transferContract) }

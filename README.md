@@ -198,7 +198,7 @@ What Açaí sends goes straight from your computer to the service. We run no ser
 - **Assistants on your computer:** the notes and transcripts they ask for, if you allow them. What they read goes on to the AI service each one uses.
 - **Granola:** your Granola key and the requests for your notes, if you import from there. Nothing from your Açaí notes.
 - **Downloads:** the transcription model comes from Hugging Face. If the system lacks the Portuguese or English dictionary, it comes from Google. What you write is not sent.
-- **Updates:** Açaí asks GitHub if there is a new version. The automatic check is off at first.
+- **Updates:** once a day, Açaí asks GitHub if there is a new version. GitHub sees your internet address, as any website does, and nothing about you or your notes is sent. A new version is only downloaded if you ask. You can turn the check off in **Settings > About**.
 
 </details>
 

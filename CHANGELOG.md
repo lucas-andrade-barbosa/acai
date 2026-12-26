@@ -2,6 +2,13 @@
 
 What changed in each version of Açaí, newest first. Installers are on the [releases page](https://github.com/lucas-andrade-barbosa/acai/releases).
 
+## 0.2.6
+
+**Updates**
+- Açaí now tells you when there is a new version, with a small notice in the sidebar. No window opens, and it stays away during a recording. "Not now" hides it for a week.
+- On Windows the new version downloads while you work, and is installed when you choose to restart: Açaí closes, updates and opens again by itself. On a Mac and on Linux the notice opens the download page.
+- The check for a new version, once a day, now comes turned on. It only asks GitHub which version is the latest, and you can turn it off in Settings, About.
+
 ## 0.2.5
 
 **Calendar**

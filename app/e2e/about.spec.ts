@@ -42,9 +42,8 @@ test('shows the version and the notices, and updates when asked', async ({ page 
   await open(page)
   await expect(page.getByText(version, { exact: true })).toBeVisible()
   const auto = page.getByRole('switch', { name: 'Procurar atualizações automaticamente' })
-  await expect(auto).not.toBeChecked()
-  // turning it on looks right away
-  await auto.click()
+  // it comes turned on, and has already looked
+  await expect(auto).toBeChecked()
   await expect(page.getByText('A versão 9.0.0 está disponível')).toBeVisible()
   // the beta choice starts off, says what it means, and looks again when changed
   const beta = page.getByRole('switch', { name: 'Receber versões beta' })
@@ -53,24 +52,54 @@ test('shows the version and the notices, and updates when asked', async ({ page 
   await beta.click()
   await expect(page.getByText('A versão 9.1.0-beta.1 está disponível')).toBeVisible()
   // the question says that it is a test version
-  await page.getByRole('main').getByRole('button', { name: 'Baixar e instalar' }).click()
-  await expect(page.getByRole('alertdialog')).toContainText('Atualizar para a versão de teste 9.1.0-beta.1?')
+  await page.getByRole('main').getByRole('button', { name: 'Baixar' }).click()
+  await expect(page.getByRole('alertdialog')).toContainText('Baixar a versão de teste 9.1.0-beta.1?')
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click()
   await beta.click()
   await expect(page.getByText('A versão 9.0.0 está disponível')).toBeVisible()
   await page.getByText('Avisos de terceiros').click()
   await expect(page.getByText('Code copied or adapted from other projects')).toBeVisible()
 
-  const install = page.getByRole('main').getByRole('button', { name: 'Baixar e instalar' })
+  const get = page.getByRole('main').getByRole('button', { name: 'Baixar' })
   tampered = true
-  await install.click()
-  await expect(page.getByRole('alertdialog')).toContainText('Atualizar para a versão 9.0.0?')
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Baixar e instalar' }).click()
-  await expect(page.getByText('O arquivo baixado não confere')).toBeVisible()
+  await get.click()
+  await expect(page.getByRole('main').getByText('O arquivo baixado não confere')).toBeVisible()
   tampered = false
-  await install.click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Baixar e instalar' }).click()
-  await expect(page.getByText('Abrindo o instalador…')).toBeVisible()
+  await get.click()
+  await expect(page.getByText('A versão 9.0.0 está pronta para instalar')).toBeVisible()
+  await page.getByRole('main').getByRole('button', { name: 'Reiniciar e atualizar' }).click()
+  await expect(page.getByRole('main').getByText('Reiniciando para atualizar…')).toBeVisible()
+})
+
+test('tells of a new version in one quiet line, which can be put away', async ({ page, electronApp }) => {
+  test.skip(process.platform !== 'win32', 'Windows installer')
+  const side = page.getByRole('navigation', { name: 'Barra lateral' })
+  const line = side.getByRole('button', { name: 'Nova versão' })
+  await expect(line).toBeVisible()
+  // nothing opened by itself
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await line.click()
+  const about = page.getByRole('dialog')
+  await expect(about).toContainText('Ele só reinicia quando você mandar.')
+  await shots(electronApp, page, 'update-notice')
+  await about.getByRole('button', { name: 'Agora não' }).click()
+  await expect(line).toHaveCount(0)
+  // settings still tell, and starting it there brings the line back
+  await open(page)
+  await expect(page.getByRole('main').getByText('A versão 9.0.0 está disponível')).toBeVisible()
+  await page.getByRole('main').getByRole('button', { name: 'Baixar' }).click()
+  await page.getByRole('button', { name: 'Início' }).click()
+  const ready = side.getByRole('button', { name: 'Atualizar agora' })
+  await ready.click()
+  await expect(page.getByRole('dialog')).toContainText('abre de novo sozinho')
+  await shots(electronApp, page, 'update-ready')
+  await page.keyboard.press('Escape')
+  // with the sidebar closed it is a small button on top
+  await page.keyboard.press('Control+s')
+  await expect(side).toHaveCount(0)
+  await page.getByRole('button', { name: 'Atualizar agora' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Reiniciar e atualizar' }).click()
+  await expect(page.getByText('Reiniciando…')).toBeVisible()
 })
 
 test('saves a diagnostics file without personal things', async ({ electronApp, page }) => {
@@ -87,7 +116,7 @@ test('saves a diagnostics file without personal things', async ({ electronApp, p
   await expect(page.getByText('Diagnóstico salvo.')).toBeVisible()
   expect(existsSync(file)).toBe(true)
   const text = readFileSync(file, 'utf8')
-  for (const part of [`app: ${version}`, 'electron: ', 'notes: 1', 'updates.checkAutomatically: false', 'ready {']) expect(text).toContain(part)
+  for (const part of [`app: ${version}`, 'electron: ', 'notes: 1', 'updates.checkAutomatically: true', 'ready {']) expect(text).toContain(part)
   const modules = text.match(/^modules: (.*)$/m)![1]!.split(', ')
   for (const id of ['about', 'desktop', 'links', 'notes', 'updates']) expect(modules).toContain(id)
   expect(text).not.toContain('Acme')

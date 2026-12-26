@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { mkdir, open, rename, rm } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
+import { lstat, mkdir, open, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>
@@ -12,6 +13,17 @@ export class DownloadError extends Error {
 /** Release files live on GitHub; redirects from there go to its file hosts. */
 export const fromGitHub = (url: URL): boolean =>
   url.protocol === 'https:' && (url.hostname === 'github.com' || url.hostname === 'githubusercontent.com' || url.hostname.endsWith('.githubusercontent.com'))
+
+/** Whether the file on the disk is the installer, byte for byte. Any doubt is a no. */
+export async function isInstaller(path: string, installer: Installer): Promise<boolean> {
+  try {
+    const found = await lstat(path)
+    if (!found.isFile() || found.size !== installer.size) return false
+    const hash = createHash('sha256')
+    for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer)
+    return hash.digest('hex') === installer.sha256
+  } catch { return false }
+}
 
 export interface DownloadOptions {
   fetch: Fetch

@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { updatesContract, type UpdateState } from '@shared/contracts/updates'
 import { defineModule } from '@main/core/module'
 import { fromGitHub } from '@main/modules/updates/download'
-import { AUTO, updatesModule, type UpdatePorts } from '@main/modules/updates/updates'
+import { AUTO, LATER, updatesModule, type UpdatePorts } from '@main/modules/updates/updates'
 import { compareVersions, parseVersion } from '@main/modules/updates/version'
 import type { RecordingState } from '@main/services'
 import { testHost } from './helpers'
@@ -66,14 +67,14 @@ beforeEach(async () => {
 
 let t: ReturnType<typeof testHost>
 
-function start(over: Partial<UpdatePorts> = {}, recording: () => RecordingState = () => 'idle') {
+function start(over: Partial<UpdatePorts> = {}, recording: () => RecordingState = () => 'idle', others: Parameters<typeof testHost>[0] = []) {
   const ran: Buffer[] = []
   const spies = { runInstaller: vi.fn(async (path: string) => { ran.push(readFileSync(path)) }), quit: vi.fn(), openPage: vi.fn(async () => {}) }
   let clock = 1_000_000_000
   const owed = { words: false }
   const recorder = defineModule({ id: 'recording', setup: (ctx) => ctx.provide('recording', { busy: () => recording() !== 'idle' || owed.words } as never) })
-  const module = updatesModule((ctx) => ({ api: origin, fetch, version: '0.1.0', platform: 'win32', dir: join(ctx.paths.userData, 'updates'), now: () => clock, ...spies, ...over }))
-  t = testHost([recorder, module])
+  const module = updatesModule((ctx) => ({ api: origin, fetch, version: '0.1.0', platform: 'win32', dir: join(ctx.paths.userData, 'updates'), firstLook: 0, now: () => clock, ...spies, ...over }))
+  t = testHost([...others, recorder, module])
   const api = t.client(updatesContract)
   return { api, ran, ...spies, owed, later: (ms: number) => { clock += ms }, installer: () => join(t.dir, 'updates', 'Acai-setup-0.2.0.exe') }
 }
@@ -90,7 +91,12 @@ describe('updates', () => {
     expect(await app.api.check()).toMatchObject({ status: 'available', latest: '0.2.0', canInstall: true, problem: null })
     // nothing is downloaded until the person asks
     expect(requests).toHaveLength(1)
-    expect(await app.api.install()).toMatchObject({ status: 'installing', progress: 100 })
+    expect(await app.api.install()).toMatchObject({ status: 'available' })
+    expect(await app.api.download()).toMatchObject({ status: 'ready', latest: '0.2.0', canInstall: true, problem: null })
+    // and nothing closes until the person asks again
+    expect(app.runInstaller).not.toHaveBeenCalled()
+    expect(app.quit).not.toHaveBeenCalled()
+    expect(await app.api.install()).toMatchObject({ status: 'installing' })
     expect(app.runInstaller).toHaveBeenCalledWith(app.installer())
     expect(app.ran[0]!.equals(INSTALLER)).toBe(true)
     expect(app.quit).toHaveBeenCalledOnce()
@@ -104,7 +110,7 @@ describe('updates', () => {
     t.host.settings.set('updates.beta', true)
     expect(await app.api.state()).toMatchObject({ status: 'idle', latest: null })
     expect(await app.api.check()).toMatchObject({ status: 'available', latest: '0.3.0-beta.11', canInstall: true })
-    expect(await app.api.install()).toMatchObject({ status: 'installing' })
+    expect(await app.api.download()).toMatchObject({ status: 'ready' })
   })
   it('never goes back to an older version when the beta choice is turned off, and says it waits', async () => {
     const app = start({ version: '0.3.0-beta.1' })
@@ -183,7 +189,8 @@ describe('updates', () => {
       const app = start()
       file = bytes
       await app.api.check()
-      expect(await app.api.install()).toMatchObject({ status: 'available', problem: 'verify_failed' })
+      expect(await app.api.download()).toMatchObject({ status: 'available', problem: 'verify_failed' })
+      await app.api.install()
       expect(app.runInstaller).not.toHaveBeenCalled()
       expect(app.quit).not.toHaveBeenCalled()
       expect(existsSync(app.installer())).toBe(false)
@@ -196,7 +203,7 @@ describe('updates', () => {
     for (const [asset, problem] of [[{ digest: null }, 'no_digest'], [{ digest: 'md5:abc' }, 'no_digest'], [null, 'no_installer']] as const) {
       release.asset = asset
       expect(await app.api.check()).toMatchObject({ status: 'available', canInstall: false, problem })
-      await app.api.install()
+      await app.api.download()
     }
     expect(requests).not.toContain('/download')
     // the person is sent to the release page instead, at an address built here
@@ -216,30 +223,59 @@ describe('updates', () => {
       'https://github.com/lucas-andrade-barbosa/acai/releases/download/../../../../someone/else/x.exe', 'https://objects.githubusercontent.com/x.exe']) {
       release.asset = { browser_download_url: url }
       expect(await app.api.check()).toMatchObject({ status: 'available', canInstall: false, problem: 'no_installer' })
-      await app.api.install()
+      await app.api.download()
     }
     // and a redirect may not leave GitHub either
     release.asset = { browser_download_url: `${origin}/away` }
     await app.api.check()
-    expect(await app.api.install()).toMatchObject({ status: 'available', problem: 'download_failed' })
+    expect(await app.api.download()).toMatchObject({ status: 'available', problem: 'download_failed' })
     expect(foreign).toEqual([])
     expect(app.runInstaller).not.toHaveBeenCalled()
   })
-  it('never installs while recording', async () => {
+  it('never closes the app while recording, and keeps what it downloaded', async () => {
     let state: RecordingState = 'recording'
     const app = start({}, () => state)
     await app.api.check()
-    expect(await app.api.install()).toMatchObject({ status: 'available', problem: 'recording' })
-    expect(requests).not.toContain('/download')
+    expect(await app.api.download()).toMatchObject({ status: 'ready', problem: null })
+    expect(await app.api.install()).toMatchObject({ status: 'ready', problem: 'recording' })
+    expect(app.runInstaller).not.toHaveBeenCalled()
+    expect(existsSync(app.installer())).toBe(true)
     state = 'idle'
-    // a recording that starts during the download
-    const fetching: UpdatePorts['fetch'] = async (url, init) => { if (url.endsWith('/file')) state = 'paused'; return fetch(url, init) }
-    await t.dispose()
-    const second = start({ fetch: fetching }, () => state)
-    await second.api.check()
-    expect(await second.api.install()).toMatchObject({ problem: 'recording' })
-    expect(second.runInstaller).not.toHaveBeenCalled()
-    expect(existsSync(second.installer())).toBe(false)
+    expect(await app.api.install()).toMatchObject({ status: 'installing', problem: null })
+    expect(app.quit).toHaveBeenCalledOnce()
+  })
+  it('does not run a file that was changed while it waited', async () => {
+    const app = start()
+    await app.api.check()
+    await app.api.download()
+    writeFileSync(app.installer(), Buffer.from(INSTALLER).fill(1, 0, 1))
+    expect(await app.api.install()).toMatchObject({ status: 'available', problem: 'verify_failed' })
+    expect(app.runInstaller).not.toHaveBeenCalled()
+    expect(app.quit).not.toHaveBeenCalled()
+    expect(existsSync(app.installer())).toBe(false)
+  })
+  it('finds at the next start what was downloaded and not used, and takes the rest away', async () => {
+    const app = start()
+    const dir = join(t.dir, 'updates')
+    mkdirSync(dir)
+    writeFileSync(app.installer(), INSTALLER)
+    for (const old of ['Acai-setup-0.1.0.exe', 'Acai-setup-0.0.9.exe', 'Acai-setup-0.2.0.exe.part', 'other.exe']) writeFileSync(join(dir, old), 'x')
+    await t.host.start()
+    await vi.waitFor(async () => expect(await app.api.state()).toMatchObject({ status: 'ready', latest: '0.2.0', canInstall: true }))
+    expect(readdirSync(dir)).toEqual(['Acai-setup-0.2.0.exe'])
+    expect(requests).not.toContain('/download')
+    // a file that only has the name is not taken for it
+    writeFileSync(app.installer(), 'x')
+    expect(await app.api.check()).toMatchObject({ status: 'available', canInstall: true })
+    expect(existsSync(app.installer())).toBe(false)
+  })
+  it('keeps no installer when it is not going to look', async () => {
+    const app = start()
+    mkdirSync(join(t.dir, 'updates'))
+    writeFileSync(app.installer(), INSTALLER)
+    t.host.settings.set(AUTO, false)
+    await t.host.start()
+    expect(existsSync(app.installer())).toBe(false)
   })
   it('takes only the installer named for the release', async () => {
     const app = start()
@@ -249,22 +285,58 @@ describe('updates', () => {
   it('waits for the words of a recording that has stopped', async () => {
     const app = start()
     await app.api.check()
+    await app.api.download()
     app.owed.words = true
-    expect(await app.api.install()).toMatchObject({ status: 'available', problem: 'recording' })
+    expect(await app.api.install()).toMatchObject({ status: 'ready', problem: 'recording' })
     expect(app.runInstaller).not.toHaveBeenCalled()
     app.owed.words = false
     expect(await app.api.install()).toMatchObject({ status: 'installing' })
   })
-  it('does not check by itself until asked to', async () => {
+  it('looks by itself after the start, and only looks', async () => {
     const app = start()
+    expect(t.host.settings.get(AUTO)).toBe(true)
+    expect(t.host.settings.get(LATER)).toBe(0)
     await t.host.start()
-    expect(requests).toEqual([])
-    expect(await app.api.state()).toMatchObject({ status: 'idle' })
+    await vi.waitFor(async () => expect(await app.api.state()).toMatchObject({ status: 'available', latest: '0.2.0' }))
+    expect(requests).toEqual(['/repos/lucas-andrade-barbosa/acai/releases/latest'])
+  })
+  it('asks nothing before the introduction ends, nor after it if the switch was turned off there', async () => {
+    for (const keep of [true, false]) {
+      requests.length = 0
+      const app = start({}, undefined, [defineModule({ id: 'onboarding', settings: { 'onboarding.started': z.boolean().default(true), 'onboarding.done': z.boolean().default(false) }, setup: () => {} })])
+      await t.host.start()
+      await new Promise((r) => setTimeout(r, 50))
+      expect(requests).toEqual([])
+      if (!keep) t.host.settings.set(AUTO, false)
+      t.host.settings.set('onboarding.done', true)
+      if (keep) await vi.waitFor(async () => expect(await app.api.state()).toMatchObject({ status: 'available' }))
+      else { await new Promise((r) => setTimeout(r, 50)); expect(requests).toEqual([]) }
+      if (keep) await t.dispose()
+    }
+  })
+  it('says nothing when a look of its own fails and there was already a version to get', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      const app = start()
+      await t.host.start()
+      await vi.waitFor(async () => expect(await app.api.state()).toMatchObject({ status: 'available' }))
+      release.status = 500
+      t.sent.length = 0
+      app.later(86_400_000)
+      vi.advanceTimersByTime(3_600_000)
+      await vi.waitFor(() => expect(requests).toHaveLength(2))
+      await new Promise((r) => setTimeout(r, 50))
+      expect(await app.api.state()).toMatchObject({ status: 'available', latest: '0.2.0', problem: null })
+      expect(t.sent.filter((e) => e.channel === 'updates:changed')).toEqual([])
+    } finally { vi.useRealTimers() }
   })
   it('opens the release page on other systems', async () => {
     const app = start({ platform: 'linux' })
+    // the Windows installer alone is nothing for it
+    expect(await app.api.check()).toMatchObject({ status: 'current', latest: null })
+    release.asset = { name: `Acai-linux-${process.arch}-0.2.0.deb` }
     expect(await app.api.check()).toMatchObject({ status: 'available', canInstall: false, problem: null })
-    await app.api.install()
+    await app.api.download()
     expect(app.openPage).toHaveBeenCalledOnce()
     expect(requests).not.toContain('/download')
   })
@@ -276,7 +348,7 @@ describe('updates', () => {
     release.asset = { name: `Acai-mac-${process.arch}-0.2.0.dmg` }
     const app = start({ platform: 'darwin' })
     expect(await app.api.check()).toMatchObject({ status: 'available', latest: '0.2.0', canInstall: false, problem: null })
-    await app.api.install()
+    await app.api.download()
     expect(app.openPage).toHaveBeenCalledWith('https://github.com/lucas-andrade-barbosa/acai/releases/tag/v0.2.0')
     expect(requests).not.toContain('/download')
     expect(app.runInstaller).not.toHaveBeenCalled()
@@ -284,7 +356,8 @@ describe('updates', () => {
   it('keeps running when the installer does not start', async () => {
     const app = start({ runInstaller: async () => { throw new Error('nope') } })
     await app.api.check()
-    expect(await app.api.install()).toMatchObject({ status: 'available', problem: 'run_failed' })
+    await app.api.download()
+    expect(await app.api.install()).toMatchObject({ status: 'ready', problem: 'run_failed' })
     expect(app.quit).not.toHaveBeenCalled()
   })
   it('checks at start and once a day while the setting is on', async () => {

@@ -12,6 +12,7 @@ import { go } from '../../core/router'
 import { useSetting } from '../../core/settings'
 import { windowAction } from '../../core/window'
 import { Boundary, Button, cx, Input, Select, toastError } from '../../ui'
+import { AutoUpdate } from '../about/updates'
 import { CalendarStart } from '../calendar/connect'
 import { useLockState } from '../privacy/shared'
 import { SpeechStart } from '../transcribe/settings'
@@ -41,7 +42,13 @@ function Connect({ page }: { page: string }) {
 
 function Sample({ done }: { done: (path: string) => void }) {
   const { t } = useT()
-  return <div className="flex justify-center"><Button icon={FileText} onClick={() => void onboarding.sample().then(({ noteId }) => done(`/note/${noteId}`), toastError)}>{t('onboarding.sample.open')}</Button></div>
+  return (
+    <>
+      <div className="flex justify-center"><Button icon={FileText} onClick={() => void onboarding.sample().then(({ noteId }) => done(`/note/${noteId}`), toastError)}>{t('onboarding.sample.open')}</Button></div>
+      {/* it comes turned on, so it is said here, before the first time anything is asked */}
+      <div className="mt-10 rounded-xl border border-line bg-raised text-left"><AutoUpdate /></div>
+    </>
+  )
 }
 
 const STEPS = ['language', 'audio', 'calendar', 'ai', 'sample'] as const

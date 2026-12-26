@@ -19,13 +19,15 @@ function electronPorts(ctx: Ctx): UpdatePorts {
       // nothing gets installed on the computer a test runs on
       if (ctx.fake) return Promise.resolve()
       return new Promise((resolve, reject) => {
-        const child = spawn(path, [], { detached: true, stdio: 'ignore' })
+        // what electron-builder's installers take for an update: ours then asks nothing and opens the app again (build/installer.nsh)
+        const child = spawn(path, ['--updated'], { detached: true, stdio: 'ignore' })
         child.once('error', reject)
         child.once('spawn', () => { child.unref(); resolve() })
       })
     },
     quit: () => { if (!ctx.fake) app.quit() },
     openPage: async (url) => { if (!quiet) await shell.openExternal(url) },
+    firstLook: ctx.fake ? 0 : 60_000,
     now: () => Date.now(),
   }
 }

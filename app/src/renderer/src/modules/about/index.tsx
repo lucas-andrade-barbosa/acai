@@ -10,6 +10,7 @@ import { useQuery } from '../../core/query'
 import { Button, Row, Section, toast, toastError } from '../../ui'
 import { Signature } from './signature'
 import { strings } from './strings'
+import { SidebarUpdate, TitleUpdate } from './update-notice'
 import { Updates } from './updates'
 
 const about = client(aboutContract)
@@ -71,5 +72,6 @@ function About() {
 export default defineUi({
   id: 'about',
   settings: [{ id: 'about', label: 'about.page', icon: Info, order: 100, group: 'app', component: About, keywords: 'atualização update versão version beta site website termos terms' }],
+  slots: { sidebarFooter: { order: 10, component: SidebarUpdate }, titleBar: { order: 10, component: TitleUpdate } },
   strings,
 })
