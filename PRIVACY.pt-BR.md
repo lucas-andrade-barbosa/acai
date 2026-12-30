@@ -2,7 +2,7 @@
 
 # Política de privacidade do Açaí
 
-Última atualização: 26 de dezembro de 2026
+Última atualização: 28 de dezembro de 2026
 
 O Açaí é um programa gratuito e de código aberto que grava, transcreve e escreve as notas das suas reuniões, no computador e no celular. Ele não tem conta própria, e nós não temos nenhum servidor que receba os seus dados. Ninguém do projeto vê as suas notas, as suas gravações nem a sua agenda.
 
@@ -20,6 +20,8 @@ O Açaí não envia dados de uso nem relatórios de erro, e não mostra anúncio
 ## Google Agenda
 
 Conectar o Google Agenda é opcional. Você entra na página do próprio Google, no seu navegador. O Açaí nunca vê a sua senha.
+
+O Açaí fala com o Google e com os serviços que você conecta por HTTPS (TLS). Nós não temos servidor, então não há cópia dos dados da sua agenda do nosso lado para proteger ou vazar.
 
 ### O que o Açaí pede ao Google
 
@@ -43,7 +45,7 @@ Só o que você pedir. Ele cria um evento quando você clica para criar, e o Goo
 
 O Açaí não vende nada e não envia nada para nós. Os dados da sua agenda só saem do computador nestes casos:
 
-- **O serviço de IA que você conectou.** Para escrever as notas de uma reunião, o Açaí envia o título, a data, o horário e os nomes dos participantes, junto com a transcrição e o que você digitou. Se um convidado não tem nome, vai no lugar a parte do endereço antes do @. Isso acontece sozinho depois de cada gravação, se você conectou um serviço de IA. Dá para desligar em **Configurações → Notas da IA**. Os mesmos dados podem ir quando você conversa com a IA sobre as suas notas, ou pede um resumo antes da reunião ou uma mensagem depois dela. O Açaí não envia à IA a descrição, o local nem o link da reunião.
+- **O serviço de IA que você conectou (por exemplo ChatGPT, Claude, Gemini ou outro provedor que você escolheu, ou o Ollama rodando no seu próprio computador).** Para escrever as notas de uma reunião, o Açaí envia o título, a data, o horário e os nomes dos participantes, junto com a transcrição e o que você digitou. Se um convidado não tem nome, vai no lugar a parte do endereço antes do @. Isso acontece sozinho depois de cada gravação, se você conectou um serviço de IA. Dá para desligar em **Configurações → Notas da IA**. Os mesmos dados podem ir quando você conversa com a IA sobre as suas notas, ou pede um resumo antes da reunião ou uma mensagem depois dela. O Açaí não envia à IA a descrição, o local nem o link da reunião.
 - **Serviços para onde você envia uma nota**, como Slack, Notion ou um CRM, quando você clica para enviar, ou por uma automação que você criou e ligou. O título, a data e os participantes da nota podem ir junto.
 - **Um servidor do Açaí que você conectou**, se você compartilha uma nota por link: o título, o horário e o texto da nota.
 - **Assistentes e programas que você autorizou** a ler o Açaí no seu computador. Isso fica desligado até você ligar.

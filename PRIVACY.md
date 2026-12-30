@@ -2,7 +2,7 @@
 
 # Açaí privacy policy
 
-Last updated: December 26, 2026
+Last updated: December 28, 2026
 
 Açaí is a free, open source program that records, transcribes and writes the notes of your meetings, on your computer and on your phone. It has no account of its own, and we run no server that receives your data. Nobody in the project can see your notes, your recordings or your calendar.
 
@@ -20,6 +20,8 @@ Açaí sends no usage data and no error reports, and shows no ads.
 ## Google Calendar
 
 Connecting Google Calendar is optional. You sign in on Google's own page, in your browser. Açaí never sees your password.
+
+Açaí talks to Google and to the services you connect over HTTPS (TLS). We run no server, so there is no copy of your calendar data on our side to protect or to leak.
 
 ### What Açaí asks Google for
 
@@ -43,7 +45,7 @@ Only what you ask for. It creates an event when you click to create it, and Goog
 
 Açaí sells nothing and sends nothing to us. Data from your calendar leaves your computer only in these cases:
 
-- **The AI service you connected.** To write the notes of a meeting, Açaí sends its title, its date and time and the names of the participants, along with the transcript and what you typed. If a guest has no name, the part of the address before the @ is used in its place. This happens by itself after each recording if you connected an AI service. You can turn it off in **Settings → AI notes**. The same data can go when you chat with the AI about your notes, or ask for a meeting brief or a follow-up message. Açaí does not send the event's description, place or meeting link to the AI.
+- **The AI service you connected (for example ChatGPT, Claude, Gemini or another provider you chose, or Ollama running on your own computer).** To write the notes of a meeting, Açaí sends its title, its date and time and the names of the participants, along with the transcript and what you typed. If a guest has no name, the part of the address before the @ is used in its place. This happens by itself after each recording if you connected an AI service. You can turn it off in **Settings → AI notes**. The same data can go when you chat with the AI about your notes, or ask for a meeting brief or a follow-up message. Açaí does not send the event's description, place or meeting link to the AI.
 - **Services you send a note to**, such as Slack, Notion or a CRM, when you click to send, or by an automation that you created and turned on. The note's title, date and participants can go with it.
 - **An Açaí server that you connected**, if you share a note by link: the title, the time and the text of the note.
 - **Assistants and programs you allowed** to read Açaí on your computer. This is off until you turn it on.
