@@ -8,10 +8,10 @@
 
 Açaí is a free, open source AI notetaker for Windows, Mac and Linux, and an alternative to Granola. It listens to your microphone and to your computer's sound, so nobody extra joins the call. It turns the conversation into text on your own computer. Then the AI service you choose writes the notes.
 
-For conversations in person, there is [Açaí for Android on Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app). The iPhone app is coming soon.
+For conversations in person, there is [Açaí for Android on Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app). There is also [Açaí for iPhone on the App Store](https://apps.apple.com/app/a%C3%A7a%C3%AD-notas-de-reuni%C3%A3o/id6852233499).
 
 <p align="center">
-  <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Download Açaí</strong></a> ·
+  <a href="https://acainotes.com.br/download/"><strong>Download Açaí</strong></a> ·
   <a href="#install">How to install</a> ·
   <a href="#what-leaves-your-computer">What leaves your computer</a> ·
   <a href="https://acainotes.com.br">Website</a> ·
@@ -95,7 +95,7 @@ The app is in English and in Brazilian Portuguese.
 
 ## Install
 
-Open the [latest release](https://github.com/lucas-andrade-barbosa/acai/releases/latest) and download the file for your system:
+Open the [download page](https://acainotes.com.br/download/) and choose your system. The same files are in the [latest release](https://github.com/lucas-andrade-barbosa/acai/releases/latest) here on GitHub:
 
 | System | File | What you need |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ Open the [latest release](https://github.com/lucas-andrade-barbosa/acai/releases
 | Linux, **in testing** | `Acai-linux-x64`, ending in `.deb` | Ubuntu 22.04 or newer, or Debian 12 or newer, 64 bit (x64) |
 | Other Linux, **in testing** | `Acai-linux-x64`, ending in `.AppImage` | glibc 2.35 or newer, 64 bit (x64). On Ubuntu 24.04 or newer, use the `.deb` |
 | Android | [Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app) | Android 10 or newer. To turn speech into text, Android 13 or newer |
-| iPhone, **coming soon** | | Waiting for Apple's review |
+| iPhone | [App Store](https://apps.apple.com/app/a%C3%A7a%C3%AD-notas-de-reuni%C3%A3o/id6852233499) | iOS 17 or newer |
 
 **On Windows**
 

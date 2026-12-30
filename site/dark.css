@@ -5,4 +5,4 @@
 :root.dark h1 .mark { padding: .1em .1em .02em; margin: .24em 0 0 -.1em; background-position: 0 0; background-size: 100% 100%; color: #231d29; animation-name: stroke-dark }
 /* neighbours in the dark are close in tone: a line tells them apart */
 :root.dark .window { box-shadow: 0 0 0 1px var(--borda), 0 30px 70px -20px var(--sombra) }
-:root.dark .install { border-top: 1px solid var(--fio) }
+:root.dark .after { border-top: 1px solid var(--fio) }

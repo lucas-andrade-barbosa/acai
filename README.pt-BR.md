@@ -10,10 +10,10 @@
 
 O Açaí é um aplicativo gratuito e de código aberto para Windows, Mac e Linux que faz as notas das suas reuniões. É uma alternativa ao Granola. Ele ouve o seu microfone e o som do computador, então ninguém a mais entra na chamada. A conversa vira texto no seu próprio computador, e o serviço de IA que você escolher escreve as notas.
 
-Para conversas presenciais, existe o [Açaí para Android no Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app). O aplicativo para iPhone chega em breve.
+Para conversas presenciais, existe o [Açaí para Android no Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app). Também existe o [Açaí para iPhone na App Store](https://apps.apple.com/app/a%C3%A7a%C3%AD-notas-de-reuni%C3%A3o/id6852233499).
 
 <p align="center">
-  <a href="https://github.com/lucas-andrade-barbosa/acai/releases/latest"><strong>Baixar o Açaí</strong></a> ·
+  <a href="https://acainotes.com.br/pt/download/"><strong>Baixar o Açaí</strong></a> ·
   <a href="#instalar">Como instalar</a> ·
   <a href="#o-que-sai-do-seu-computador">O que sai do seu computador</a> ·
   <a href="https://acainotes.com.br/pt/">Site</a> ·
@@ -97,7 +97,7 @@ O aplicativo está em português do Brasil e em inglês.
 
 ## Instalar
 
-Abra a [versão mais recente](https://github.com/lucas-andrade-barbosa/acai/releases/latest) e baixe o arquivo do seu sistema:
+Abra a [página de downloads](https://acainotes.com.br/pt/download/) e escolha o seu sistema. Os mesmos arquivos estão na [versão mais recente](https://github.com/lucas-andrade-barbosa/acai/releases/latest), aqui no GitHub:
 
 | Sistema | Arquivo | O que você precisa |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ Abra a [versão mais recente](https://github.com/lucas-andrade-barbosa/acai/rele
 | Linux, **em teste** | `Acai-linux-x64`, que termina em `.deb` | Ubuntu 22.04 ou mais novo, ou Debian 12 ou mais novo, de 64 bits (x64) |
 | Outro Linux, **em teste** | `Acai-linux-x64`, que termina em `.AppImage` | glibc 2.35 ou mais nova, de 64 bits (x64). No Ubuntu 24.04 ou mais novo, use o `.deb` |
 | Android | [Google Play](https://play.google.com/store/apps/details?id=br.com.acai.app) | Android 10 ou mais novo. Para a fala virar texto, Android 13 ou mais novo |
-| iPhone, **em breve** | | Esperando a análise da Apple |
+| iPhone | [App Store](https://apps.apple.com/app/a%C3%A7a%C3%AD-notas-de-reuni%C3%A3o/id6852233499) | iOS 17 ou mais novo |
 
 **No Windows**
 

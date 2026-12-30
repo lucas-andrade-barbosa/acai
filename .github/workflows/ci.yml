@@ -18,6 +18,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: node site/build.mjs "$RUNNER_TEMP/site"
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
       # once, here: otherwise two test files download it at the same time and trip over each other
       - run: npx install-electron
       - run: npm test

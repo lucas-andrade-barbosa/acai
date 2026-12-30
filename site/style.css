@@ -102,7 +102,7 @@ h1 .mark { display: inline-block; margin-top: .08em; background-position: 0 86%;
 .go p { margin-top: 20px }
 .edge :focus-visible, .foot :focus-visible { outline-color: var(--brilho) }
 
-.google { padding: 128px 0 }
+.google { padding: 128px 0 72px }
 .google .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 72px }
 .google p { margin-top: 20px }
 table { width: 100%; border-collapse: collapse; font-size: 16px }
@@ -110,19 +110,68 @@ th, td { text-align: left; vertical-align: top; padding: 16px 24px 16px 0; borde
 th { font-weight: 600 }
 .google th:first-child { width: 40% }
 
-.install { background: var(--cartao); padding: 128px 0 }
+/* the hill between two sections. Its near side is already the ground of the next one */
+.hill { position: relative; height: clamp(90px, 13vw, 190px) }
+.hill svg { width: 100%; height: 100% }
+.hill .far { fill: var(--campo) }
+.hill .near { fill: var(--cartao) }
+.hill img { position: absolute; left: 74%; bottom: 48%; width: clamp(44px, 5.4vw, 80px) }
+.install { background: var(--cartao); margin-top: -1px; padding: 72px 0 128px }
 .install .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 72px }
 .install .get { margin-top: 30px }
-.install dl { margin: 32px 0 0; max-width: 400px }
-.install dt { font-weight: 600 }
-.install dt span { margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: var(--lateral); color: var(--apoio); font-size: 14px; font-weight: 500 }
-.install dd { margin: 2px 0 18px; font-size: 15px; color: var(--apoio) }
+.install .list { margin: 34px 0 0; padding: 0; max-width: 420px; list-style: none }
+.install .list li { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-top: 1px solid var(--fio); font-size: 17px }
+.install .list strong { font-weight: 600 }
+.install .list span { padding: 2px 10px; border-radius: 999px; background: var(--lateral); color: var(--apoio); font-size: 14px; font-weight: 500 }
+.install .list div { display: flex; gap: 16px; margin-left: auto }
 .install ol { padding: 0; list-style: none; counter-reset: step }
-.install li { counter-increment: step; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; font-size: 19px; padding: 0 0 26px }
-.install li::before { content: counter(step); font: 600 42px/1 var(--serifa); color: var(--destaque) }
+.install ol li { counter-increment: step; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; font-size: 19px; padding: 0 0 26px }
+.install ol li::before { content: counter(step); font: 600 42px/1 var(--serifa); color: var(--destaque) }
 .know { margin-top: 18px; padding: 26px 30px 28px; background: var(--lateral); border-radius: 12px }
 .know h3 { font: 600 17px/1.5 Inter, sans-serif; letter-spacing: 0 }
 .know p { margin-top: 6px }
+
+/* every version in one block: calls on the computer's side, conversations in person on the phone's */
+.download { padding: 56px 0 104px }
+.download .lead { margin-top: 26px; font: 600 25px/1.3 var(--serifa); letter-spacing: -.01em }
+.systems { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin-top: 48px; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--fio), 0 30px 70px -20px var(--sombra) }
+.systems > div { padding: 44px 40px 28px }
+.systems h2 { font-size: 34px }
+.systems h2 + p { margin-top: 10px }
+.systems ul { margin: 26px 0 0; padding: 0; list-style: none }
+.computer { background: var(--cartao) }
+.phone { background: var(--polpa); color: #fff }
+.system { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-top: 1px solid var(--fio) }
+.phone .system { border-color: #ffffff38 }
+.system h3 { font: 600 19px/1.4 Inter, sans-serif; letter-spacing: 0 }
+.system h3 span { margin-left: 4px; padding: 2px 10px; border-radius: 999px; background: var(--lateral); color: var(--apoio); font-size: 14px; font-weight: 500; white-space: nowrap }
+.system p { margin-top: 2px; font-size: 15px; color: var(--apoio) }
+.phone .system p { color: #f3eff5 }
+/* the visitor's own system has the full button, and the others only its outline */
+.system .get { flex: none; min-width: 166px; padding: 11px 22px; text-align: center; background: none; color: var(--tinta); box-shadow: inset 0 0 0 1px var(--borda) }
+.system .get:hover { background: var(--lateral) }
+.system .get small { display: block; font-size: 13px; font-weight: 400 }
+.system.yours .get { background: var(--botao); color: var(--no-botao); box-shadow: none }
+.system.yours .get:hover { background: var(--botao-vivo) }
+.phone .system .get { color: #fff; box-shadow: inset 0 0 0 1px #ffffff80 }
+.phone .system .get:hover { background: #ffffff24 }
+.phone .system.yours .get { background: #fff; color: #231d29; box-shadow: none }
+.phone .system.yours .get:hover { background: var(--brilho) }
+.phone :focus-visible { outline-color: #fff }
+.scan { display: flex; flex-wrap: wrap; gap: 14px 24px; padding: 22px 0 14px; border-top: 1px solid #ffffff38 }
+.scan p { flex: 100%; font-size: 15px }
+.scan img { border-radius: 8px }
+.scan figcaption { margin-top: 6px; font-size: 15px; text-align: center }
+.systems + .small { margin-top: 26px }
+.after { background: var(--cartao); padding: 104px 0 }
+.hows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 56px; margin: 44px 0 }
+.how h3 { font-size: 26px }
+.how.now .mark { background-size: 100% 100%; color: #231d29 }
+.how :is(ol, ul) { margin-top: 14px; padding-left: 1.3em }
+.how li { margin-top: 10px; padding-left: 4px }
+.how li::marker { color: var(--destaque) }
+.how .small { margin-top: 16px }
+.after .wrap > p { margin-top: 12px }
 
 .foot { position: relative; overflow: hidden; background: var(--casca); color: #eadff0; font-size: 15px }
 /* the fruit in colour, with the whole leaf, as on the cover of the brand's manual. No text goes over it */
@@ -130,6 +179,9 @@ th { font-weight: 600 }
 .foot .wrap { position: relative; padding: 88px 0 72px }
 .foot a { color: #fff }
 .foot nav { display: flex; gap: 8px 28px; flex-wrap: wrap; margin-top: 44px; max-width: calc(100% - 500px); font-size: 17px }
+.apps { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 40px; max-width: calc(100% - 500px) }
+.foot .apps a { padding: 10px 20px; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff80; font-size: 16px; font-weight: 500; text-decoration: none; transition: background .15s }
+.foot .apps a:hover { background: #ffffff24 }
 .foot .legal { margin-top: 24px; max-width: min(46em, 100% - 500px) }
 .by { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 44px }
 
@@ -157,7 +209,9 @@ th { font-weight: 600 }
   .with .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
   .with .wrap > :first-child { grid-column: 1 / -1; max-width: 40em }
   .foot .fruit { width: 360px; bottom: -68px }
-  .foot nav, .foot .legal { max-width: calc(100% - 370px) }
+  .foot nav, .foot .legal, .apps { max-width: calc(100% - 370px) }
+  .systems { grid-template-columns: minmax(0, 1fr) }
+  .hows { gap: 40px 36px }
 }
 @media (max-width: 1000px) {
   .head .open { display: block; padding: 9px 18px; border: 1px solid var(--borda); border-radius: 999px; background: none; color: var(--tinta); font: 500 16px/1.3 Inter, sans-serif; cursor: pointer }
@@ -197,22 +251,35 @@ th { font-weight: 600 }
   .edge .across { display: block; width: 100%; height: 110px; margin-bottom: -1px }
   .stay { padding: 80px 22px 24px }
   .go { padding: 20px 22px 80px; background: var(--polpa) }
-  .google, .install { padding: 88px 0 }
+  .google { padding: 88px 0 56px }
+  .install { padding: 48px 0 88px }
   .foot .fruit { width: 300px; right: 12px; bottom: -90px }
   .foot .wrap { padding: 64px 0 250px }
-  .foot nav, .foot .legal { max-width: 46em }
+  .foot nav, .foot .legal, .apps { max-width: 46em }
+  .download { padding: 26px 0 72px }
+  .download .lead { font-size: 22px }
+  .systems { margin-top: 32px }
+  .systems > div { padding: 32px 24px 16px }
+  .hows { grid-template-columns: minmax(0, 1fr) }
+  .after { padding: 72px 0 }
 }
 @media (max-width: 860px) and (min-height: 640px) {
   .talk { position: sticky; bottom: 0; box-shadow: 0 -1px var(--fio) }
 }
 @media (max-width: 560px) {
+  .system { flex-direction: column; align-items: stretch; gap: 14px }
   .guide th, .guide td { padding: 12px 12px 12px 0; font-size: 15px }
   .google table, .google tbody, .google tr, .google td { display: block; width: 100% }
   .google thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .google tr { padding: 14px 0; border-bottom: 1px solid var(--fio) }
   .google td { padding: 0; border: 0 }
   .google td:first-child { font-weight: 600 }
-  .install li { grid-template-columns: 44px minmax(0, 1fr); font-size: 18px }
+  .install ol li { grid-template-columns: 44px minmax(0, 1fr); font-size: 18px }
+}
+/* on a phone the phone's side comes first, and there is no other camera to point */
+@media (pointer: coarse) and (max-width: 860px) {
+  .phone { order: -1 }
+  .scan { display: none }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }

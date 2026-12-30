@@ -4,12 +4,23 @@ on:
   push:
     branches: [main]
     paths: ['site/**', 'design/launch/content.mjs', 'design/marca/**', 'PRIVACY*.md', 'TERMS*.md', '.github/workflows/site.yml']
+  # the download page links to the files of the latest release, so it has to be made again after each one
+  release: { types: [published] }
   workflow_dispatch:
-concurrency: { group: site, cancel-in-progress: true }
+concurrency: { group: 'site-${{ github.event_name == ''release'' }}', cancel-in-progress: true }
 permissions: { contents: read, pages: write, id-token: write }
 jobs:
+  # a release runs on its tag, and only main may put the website online: this asks main to do it
+  release:
+    if: github.repository == 'lucas-andrade-barbosa/acai' && github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - run: gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env: { GH_TOKEN: '${{ github.token }}' }
   site:
-    if: github.repository == 'lucas-andrade-barbosa/acai'
+    if: github.repository == 'lucas-andrade-barbosa/acai' && github.event_name != 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
@@ -18,6 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc }
       - run: node site/build.mjs "$RUNNER_TEMP/site"
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
       - uses: actions/upload-pages-artifact@v3
         with: { path: '${{ runner.temp }}/site' }
       - id: deploy
