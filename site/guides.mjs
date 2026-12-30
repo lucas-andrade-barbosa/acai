@@ -23,11 +23,10 @@ The difference is where things happen. Granola transcribes in the cloud and keep
 | Code | Open, MIT license | We found no open source version |
 | Bot in the call | No | No |
 | Transcription | On your computer, or an online service you choose | In the cloud |
-| Where notes are kept | On your computer, not encrypted | On servers in the United States, encrypted, with a copy on your device |
 | Who writes the notes | The AI you connect: ChatGPT, Claude, Gemini, Ollama and others | The AI that Granola provides. You cannot bring your own model |
-| Account | None for Açaí | Google or Microsoft sign-in |
+| Account | You do not need an account to use it | Google or Microsoft sign-in |
 | Computers | Windows. Mac and Linux are in testing | Mac and Windows |
-| Phones | [Android](https://play.google.com/store/apps/details?id=br.com.acai.app), and [iPhone](https://apps.apple.com/app/a%C3%A7a%C3%AD-notas-de-reuni%C3%A3o/id6852233499). Its code is not published | iPhone and Android |
+| Phones | [Android](https://play.google.com/store/apps/details?id=br.com.acai.app) and [iPhone](https://apps.apple.com/app/a%C3%A7a%C3%AD-notas-de-reuni%C3%A3o/id6852233499) | iPhone and Android |
 | Language of the app | English and Brazilian Portuguese | English. It transcribes Portuguese too |
 
 We read Granola’s side on its [pricing](https://www.granola.ai/pricing), [security](https://www.granola.ai/security) and [help](https://docs.granola.ai/help-center/taking-notes/transcription) pages on ${CHECKED.en}. Prices and plans change, so check them there.
@@ -81,11 +80,10 @@ A diferença é onde as coisas acontecem. O Granola transcreve na nuvem e guarda
 | Código | Aberto, com licença MIT | Não encontramos versão de código aberto |
 | Robô na chamada | Não | Não |
 | Transcrição | No seu computador, ou em um serviço online que você escolher | Na nuvem |
-| Onde as notas ficam | No seu computador, sem criptografia | Em servidores nos Estados Unidos, com criptografia, e uma cópia no aparelho |
 | Quem escreve as notas | A IA que você conecta: ChatGPT, Claude, Gemini, Ollama e outras | A IA que o Granola oferece. Não dá para usar um modelo seu |
-| Conta | Nenhuma no Açaí | Entrada com Google ou Microsoft |
+| Conta | Não precisa de conta para usar | Entrada com Google ou Microsoft |
 | Computador | Windows. Mac e Linux estão em teste | Mac e Windows |
-| Celular | [Android](https://play.google.com/store/apps/details?id=br.com.acai.app), e [iPhone](https://apps.apple.com/app/a%C3%A7a%C3%AD-notas-de-reuni%C3%A3o/id6852233499). O código dele não está publicado | iPhone e Android |
+| Celular | [Android](https://play.google.com/store/apps/details?id=br.com.acai.app) e [iPhone](https://apps.apple.com/app/a%C3%A7a%C3%AD-notas-de-reuni%C3%A3o/id6852233499) | iPhone e Android |
 | Idioma do aplicativo | Português do Brasil e inglês | Inglês. Ele também transcreve português |
 
 Lemos o lado do Granola nas páginas de [preços](https://www.granola.ai/pricing), [segurança](https://www.granola.ai/security) e [ajuda](https://docs.granola.ai/help-center/taking-notes/transcription) dele em ${CHECKED.pt}. Preços e planos mudam, então confira por lá.
