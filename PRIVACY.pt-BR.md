@@ -2,7 +2,7 @@
 
 # Política de privacidade do Açaí
 
-Última atualização: 28 de dezembro de 2026
+Última atualização: 30 de dezembro de 2026
 
 O Açaí é um programa gratuito e de código aberto que grava, transcreve e escreve as notas das suas reuniões, no computador e no celular. Ele não tem conta própria, e nós não temos nenhum servidor que receba os seus dados. Ninguém do projeto vê as suas notas, as suas gravações nem a sua agenda.
 
@@ -21,7 +21,7 @@ O Açaí não envia dados de uso nem relatórios de erro, e não mostra anúncio
 
 Conectar o Google Agenda é opcional. Você entra na página do próprio Google, no seu navegador. O Açaí nunca vê a sua senha.
 
-O Açaí fala com o Google e com os serviços que você conecta por HTTPS (TLS). Nós não temos servidor, então não há cópia dos dados da sua agenda do nosso lado para proteger ou vazar.
+O Açaí fala com o Google e com os serviços que você conecta por HTTPS (TLS). A exceção é um endereço http que você mesmo digite, como o de uma agenda por link ou de um programa na sua rede. Nós não temos servidor, então não há cópia dos dados da sua agenda do nosso lado para proteger ou vazar.
 
 ### O que o Açaí pede ao Google
 

@@ -2,7 +2,7 @@
 
 # Açaí privacy policy
 
-Last updated: December 28, 2026
+Last updated: December 30, 2026
 
 Açaí is a free, open source program that records, transcribes and writes the notes of your meetings, on your computer and on your phone. It has no account of its own, and we run no server that receives your data. Nobody in the project can see your notes, your recordings or your calendar.
 
@@ -21,7 +21,7 @@ Açaí sends no usage data and no error reports, and shows no ads.
 
 Connecting Google Calendar is optional. You sign in on Google's own page, in your browser. Açaí never sees your password.
 
-Açaí talks to Google and to the services you connect over HTTPS (TLS). We run no server, so there is no copy of your calendar data on our side to protect or to leak.
+Açaí talks to Google and to the services you connect over HTTPS (TLS). The exception is an http address that you type yourself, such as that of a calendar by link or of a program on your network. We run no server, so there is no copy of your calendar data on our side to protect or to leak.
 
 ### What Açaí asks Google for
 
