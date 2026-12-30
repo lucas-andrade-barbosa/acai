@@ -145,7 +145,6 @@ They differ in what comes for free. Meetily has a free Community edition and a p
 | Questions about past meetings | Yes | Announced, not available yet |
 | Your own note templates | Yes | In PRO |
 | Word and PDF files | Yes | In PRO |
-| Telling several voices apart | Only with Deepgram, which is online | In PRO, on your computer |
 
 We read Meetily’s side on its [website](https://meetily.ai), its [pricing page](https://meetily.ai/pricing) and its [project on GitHub](https://github.com/Zackriya-Solutions/meetily) on ${CHECKED.en}. It changes quickly, so check there too.
 
@@ -195,7 +194,6 @@ A diferença está no que vem de graça. O Meetily tem uma edição gratuita, a 
 | Perguntas sobre reuniões passadas | Sim | Anunciadas, ainda não disponíveis |
 | Modelos de nota criados por você | Sim | Na PRO |
 | Arquivos do Word e PDF | Sim | Na PRO |
-| Diferenciar várias vozes | Só com o Deepgram, que é online | Na PRO, no seu computador |
 
 Lemos o lado do Meetily no [site](https://meetily.ai), na [página de preços](https://meetily.ai/pricing) e no [projeto no GitHub](https://github.com/Zackriya-Solutions/meetily) dele em ${CHECKED.pt}. Ele muda rápido, então confira por lá também.
 
