@@ -23,6 +23,17 @@ Connecting Google Calendar is optional. You sign in on Google's own page, in you
 
 Açaí talks to Google and to the services you connect over HTTPS (TLS). The exception is an http address that you type yourself, such as that of a calendar by link or of a program on your network. We run no server, so there is no copy of your calendar data on our side to protect or to leak.
 
+### How sensitive data is protected
+
+Sensitive data here means the data Açaí receives from Google (your calendars and events) and the sign-in tokens that give access to it. It is protected like this:
+
+- **In transit:** every request to Google goes over HTTPS (TLS), straight from your computer or phone to Google. There is no server of ours in between, so nobody in the project can intercept or read it.
+- **Sign-in tokens at rest:** the tokens are kept only in the operating system's credential store, encrypted by Windows, by the Keychain on a Mac, by GNOME Keyring or KWallet on Linux, and by the system's safe on iPhone and Android. They are never written to Açaí's own files, never sent to us, and never shown in the app.
+- **Calendar data at rest:** events are cached only on your own device, in your user folder, so the app can show your meetings. We receive no copy. The cache is deleted when you remove the account in Settings → Calendar, or when you delete all data.
+- **Access control:** because there is no server and no account of ours, no employee, contractor or other user can access your data. Only programs running under your own user account on your device can read the local cache, the same as any of your files.
+- **Least access:** Açaí asks only for the three calendar permissions listed above, uses them only for the features shown in the table, and follows the Google API Services User Data Policy, including the Limited Use requirements. Data from Google is not used for ads, is not sold, and is not used to train AI models.
+- **Revocation:** removing the account in Açaí deletes the local events and tokens and asks Google to revoke the access. You can also revoke it at any time in your Google account's connections page.
+
 ### What Açaí asks Google for
 
 | Permission | What it is for |
