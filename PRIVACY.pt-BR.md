@@ -155,3 +155,14 @@ Uma mudança é publicada nesta página com uma data nova. O histórico deste ar
 Escreva para [help@acainotes.com.br](mailto:help@acainotes.com.br). Usamos o seu endereço e o que você escrever só para responder. A mensagem passa pelo Cloudflare e chega em uma caixa do Gmail.
 
 Você também pode [abrir uma issue](https://github.com/lucas-andrade-barbosa/acai/issues). As issues são públicas, então não ponha dados pessoais nelas.
+
+### Como os dados sensíveis são protegidos
+
+Dados sensíveis aqui são os dados que o Açaí recebe do Google (suas agendas e eventos) e os tokens de acesso a eles. Eles são protegidos assim:
+
+- **Em trânsito:** toda chamada ao Google vai por HTTPS (TLS), direto do seu computador ou celular para o Google. Não há servidor nosso no meio, então ninguém do projeto consegue interceptar ou ler.
+- **Tokens guardados:** os tokens ficam só no cofre de credenciais do sistema operacional, criptografados pelo Windows, pelas Chaves no Mac, pelo GNOME Keyring ou KWallet no Linux, e pelo cofre do sistema no iPhone e no Android. Eles nunca são escritos nos arquivos do Açaí, nunca são enviados para nós e nunca aparecem no aplicativo.
+- **Dados da agenda guardados:** os eventos ficam em cache só no seu aparelho, na sua pasta de usuário, para o aplicativo mostrar suas reuniões. Nós não recebemos cópia. O cache é apagado quando você remove a conta em Configurações → Agenda, ou quando apaga todos os dados.
+- **Controle de acesso:** como não há servidor nem conta nossa, nenhum funcionário, contratado ou outro usuário acessa seus dados. Só programas rodando na sua conta de usuário, no seu aparelho, leem o cache local, igual a qualquer arquivo seu.
+- **Acesso mínimo:** o Açaí pede só as três permissões de agenda da tabela acima, usa cada uma só para o recurso mostrado nela, e segue a Política de Dados do Usuário dos Serviços de API do Google, incluindo os requisitos de Uso Limitado. Dados do Google não são usados para anúncios, não são vendidos e não são usados para treinar modelos de IA.
+- **Revogação:** remover a conta no Açaí apaga os eventos e tokens locais e pede ao Google para revogar o acesso. Você também pode revogar quando quiser na página de conexões da sua conta Google.
